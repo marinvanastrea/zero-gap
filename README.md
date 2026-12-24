@@ -13,6 +13,10 @@ It installs to your phone's home screen and works with no internet. Your data st
 
 Open it once while online. After that it runs offline. Everyone who opens the link gets their own blank copy; nobody can see anyone else's data.
 
+## Tasks and setup
+
+On OPS, each task is one short row. Tap the circle to finish it, or the title to see details, edit it or do it now. HQ shows what to do next. Things you set up once (deadline alerts, the Proton Calendar import and Canvas course names) are in **Settings**.
+
 ## Why it matters
 
 Every op shows which part of your life it moves forward (School, Career, Money, Health, Home, People, Peace of mind), how big a win it is, and what finishing it does for you. Suggestions come from the title, offline; tap one to make it yours. LEDGER adds up your results per area each week and compares them to last week.
@@ -27,7 +31,7 @@ INFIL routes add a quick stretch as a waypoint, and the 15-minute stand-down bre
 
 Each assignment due this week (from Canvas, or ops in the School area) gets one mini deadline: a single day from Monday to Friday, before the real deadline, to finish it in one go. Different assignments land on different days, bigger ones spread out first, so the work is scattered across the week instead of piling up on the weekend. Tick it on HQ when it's done (that closes the op). Unfinished ones move to today, and REPLAN rebuilds the rest of the week. Tap **DAY OFF** on any day (or **PLAN DAYS OFF** for holidays further ahead) and nothing gets planned there; anything already on it moves to other days before its deadline.
 
-Canvas tags each class with a section number. Tap **NAME THEM** on HQ (or a course chip) to give each one a short name; the screen lists a few assignments under each number so you can tell which class it is. Old copies of a Canvas assignment (from an earlier import, or typed by hand with the same title and due date) are merged into the one coming from Canvas, keeping anything already done on them.
+Canvas tags each class with a section number. Tap **NAME THEM** on HQ (or a course chip in Settings) to give each one a short name; the screen lists a few assignments under each number so you can tell which class it is. Old copies of a Canvas assignment (from an earlier import, or typed by hand with the same title and due date) are merged into the one coming from Canvas, keeping anything already done on them.
 
 With an optional Canvas access token (see [`sync-template/`](sync-template/)), HQ also shows a **Grades** panel with each class's current grade and missing work, recent **Announcements**, classes get their real names, and assignments you already turned in are marked done on their own. If your school limits tokens to 30 days, the app reminds you two days before yours runs out.
 
