@@ -27,7 +27,7 @@ Every op shows which part of your life it moves forward (School, Career, Money, 
 
 ## FLEX: stretch routines
 
-Eight guided routines, 3 to 5 minutes each: morning wake-up, desk reset, hands & wrists, neck & shoulders, lower back, hips & legs, bedtime wind-down and a quick reset. Each stretch has an illustration (moving ones are animated), a ring timer counts each hold, and spoken cues name every stretch and tell you when to switch sides, so you can keep your eyes off the screen. Works offline.
+Eight guided routines, 3 to 5 minutes each: morning wake-up, desk reset, hands & wrists, neck & shoulders, lower back, hips & legs, bedtime wind-down and a quick reset. Each stretch has a 3D body figure that eases into the pose during GET READY, holds it with you, mirrors for the other side, and glows orange where you should feel it. A ring timer counts each hold, and spoken cues name every stretch and tell you when to switch sides, so you can keep your eyes off the screen. Works offline.
 
 INFIL routes add a quick stretch as a waypoint, and the 15-minute stand-down break offers the desk routine.
 
