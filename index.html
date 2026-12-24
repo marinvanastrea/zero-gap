@@ -9,6 +9,22 @@
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
+<script>
+/* Theme: kept on this device only, set before the first paint. Dark unless light (or match device) is picked in Settings. */
+(function () {
+  var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null;
+  var get = function () { try { var v = localStorage.getItem('zerogap.theme'); return v === 'light' || v === 'auto' ? v : 'dark'; } catch (e) { return 'dark'; } };
+  var apply = function (pick) {
+    var v = pick || get(), light = v === 'light' || (v === 'auto' && !!mq && mq.matches);
+    document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
+    document.querySelector('meta[name="theme-color"]').content = light ? '#ffffff' : '#0a0f1e';
+    document.querySelector('meta[name="color-scheme"]').content = light ? 'light' : 'dark';
+  };
+  window.zgTheme = { get: get, set: function (v) { try { localStorage.setItem('zerogap.theme', v); } catch (e) {} apply(v); } };
+  if (mq && mq.addEventListener) mq.addEventListener('change', function () { if (get() === 'auto') apply(); });
+  apply();
+})();
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -24,7 +40,7 @@
 @font-face{font-family:'Exo 2';font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/exo2-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* Layout: covert-ops console. Classification strip + sticky command header, one station at a time
    (HQ / OPS / INFIL / LEDGER), station bar at the bottom on phones, full-screen op window for the timer.
-   Deliberately single-theme: a calm night console (muted color, legible type). */
+   A calm night console by default (muted color, legible type), with a light theme at the end of the last style block. */
 :root{
   color-scheme: dark;
   --ink:#0b0e13; --panel:#11151b; --panel-2:#161b22;
@@ -984,6 +1000,54 @@ a.gr-row:hover,a.gr-row:focus-visible{box-shadow:inset 0 0 0 1px var(--hud-dim)}
 .ops-head .vhead-a{flex:none;flex-direction:column}
 @media (min-width:720px){.ops-head .vhead-a{flex-direction:row}}
 .hq .a-you{order:1}.hq .a-deploy{order:2}.hq .a-plan{order:3}.hq .a-intel{order:4}.hq .a-feed{order:5}.hq .a-notes{order:6}.hq .a-sched{order:7}.hq .a-grades{order:8}.hq .a-news{order:9}
+
+/* ===== light theme ===== */
+html[data-theme="light"]{color-scheme:light;
+  --ink:#eef1f7; --panel:#ffffff; --panel-2:#f3f5fa; --line:#d8deea; --line-2:#b9c3d6;
+  --bone:#151c2e; --dim:#434e68; --mute:#5a6580;
+  --hud:#a34a06; --hud-ink:#ffffff; --hud-dim:rgba(242,155,75,.18);
+  --t0:#55607a; --t1:#b92f38; --t2:#865700; --t3:#235ea9; --t4:#6845b8; --t5:#0f7455;
+  --classif:#0a0f1e; --classif-ink:#a1abc2; --well:#f4f6fb}
+/* The iPhone clock and battery stay white, so the strip behind them stays dark on every screen. */
+html[data-theme="light"] body::before{z-index:80}
+html[data-theme="light"] .fx-grid{background:radial-gradient(120% 45% at 50% -12%,rgba(242,155,75,.16),transparent 60%)}
+html[data-theme="light"] .cmd{background:rgba(255,255,255,.92)}
+html[data-theme="light"] .tabs-bottom{background:rgba(255,255,255,.97)}
+html[data-theme="light"] .ibtn{background:#fff}
+html[data-theme="light"] .panel{box-shadow:0 10px 30px -24px rgba(30,45,90,.5)}
+html[data-theme="light"] .btn{background:#fff}
+html[data-theme="light"] .btn:hover{background:#f4f6fb}
+html[data-theme="light"] :is(.btn.solid,.deploy-btn,.anc-now){background:#f29b4b;color:#1d0f03}
+html[data-theme="light"] .btn.solid:hover{background:#f6b06f}
+html[data-theme="light"] .tab-n{background:#f29b4b;color:#1d0f03}
+html[data-theme="light"] .tab[aria-current="page"]::after{background:#f29b4b}
+html[data-theme="light"] .inp{background:#fff}
+html[data-theme="light"] :is(option,optgroup){background:#fff}
+html[data-theme="light"] :is(.dl-list li,.nextop,.intel li,.arow,.pos,.wp,.tile,.medal,.secbox,.tri-op,.tri,.pk,.sg-list li,.nt,.ag li,.cchip,.op){background:var(--well)}
+html[data-theme="light"] .board .op{background:#fff}
+html[data-theme="light"] .cell.empty{background-image:repeating-linear-gradient(45deg,transparent 0 4px,rgba(20,30,60,.06) 4px 5px)}
+html[data-theme="light"] .hc{background:rgba(20,30,60,.07)}
+html[data-theme="light"] .hc.l1{background:#fbdcbd}html[data-theme="light"] .hc.l2{background:#f7c08b}html[data-theme="light"] .hc.l3{background:#f3a45b}html[data-theme="light"] .hc.l4{background:#dd7a1f;box-shadow:none}
+html[data-theme="light"] .mk{box-shadow:none}
+html[data-theme="light"] .scope .face{fill:#fff}
+html[data-theme="light"] .scope .cross :is(line,circle){stroke:rgba(20,30,60,.1)}
+html[data-theme="light"] .scope .swl{stroke:rgba(20,30,60,.35)}
+html[data-theme="light"] :is(.mini-main,.mini-pop,.toast){background:#fff;box-shadow:inset 0 0 0 1px var(--line-2),0 12px 30px rgba(30,45,90,.22)}
+html[data-theme="light"] .mod{background:rgba(35,45,75,.45)}
+html[data-theme="light"] .mcard{background:#fff;box-shadow:0 30px 80px rgba(20,30,60,.35)}
+html[data-theme="light"] :is(.arow .optitle,.wp.done .wpt){text-decoration-color:rgba(20,30,60,.4)}
+html[data-theme="light"] :is(.fg-near,.fg-trunk,.fg-neck){stroke:#26314d}
+html[data-theme="light"] .fg-head{fill:#26314d}
+html[data-theme="light"] .fg-far{stroke:#8b97b3}
+html[data-theme="light"] .fg-prop{stroke:#b9c3d6}
+html[data-theme="light"] .stamp.good{text-shadow:none}
+html[data-theme="light"] :is(.pay-area,.pay-pill,.rr-n){color:color-mix(in srgb,var(--ac) 48%,#10182c)}
+html[data-theme="light"] .chipbtn[style*="--tc"]:not([aria-pressed="true"]){color:color-mix(in srgb,var(--tc) 48%,#10182c)}
+html[data-theme="light"] .chipbtn[style*="--"][aria-pressed="true"]{color:#10182c}
+html[data-theme="light"] :is(.phh,.wpc){color:var(--dim)}
+html[data-theme="light"] .pay-edit{color:var(--dim)}
+html[data-theme="light"] .anc{--a-ac:#3f5599}
+html[data-theme="light"] .rlegend .jump,html[data-theme="light"] .direct{opacity:1}
 </style>
 
 <div class="fx-grid" aria-hidden="true"></div>
@@ -1437,42 +1501,43 @@ const Sfx = {
   },
   ui: function (name) { if (this.opt('uisfx')) this.play(name); },
   key: function () { const n = performance.now(); if (n - this.lastKey > 28 && this.opt('uisfx')) { this.lastKey = n; this.play('key'); } },
+  /* Rounded tones, gentle starts and one shared scale. No square or sawtooth waves: they buzz. */
   fx: {
-    tap: function (t) { this.noise(t, .028, { vol: .1, bp: 3400, q: 1.4 }); this.tone(2300, t, .03, { type: 'square', vol: .03, lp: 5200 }); },
-    key: function (t) { this.noise(t, .014, { vol: .07, hp: 2600 }); },
-    tab: function (t) { this.tone(1500, t, .04, { type: 'square', vol: .05, lp: 4200 }); this.tone(2250, t + .055, .05, { type: 'square', vol: .05, lp: 4200 }); },
-    open: function (t) { this.noise(t, .2, { vol: .08, bp: 800, ff: 3200, q: .9 }); this.tone(480, t, .16, { type: 'triangle', f2: 1100, vol: .09 }); },
-    close: function (t) { this.noise(t, .16, { vol: .07, bp: 2800, ff: 700, q: .9 }); this.tone(1000, t, .13, { type: 'triangle', f2: 460, vol: .08 }); },
-    blip: function (t) { this.tone(1320, t, .07, { type: 'square', vol: .05, lp: 5000 }); },
-    info: function (t) { this.tone(1046.5, t, .12, { type: 'triangle', vol: .13 }); },
-    good: function (t) { this.tone(880, t, .09, { type: 'triangle', vol: .13 }); this.tone(1318.5, t + .085, .2, { type: 'triangle', vol: .13 }); },
-    warn: function (t) { this.tone(740, t, .1, { type: 'triangle', vol: .14 }); this.tone(740, t + .14, .1, { type: 'triangle', vol: .14 }); },
-    error: function (t) { this.tone(116, t, .22, { type: 'square', vol: .12, lp: 900 }); this.tone(98, t + .25, .32, { type: 'square', vol: .12, lp: 900 }); },
-    lock: function (t) { this.tone(600, t, .05, { type: 'square', vol: .05, lp: 3000 }); this.tone(900, t + .06, .08, { type: 'square', vol: .05, lp: 3000 }); },
-    arm: function (t) { this.tone(150, t, .36, { type: 'sawtooth', f2: 1250, vol: .1, lp: 2400 }); this.tone(880, t + .38, .07, { type: 'square', vol: .08, lp: 4200 }); this.tone(1320, t + .47, .14, { type: 'square', vol: .08, lp: 4200 }); this.tone(95, t + .38, .32, { f2: 40, vol: .5 }); },
-    count: function (t) { this.tone(1760, t, .07, { type: 'square', vol: .07, lp: 6000 }); },
-    cue: function (t) { this.tone(987.77, t, .55, { type: 'triangle', vol: .17 }); this.tone(1318.5, t + .17, .8, { type: 'triangle', vol: .15 }); },
-    alarm: function (t) { for (let i = 0; i < 3; i++) this.tone(1568, t + i * .15, .09, { type: 'square', vol: .1, lp: 4200 }); const self = this; [523.25, 659.25, 783.99, 1046.5].forEach(function (f) { self.tone(f, t + .5, .55, { type: 'triangle', vol: .09 }); }); this.tone(110, t + .5, .35, { f2: 45, vol: .45 }); },
+    tap: function (t) { this.tone(440, t, .06, { f2: 330, vol: .1, a: .006 }); this.noise(t, .025, { vol: .03, lp: 1500, a: .003 }); },
+    key: function (t) { this.noise(t, .018, { vol: .05, bp: 1500, q: .8, a: .003 }); },
+    tab: function (t) { this.tone(523.25, t, .11, { vol: .09, a: .008 }); this.tone(659.25, t + .06, .14, { vol: .09, a: .008 }); },
+    open: function (t) { this.tone(392, t, .2, { f2: 523.25, glide: .12, vol: .1, a: .02 }); this.noise(t, .18, { vol: .03, lp: 900, a: .05 }); },
+    close: function (t) { this.tone(523.25, t, .18, { f2: 392, glide: .11, vol: .09, a: .015 }); this.noise(t, .15, { vol: .025, lp: 800, a: .03 }); },
+    blip: function (t) { this.tone(659.25, t, .09, { vol: .09, a: .006 }); },
+    info: function (t) { this.tone(783.99, t, .32, { vol: .12, a: .01 }); },
+    good: function (t) { this.tone(659.25, t, .22, { vol: .13, a: .01 }); this.tone(880, t + .1, .38, { vol: .13, a: .01 }); },
+    warn: function (t) { this.tone(440, t, .18, { type: 'triangle', vol: .15, a: .01, lp: 1400 }); this.tone(440, t + .2, .24, { type: 'triangle', vol: .15, a: .01, lp: 1400 }); },
+    error: function (t) { this.tone(329.63, t, .24, { type: 'triangle', vol: .18, a: .012, lp: 1100 }); this.tone(246.94, t + .2, .42, { type: 'triangle', vol: .18, a: .012, lp: 1000 }); },
+    lock: function (t) { this.tone(523.25, t, .1, { vol: .09, a: .008 }); this.tone(783.99, t + .07, .18, { vol: .09, a: .008 }); },
+    arm: function (t) { const self = this; [261.63, 392, 523.25].forEach(function (f, i) { self.tone(f, t + i * .13, .7 - i * .08, { vol: .14, a: .02 }); }); },
+    count: function (t) { this.tone(880, t, .11, { vol: .1, a: .006 }); },
+    cue: function (t) { this.tone(783.99, t, .7, { vol: .17, a: .012 }); this.tone(1046.5, t + .18, .9, { vol: .14, a: .012 }); },
+    alarm: function (t) { const self = this; [659.25, 783.99, 1046.5, 783.99, 1046.5].forEach(function (f, i) { self.tone(f, t + i * .24, .75, { vol: .26, a: .012 }); self.tone(f * 2, t + i * .24, .35, { vol: .07, a: .01 }); }); },
     chime: function (t) { this.tone(659.25, t, 1.5, { vol: .2 }); this.tone(1318.5, t, 1, { vol: .06 }); this.tone(987.77, t + .28, 1.5, { vol: .17 }); },
-    stamp: function (t) { this.tone(165, t, .24, { f2: 48, vol: .6 }); this.noise(t, .17, { vol: .32, lp: 2600 }); },
-    xp: function (t) { this.tone(1318.5, t, .09, { type: 'square', vol: .055, lp: 6500 }); this.tone(1975.5, t + .08, .24, { type: 'square', vol: .055, lp: 6500 }); },
-    shred: function (t) { this.noise(t, .6, { vol: .24, bp: 1600, ff: 5200, q: .6 }); this.tone(68, t, .55, { type: 'sawtooth', vol: .09, lp: 320 }); for (let i = 0; i < 6; i++) this.noise(t + .05 + i * .08, .03, { vol: .16, hp: 3000 }); },
-    medal: function (t) { const self = this; [1046.5, 1318.5, 1568, 2093].forEach(function (f, i) { self.tone(f, t + i * .075, .4, { vol: .1 }); }); this.noise(t + .2, .5, { vol: .05, hp: 7000 }); },
-    promo: function (t) { const self = this; [392, 523.25, 659.25, 783.99].forEach(function (f, i) { self.tone(f, t + i * .12, .5, { type: 'sawtooth', vol: .07, lp: 2800 }); }); [523.25, 659.25, 783.99, 1046.5].forEach(function (f) { self.tone(f, t + .5, 1.4, { type: 'sawtooth', vol: .05, lp: 2400 }); }); this.tone(70, t + .5, .8, { f2: 38, vol: .5 }); },
-    abort: function (t) { this.tone(900, t, .7, { type: 'sawtooth', f2: 55, vol: .09, lp: 2200 }); },
-    min: function (t) { this.noise(t, .26, { vol: .11, bp: 3200, ff: 420, q: .8 }); },
-    max: function (t) { this.noise(t, .26, { vol: .11, bp: 420, ff: 3200, q: .8 }); this.tone(1320, t + .24, .06, { type: 'square', vol: .04, lp: 5000 }); },
-    t0: function (t) { this.tone(990, t, .08, { type: 'triangle', vol: .1 }); },
-    t1: function (t) { for (let i = 0; i < 3; i++) this.tone(1200, t + i * .085, .06, { type: 'square', vol: .075, lp: 5000 }); },
-    t2: function (t) { this.tone(1500, t, .035, { type: 'square', vol: .07, lp: 5000 }); this.tone(1050, t + .14, .035, { type: 'square', vol: .07, lp: 5000 }); },
-    t3: function (t) { this.tone(230, t, .14, { type: 'triangle', f2: 115, vol: .3 }); this.noise(t, .08, { vol: .12, lp: 700 }); },
-    t4: function (t) { this.tone(1568, t, .14, { vol: .1 }); this.tone(2093, t + .07, .2, { vol: .09 }); },
-    scan: function (t, h) { h = Number(h) || 0; this.tone(180, t, .4, { type: 'sawtooth', f2: 260 + (h + 60) * 4.2, vol: .07, lp: 2000 }); const n = Math.max(2, Math.round((h + 60) / 30)); for (let i = 0; i < n; i++) this.noise(t + .03 + Math.random() * .35, .012, { vol: .12, hp: 3200 }); },
-    step: function (t, h) { const f = 240 + ((Number(h) || 0) + 60) * 3; this.tone(f * 1.33, t, .11, { type: 'triangle', vol: .14 }); this.tone(f, t + .11, .34, { type: 'triangle', vol: .14 }); },
-    route: function (t) { this.noise(t, .09, { vol: .13, bp: 2100, q: 1 }); this.tone(1200, t + .09, .06, { type: 'square', vol: .06, lp: 4500 }); this.tone(1800, t + .16, .09, { type: 'square', vol: .06, lp: 4500 }); this.noise(t + .27, .07, { vol: .1, bp: 2600, q: 1 }); },
-    breach: function (t) { this.tone(82, t, .65, { f2: 30, vol: .7 }); this.noise(t, .45, { vol: .36, lp: 1300, ff: 180 }); },
-    data: function (t) { for (let i = 0; i < 10; i++) this.tone(700 + Math.random() * 1700, t + i * .045, .03, { type: 'square', vol: .035, lp: 5200 }); },
-    incoming: function (t) { const p = [0, .12, .24, .46, .7]; for (let i = 0; i < p.length; i++) this.tone(1000, t + p[i], i === 3 ? .2 : .08, { vol: .14 }); }
+    stamp: function (t) { this.tone(174.61, t, .24, { f2: 87.3, vol: .32, a: .008 }); this.tone(523.25, t + .05, .45, { vol: .12, a: .012 }); this.tone(783.99, t + .14, .6, { vol: .12, a: .012 }); },
+    xp: function (t) { this.tone(1046.5, t, .22, { vol: .07, a: .01 }); this.tone(1318.5, t + .09, .4, { vol: .07, a: .01 }); },
+    shred: function (t) { this.tone(392, t, .32, { f2: 196, vol: .13, a: .012 }); this.noise(t, .3, { vol: .09, lp: 1400, ff: 300, a: .02 }); },
+    medal: function (t) { const self = this; [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { self.tone(f, t + i * .1, .6, { vol: .11, a: .012 }); }); },
+    promo: function (t) { const self = this; [261.63, 392, 523.25, 659.25].forEach(function (f, i) { self.tone(f, t + i * .14, .8, { vol: .13, a: .02 }); }); [523.25, 659.25, 783.99, 1046.5].forEach(function (f) { self.tone(f, t + .62, 1.6, { vol: .08, a: .04 }); }); },
+    abort: function (t) { this.tone(440, t, .45, { f2: 220, vol: .14, a: .015 }); },
+    min: function (t) { this.noise(t, .26, { vol: .07, lp: 1400, ff: 350, a: .05 }); },
+    max: function (t) { this.noise(t, .26, { vol: .07, lp: 400, ff: 1500, a: .05 }); },
+    t0: function (t) { this.tone(523.25, t, .16, { vol: .11, a: .008 }); },
+    t1: function (t) { this.tone(783.99, t, .13, { vol: .12, a: .008 }); this.tone(783.99, t + .13, .2, { vol: .12, a: .008 }); },
+    t2: function (t) { this.tone(659.25, t, .13, { vol: .11, a: .008 }); this.tone(523.25, t + .13, .2, { vol: .11, a: .008 }); },
+    t3: function (t) { this.tone(329.63, t, .22, { vol: .16, a: .01 }); },
+    t4: function (t) { this.tone(783.99, t, .18, { vol: .1, a: .008 }); this.tone(1046.5, t + .09, .3, { vol: .09, a: .008 }); },
+    scan: function (t, h) { this.tone(220, t, .42, { f2: 300 + ((Number(h) || 0) + 60) * 1.6, vol: .1, a: .03 }); },
+    step: function (t, h) { const f = 220 + ((Number(h) || 0) + 60) * 1.4; this.tone(f * 1.335, t, .18, { vol: .13, a: .012 }); this.tone(f, t + .13, .42, { vol: .13, a: .012 }); },
+    route: function (t) { const self = this; [392, 523.25, 659.25].forEach(function (f, i) { self.tone(f, t + i * .1, .28, { vol: .11, a: .01 }); }); },
+    breach: function (t) { this.tone(130.81, t, .5, { f2: 65.4, vol: .35, a: .012 }); const self = this; [523.25, 783.99, 1046.5].forEach(function (f, i) { self.tone(f, t + .1 + i * .1, .7, { vol: .1, a: .015 }); }); },
+    data: function (t) { const self = this; [523.25, 587.33, 659.25, 783.99, 880].forEach(function (f, i) { self.tone(f, t + i * .07, .16, { vol: .07, a: .008 }); }); },
+    incoming: function (t) { this.tone(659.25, t, .2, { vol: .13, a: .01 }); this.tone(659.25, t + .2, .2, { vol: .13, a: .01 }); this.tone(880, t + .42, .5, { vol: .13, a: .012 }); }
   }
 };
 Object.assign(Sfx, {
@@ -3102,7 +3167,7 @@ function offlineSettingsHTML() {
 /* ================= STANDALONE APP (installable, offline, data on this device) ================= */
 /* The same page runs as a home-screen app from GitHub Pages. There it saves on the device, works with no
    internet (service worker), and picks up new versions when online. Bump APP_VERSION here and VERSION in sw.js together. */
-const APP_VERSION = '1.10.0';
+const APP_VERSION = '1.11.0';
 const APP_URL = 'https://marinvanastrea.github.io/zero-gap/';
 const BACKUP_KEY = 'zerogap.lastbackup';
 function inClaude() { return !!(window.claude && typeof window.claude.use === 'function'); }
@@ -5030,7 +5095,7 @@ function routeChartSVG(steps, at) {
     /* The route reaches each point from above and leaves to the right, so labels sit below-centre (the first one above). */
     const anchor = i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle';
     const lx = i === 0 ? x - 6 : i === n - 1 ? x + 6 : x, ly = i === 0 ? y - 13 : Math.min(y + 23, H - 4), c = heatColor(s.heat);
-    pts += '<g class="pt ' + state + '"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (state === 'cur' ? 7 : 5.5) + '" style="fill:' + (state === 'todo' ? '#0b0f14' : c) + ';stroke:' + (state === 'cur' ? 'var(--hud)' : c) + '" stroke-width="2"/>' +
+    pts += '<g class="pt ' + state + '"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (state === 'cur' ? 7 : 5.5) + '" style="fill:' + (state === 'todo' ? 'var(--panel)' : c) + ';stroke:' + (state === 'cur' ? 'var(--hud)' : c) + '" stroke-width="2"/>' +
       (state === 'cur' && !REDUCED ? '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="7" fill="none" style="stroke:var(--hud)" stroke-width="1.5"><animate attributeName="r" values="7;16" dur="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="1.4s" repeatCount="indefinite"/></circle>' : '') +
       '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + anchor + '" class="wl">' + s.wp + '</text></g>';
   });
@@ -5277,6 +5342,7 @@ function modalHTML(D) {
       '<div class="field"><label for="set-cs">Callsign</label><input class="inp" id="set-cs" data-bind="settings.callsign" maxlength="18" value="' + esc(s.callsign) + '" autocomplete="off"></div>' +
       '<div class="field"><span>Daily goal</span><div class="stepper"><button type="button" class="btn sm" data-act="set-q" data-v="-1" aria-label="Lower goal">−</button><b>' + s.quota + '</b><span class="dim">' + (s.quota === 1 ? 'op' : 'ops') + ' closed a day</span><button type="button" class="btn sm" data-act="set-q" data-v="1" aria-label="Raise goal">+</button></div></div>' +
       '<div class="field"><span>Focus timer length (optional)</span><div class="seg" role="radiogroup" aria-label="Focus timer length">' + [15, 10].map(function (x) { return '<button type="button" role="radio" aria-checked="' + (s.defMins === x) + '" data-act="set-mins" data-v="' + x + '">' + x + ' MIN</button>'; }).join('') + '</div></div>' +
+      (window.zgTheme ? segHTML('Theme on this device', 'set-theme', window.zgTheme.get(), [['dark', 'dark', 'DARK'], ['light', 'light', 'LIGHT'], ['auto', 'auto', 'MATCH DEVICE']]) : '') +
       '<div class="audio-sec"><div class="lbl">Audio</div>' +
       segHTML('Sound', 'set-sound', s.sound, [['on', true, 'ON'], ['off', false, 'OFF']]) +
       '<div class="field"><label for="set-vol">Volume · ' + clampInt(s.vol, 0, 100, 80) + '%</label><input class="range" type="range" id="set-vol" min="0" max="100" step="5" data-bind="settings.vol" data-live="1" value="' + clampInt(s.vol, 0, 100, 80) + '"></div>' +
@@ -5491,7 +5557,7 @@ function onEscape() {
   if (t === 'window' || t === 'break') { ui.minimized = true; render(); return; }
   if (t) { ui.overlay = null; ui.secured = null; render(); }
 }
-const ACT_SFX = { manual: 'open', settings: 'open', dump: 'open', pick: 'open', triage: 'open', 'purge-open': 'warn', 'close-mod': 'close', 'promo-ok': 'close', dismiss: 'close', 'purge-cancel': 'close', 'crs-cancel': 'close', 'route-abort': 'abort', 'away-discard': 'abort', mins: 'blip', 'tri-res': 'blip', 'en-quota': 'blip', 'set-q': 'blip' };
+const ACT_SFX = { manual: 'open', settings: 'open', dump: 'open', pick: 'open', triage: 'open', 'purge-open': 'warn', 'close-mod': 'close', 'promo-ok': 'close', dismiss: 'close', 'purge-cancel': 'close', 'crs-cancel': 'close', 'route-abort': 'abort', 'away-discard': 'abort', mins: 'blip', 'tri-res': 'blip', 'en-quota': 'blip', 'set-q': 'blip', 'set-theme': 'blip' };
 const ACT_SELF = new Set(['deploy', 'pick-op', 'again', 'redeploy', 'wp-deploy', 'wp-breach', 'close-op', 'close-sec', 'shred', 'tri-tier', 'tri-shred', 'enlist', 'route-start', 'wp-next', 'pos', 'feed-sync', 'feed-link', 'set-test', 'minimize', 'restore', 'popout', 'end-break', 'purge', 'dump-save', 'break', 'away-log', 'sound-toggle', 'quick-tier', 'arm-audio', 'silence', 'note-add', 'off-copy', 'flex-start', 'flex-close', 'past-ok', 'anchor', 'urge', 'urge-next', 'urge-close', 'urge-act', 'urge-ok', 'urge-cancel', 'anc-add', 'anc-pin', 'anc-edit', 'anc-cancel', 'anc-save', 'anc-up', 'anc-down', 'anc-del', 'anc-export', 'anc-import', 'anc-ex', 'anc-ex-add', 'anc-ex-all', 'anc-ex-every', 'plan-tick']);
 document.addEventListener('click', function (ev) {
   const el = ev.target.closest('[data-act]');
@@ -5529,6 +5595,7 @@ document.addEventListener('click', function (ev) {
     }
     case 'set-amb': if (ui.settings) { ui.settings.amb = v; render(); } break;
     case 'set-voice': if (ui.settings) { ui.settings.voice = v === 'on'; render(); } break;
+    case 'set-theme': if (window.zgTheme) window.zgTheme.set(v); render(); break;
     case 'set-uisfx': if (ui.settings) { ui.settings.uisfx = v === 'on'; render(); } break;
     case 'set-alarm': if (ui.settings) { ui.settings.alarm = Number(v) || 0; render(); } break;
     case 'set-test': if (ui.settings) { const s = ui.settings; Sfx.test({ sound: s.sound, vol: clampInt(s.vol, 0, 100, 80) / 100, voice: s.voice, uisfx: s.uisfx }); } break;
