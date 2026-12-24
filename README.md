@@ -19,6 +19,8 @@ Tasks are sorted by how they feel: **Urgent**, **Deadline**, **Admin** and **Fun
 
 On OPS, each task is one short row. Tap the circle to finish it, or the title to see details, edit it or do it now. HQ shows what to do next. Things you set up once (deadline alerts, the Proton Calendar import and Canvas course names) are in **Settings**.
 
+**Settings → Theme on this device** switches between dark (the default), light, and matching the device. The choice stays on that device and is not synced.
+
 ## Why it matters
 
 Every op shows which part of your life it moves forward (School, Career, Money, Health, Home, People, Peace of mind), how big a win it is, and what finishing it does for you. Suggestions come from the title, offline; tap one to make it yours. LEDGER adds up your results per area each week and compares them to last week.
