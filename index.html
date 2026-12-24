@@ -3046,7 +3046,7 @@ function offlineSettingsHTML() {
 /* ================= STANDALONE APP (installable, offline, data on this device) ================= */
 /* The same page runs as a home-screen app from GitHub Pages. There it saves on the device, works with no
    internet (service worker), and picks up new versions when online. Bump APP_VERSION here and VERSION in sw.js together. */
-const APP_VERSION = '1.7.0';
+const APP_VERSION = '1.8.0';
 const APP_URL = 'https://marinvanastrea.github.io/zero-gap/';
 const BACKUP_KEY = 'zerogap.lastbackup';
 function inClaude() { return !!(window.claude && typeof window.claude.use === 'function'); }
@@ -4114,7 +4114,7 @@ function syncMerge(base, local, remote) {
     const firstRemote = !bh && (rh.created || Infinity) < (lh.created || Infinity);
     out.hq = {};
     Object.keys(Object.assign({}, bh || {}, lh, rh)).forEach(function (k) {
-      const v = m3((bh || {})[k], lh[k], rh[k], function (l, r) { return k === 'plan' ? mergePlan((bh || {}).plan, l, r) : k === 'daysOff' ? mergeMap((bh || {}).daysOff, l, r, function (a, b) { return firstRemote ? b : a; }) : firstRemote ? r : l; });
+      const v = m3((bh || {})[k], lh[k], rh[k], function (l, r) { return k === 'plan' ? mergePlan((bh || {}).plan, l, r) : k === 'daysOff' ? mergeMap((bh || {}).daysOff, l, r, function (a, b) { return firstRemote ? b : a; }) : k === 'inboxDone' ? mergeMap((bh || {}).inboxDone, l, r, function (a, b) { return Math.max(a || 0, b || 0); }) : firstRemote ? r : l; });
       if (v !== undefined) out.hq[k] = v;
     });
   }
@@ -4160,6 +4160,8 @@ async function syncNow(manual, tries) {
     c.lastAt = Date.now(); c.err = '';
     syncCfgSave(c); SY.err = '';
     if (manual) toast('Synced', 'This device is up to date.', 'good');
+    setTimeout(inboxRun, 0);
+    return true;
   } catch (e) {
     if (e && e.status === 409 && (tries || 0) < 2) { SY.busy = false; return syncNow(manual, (tries || 0) + 1); }
     const msg = (e && e.message) || 'Sync failed';
@@ -4236,12 +4238,150 @@ function canvasApply(events, j) {
   else if (moved) toast(moved + ' due date' + (moved === 1 ? '' : 's') + ' moved in Canvas', 'Your plan is updated.', 'info');
   schedulePlan();
 }
+/* ================= CLAUDE INBOX (plain JSON in a second private repo) ================= */
+/* Claude queues task changes in inbox.json and reads the task list from snapshot.json, both in <owner>/zero-gap-inbox,
+   with the token sync already uses. Only the site owner's own data repo turns this on, so nobody else's tasks go there.
+   It runs after every successful sync: on load, every 5 minutes, on return to the app, and after any change.
+   Applied op ids live in hq.inboxDone, next to the tasks, so they are saved on this device and every synced device knows
+   them. An op leaves inbox.json only once the encrypted copy on GitHub holds its result. */
+const INBOX_FILE = 'inbox.json', SNAP_FILE = 'snapshot.json', INBOX_KEEP = 60 * 864e5;
+const IB = { busy: false, again: false, repoOk: '', at: 0, err: '' };
+function inboxCfg() {
+  const c = syncCfg(), mine = syncDefaultRepo();
+  return c && mine && c.repo.toLowerCase() === mine.toLowerCase() ? { repo: c.repo.split('/')[0] + '/zero-gap-inbox', token: c.token } : null;
+}
+function inboxKey(o) {
+  const raw = o && (typeof o.id === 'string' || typeof o.id === 'number') && String(o.id) ? String(o.id) : 'x' + hash(stable(o)).toString(36);
+  const k = raw.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 120);
+  return k === raw ? k : k + '-' + hash(raw).toString(36);
+}
+function inboxTier(v) {
+  if (typeof v === 'string' && !/^\s*\d+\s*$/.test(v)) { const n = v.trim().toUpperCase(); v = [0, 1, 2, 3, 4].find(function (t) { return TIERS[t].name === n || TIERS[t].plain.toUpperCase() === n; }); }
+  v = v == null ? NaN : Number(v);
+  return v >= 0 && v <= 4 && v % 1 === 0 ? v : null;
+}
+function inboxDue(v) {
+  if (v === null || v === '') return '';
+  const k = String(v === undefined ? '' : v).slice(0, 10);
+  return isDate(k) && dayKey(parseDay(k).getTime()) === k ? k : null;
+}
+function inboxText(v, max) { return typeof v === 'string' || typeof v === 'number' ? String(v).trim().slice(0, max) : null; }
+function inboxClose(op, at) {
+  if (op.repeat) {
+    const k = dayKey(at); if (rtDone(op, k)) return op;
+    const done = Object.assign({}, op.doneOn || {}); done[k] = at;
+    const keys = Object.keys(done).sort(); while (keys.length > 120) delete done[keys.shift()];
+    return Object.assign({}, op, { doneOn: done });
+  }
+  return op.status === 'closed' ? op : Object.assign({}, op, { status: 'closed', closedAt: at, used: derive().used[op.id] || 0, tier: tierOf(op), autoTier: false });
+}
+/* Applies one op. Returns true when it did (or it was already in place), false when it makes no sense here. */
+function inboxApply(o, key, i) {
+  const ts = typeof o.ts === 'number' ? o.ts : Date.parse(o.ts), now = Date.now(), at = ts > 0 && ts < now ? ts : now;
+  if (o.op === 'add') {
+    const t = o.task || {}, title = inboxText(t.title, 140); if (!title) return false;
+    const id = 'cl' + key; if (S.ops[id]) return true;
+    const op = Object.assign(newOp(title, inboxTier(t.tier) || 0, now + i), { id: id, due: inboxDue(t.due) || '' }), notes = inboxText(t.notes, 2000);
+    if (notes) op.notes = notes;
+    saveOp(op); return true;
+  }
+  const cur = Object.prototype.hasOwnProperty.call(S.ops, String(o.taskId)) ? S.ops[o.taskId] : null; if (!cur) return false;
+  if (o.op === 'complete') { const next = inboxClose(cur, at); if (next !== cur) saveOp(next); return true; }
+  if (o.op !== 'update' || !o.fields || typeof o.fields !== 'object') return false;
+  const f = o.fields, upd = {};
+  const title = inboxText(f.title, 140); if (title) upd.title = title;
+  const notes = f.notes === null ? '' : inboxText(f.notes, 2000); if (notes !== null) upd.notes = notes;
+  if (!cur.repeat) {
+    const tier = inboxTier(f.tier); if (tier !== null) { upd.tier = tier; upd.autoTier = false; }
+    const due = 'due' in f ? inboxDue(f.due) : null; if (due !== null) upd.due = due;
+    if (f.done === false && cur.status === 'closed') Object.assign(upd, { status: 'open', closedAt: null, used: null });
+  }
+  let next = Object.assign({}, cur, upd);
+  if (f.done === true) next = inboxClose(next, at);
+  else if (!Object.keys(upd).length) return false;
+  saveOp(next); return true;
+}
+function inboxParse(file) {
+  let j; try { j = JSON.parse(file.text); } catch (e) { throw ghErr(-1, INBOX_FILE + ' is not valid JSON'); }
+  if (!j || !Array.isArray(j.ops)) throw ghErr(-1, INBOX_FILE + ' has no "ops" list');
+  return j;
+}
+function snapTasks() {
+  return Object.keys(S.ops).sort().map(function (id) {
+    const o = S.ops[id];
+    return { id: id, title: String(o.title || ''), tier: tierOf(o), done: o.repeat ? rtDone(o) : o.status === 'closed', due: o.due || null };
+  });
+}
+async function inboxRun() {
+  const ic = inboxCfg();
+  if (!ic || !isApp() || !S.ready || !S.hq || navigator.onLine === false) return;
+  if (IB.busy) { IB.again = true; return; }
+  IB.busy = true; IB.again = false;
+  let retry = false;
+  try {
+    /* These two files are readable by anyone who can open the repo, so never touch a public one. */
+    if (IB.repoOk !== ic.repo) {
+      const r = await ghFetch(ic, 'GET', '');
+      if (r.status === 404 || r.status === 403) throw ghErr(r.status, 'the sync token cannot open ' + ic.repo);
+      if (!r.ok) throw ghErr(r.status);
+      if ((await r.json()).private !== true) throw ghErr(-1, ic.repo + ' is not private');
+      IB.repoOk = ic.repo;
+    }
+    let file = await ghGet(ic, INBOX_FILE), box = file && inboxParse(file);
+    if (box && box.ops.length && S.hq) {
+      const done = Object.assign({}, S.hq.inboxDone || {}), now = Date.now();
+      let n = 0, bad = 0, one = '';
+      box.ops.forEach(function (o, i) {
+        const k = inboxKey(o); if (done[k]) return;
+        let ok = false; try { ok = !!o && inboxApply(o, k, i); } catch (e) { console.warn('[zerogap] inbox op', e && e.message); }
+        done[k] = now;
+        if (ok) { n++; one = o.op === 'add' ? 'Added: ' + S.ops['cl' + k].title : (o.op === 'complete' ? 'Done: ' : 'Updated: ') + S.ops[o.taskId].title; }
+        else { bad++; console.warn('[zerogap] inbox op skipped', k); }
+      });
+      if (n || bad) {
+        Object.keys(done).forEach(function (k) { if (now - done[k] > INBOX_KEEP) delete done[k]; });
+        patchHQ({ inboxDone: done });
+        const skip = bad ? bad + (bad === 1 ? ' change' : ' changes') + ' skipped: not valid, or the task is gone.' : '';
+        if (n) toast('Synced from Claude', (n === 1 ? one : n + ' changes applied.') + (skip ? ' ' + skip : ''), 'good');
+        else toast('Claude inbox', skip, 'warn');
+        render();
+        clearTimeout(SY.t); if (!await syncNow(false)) syncDirty();
+      }
+      /* Take out only what the encrypted copy already holds. If Claude added more meanwhile, GitHub refuses the write: read again. */
+      const base = syncBaseRead(), safe = (base && base.hq && base.hq.inboxDone) || {};
+      for (let t = 0; box && t < 4; t++) {
+        const left = box.ops.filter(function (o) { return !safe[inboxKey(o)]; });
+        if (left.length === box.ops.length) break;
+        try { await ghPut(ic, INBOX_FILE, JSON.stringify(Object.assign({}, box, { ops: left }), null, 2) + '\n', file.sha, 'Applied in ZERØ GAP'); if (left.length) retry = true; break; }
+        catch (e) { if (e.status !== 409 || t === 3) throw e; await sleep(400 * (t + 1)); file = await ghGet(ic, INBOX_FILE); box = file && inboxParse(file); }
+      }
+    }
+    if (!S.hq) return;
+    const snap = await ghGet(ic, SNAP_FILE), tasks = snapTasks();
+    let old = null; try { old = snap && JSON.parse(snap.text).tasks; } catch (e) {}
+    if (!old || stable(old) !== stable(tasks)) {
+      try { await ghPut(ic, SNAP_FILE, JSON.stringify({ updated: new Date().toISOString(), tasks: tasks }, null, 1) + '\n', snap && snap.sha, 'Task list from ZERØ GAP'); }
+      catch (e) { if (e.status !== 409) throw e; retry = true; }
+    }
+    IB.at = Date.now(); IB.err = '';
+  } catch (e) {
+    IB.err = (e && e.message) || 'try again later';
+    console.warn('[zerogap] inbox', IB.err);
+  } finally {
+    IB.busy = false; scheduleRender();
+    if (retry) syncDirty(); else if (IB.again) setTimeout(inboxRun, 0);
+  }
+}
+function inboxLineHTML() {
+  if (!inboxCfg()) return '';
+  return '<p class="small">Claude inbox: ' + (IB.err ? 'paused, ' + esc(IB.err) : IB.at ? 'checked ' + calAgo(IB.at).toLowerCase() : 'not checked yet') + '.</p>';
+}
 function syncSettingsHTML() {
   const c = syncCfg(), f = ui.sync || (ui.sync = { repo: '', token: '', pass: '' });
   if (c) {
     return '<div class="audio-sec"><div class="lbl">Sync between devices</div>' +
       '<p>' + (SY.busy ? 'Syncing now…' : c.err ? 'Paused: ' + esc(c.err) + '.' : c.lastAt ? 'Synced ' + calAgo(c.lastAt).toLowerCase() + ' with <b>' + esc(c.repo) + '</b>. Encrypted with your passphrase.' : 'Connected to <b>' + esc(c.repo) + '</b>.') + '</p>' +
-      '<p class="small">Canvas: ' + (c.canvasOn ? 'updated ' + (c.canvasAt ? calAgo(c.canvasAt).toLowerCase() : 'recently') + ' · ' + (c.canvasN || 0) + ' items in the feed' + (S.feed && S.feed.grades ? (S.feed.grades.err ? ' · grades paused (token)' : ' · grades on' + (function () { const t = tokenDaysLeft(); return t ? ' · token runs out ' + (t.guess ? 'around ' : '') + shortDay(dayKey(t.exp)) : ''; })()) : '') + '.' : 'not set up yet (add the CANVAS_FEED_URL secret to the repo).') + '</p>' +
+      '<p class="small">Canvas: ' + (c.canvasOn ? 'updated ' + (c.canvasAt ? calAgo(c.canvasAt).toLowerCase() : 'recently') + ' · ' + (c.canvasN || 0) + ' items in the feed' + (S.feed && S.feed.grades ? (S.feed.grades.err ? ' · grades paused (token)' : ' · grades on' + (function () { const t = tokenDaysLeft(); return t ? ' · token runs out ' + (t.guess ? 'around ' : '') + shortDay(dayKey(t.exp)) : ''; })()) : '') + '.' : 'not set up yet (add the CANVAS_FEED_URL secret to the repo).') + '</p>' + inboxLineHTML() +
       '<div class="row"><button class="btn sm hud" type="button" data-act="sync-now"' + (SY.busy ? ' disabled' : '') + '>SYNC NOW</button>' +
       (f.confirm ? '<button class="btn sm danger" type="button" data-act="sync-off">TAP AGAIN TO TURN OFF</button>' : '<button class="btn sm" type="button" data-act="sync-off">TURN OFF ON THIS DEVICE</button>') + '</div></div>';
   }

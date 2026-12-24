@@ -44,6 +44,7 @@ With an optional Canvas access token (see [`sync-template/`](sync-template/)), H
 - The font is served from this site, so opening the app sends nothing to Google.
 - A Content Security Policy blocks the page from sending data anywhere else, even if something unexpected got into it.
 - Synced data is encrypted on your device (AES-256-GCM, key from your passphrase) before it leaves. The passphrase itself is never stored or uploaded.
+- The [Claude inbox](#claude-inbox) files (task titles, tiers, due dates, and notes on queued tasks) are not encrypted in the site owner's private inbox repo. They never hold the token or passphrase.
 - Canvas data (assignment titles, grades, announcements) is written by the workflow in your private repo and is not encrypted there.
 
 ## Canvas and sync setup
@@ -53,6 +54,30 @@ With an optional Canvas access token (see [`sync-template/`](sync-template/)), H
 3. In the app: **Settings → Sync between devices**, enter the repo, the token and a passphrase. Use the same passphrase on every device.
 
 The token and passphrase stay on your device. Lose the passphrase and the synced copy can't be read, so keep a backup file too.
+
+## Claude inbox
+
+Lets Claude change tasks and read the task list through two plain JSON files in a second private repo, `<owner>/zero-gap-inbox`. It turns on only when sync is connected to the site owner's own `zero-gap-data` repo, and only if the inbox repo is private. Everyone else's app never contacts it. The sync token needs **Contents: Read and write** on both repos.
+
+The app checks after every sync: when it opens, every 5 minutes while it is on screen, and after any change. Settings → Sync between devices shows the last check.
+
+`inbox.json` (Claude writes, the app removes what it has applied):
+
+```json
+{"ops": [
+  {"id": "a1", "ts": "2026-01-05T15:00:00Z", "op": "add", "task": {"title": "Call the bank", "tier": 3, "due": "2026-01-09", "notes": ""}},
+  {"id": "a2", "ts": "2026-01-05T15:01:00Z", "op": "complete", "taskId": "cla1"},
+  {"id": "a3", "ts": "2026-01-05T15:02:00Z", "op": "update", "taskId": "cla1", "fields": {"due": "2026-01-10"}}
+]}
+```
+
+- Every op needs its own new `id`; a repeated id is ignored. An added task gets the id `cl` + the op id (for ids made of letters, digits, `-` and `_`).
+- `tier`: 0 Unsorted, 1 Urgent, 2 Deadline, 3 Admin, 4 Fun. The names work too.
+- `fields` can hold `title`, `tier`, `due`, `notes` and `done`. An empty `due` clears it.
+- Ops that make no sense (no title, unknown task) are skipped, removed, and mentioned in a toast.
+- When adding an op, send the file's current `sha`, so an update from the app is never overwritten.
+
+`snapshot.json` (the app writes): `{"updated": …, "tasks": [{"id", "title", "tier", "done", "due"}]}`. Tier 5 is a recurring task, and its `done` means done today.
 
 ## Updates
 
