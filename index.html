@@ -681,12 +681,10 @@ textarea.inp#note-edit{min-height:120px}
 /* ===== FLEX: stretch routines ===== */
 .fx-ov{z-index:65}
 .fx-cue{max-width:40ch;margin:2px auto 0;color:var(--dim);font-size:15px;line-height:1.5;text-align:center;text-wrap:pretty}
-.fx-ring{width:min(62vw,38vh,270px);aspect-ratio:1}
 .fx-ring svg{display:block;width:100%;height:100%}
 .fx-track{fill:none;stroke:var(--line);stroke-width:10}
 .fx-arc{fill:none;stroke:var(--tc);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .25s linear}
 .fx-dig{font:700 58px var(--f-mono);fill:var(--bone)}
-.fx-unit{font:600 11px var(--f-mono);letter-spacing:.14em;fill:var(--mute)}
 .fx-ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%}
 .fx-ctl .btn{flex:1 1 96px}
 .fx-next{font:600 12px/1.4 var(--f-mono);letter-spacing:.08em;color:var(--dim);text-align:center}
@@ -815,28 +813,23 @@ textarea.inp#why-text{min-height:96px}
 .res-big span{font-size:13.5px;color:var(--dim)}
 @media (max-width:420px){.res-rows li{grid-template-columns:90px minmax(0,1fr) 24px}}
 /* FLEX figures */
-.fg{display:block;width:100%;height:auto;overflow:visible}
-.fg-floor{stroke:var(--line-2);stroke-width:1.5}
-.fg-prop{fill:none;stroke:#3a4666;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.fg-near{stroke:#e3e7f1;stroke-width:6;stroke-linecap:round}
-.fg-far{stroke:#66718a;stroke-width:6;stroke-linecap:round}
-.fg-trunk{fill:none;stroke:#e3e7f1;stroke-width:9;stroke-linecap:round}
-.fg-thin{stroke-width:6}
-.fg-neck{stroke:#e3e7f1;stroke-width:5;stroke-linecap:round}
-.fg-head{fill:#e3e7f1}
-.fg-hand{stroke-width:4}
-.fg-t{opacity:.45}
-.fx-ring{position:relative;width:min(84vw,44vh,360px);aspect-ratio:1}
-.fx-ring>svg{position:absolute;inset:0}
-.fx-fig{position:absolute;left:15%;right:15%;top:13%}
-.fx-dig{font:700 30px var(--f-num);fill:var(--bone)}
-.fx-unit{font:700 9px var(--f-ui);letter-spacing:.14em;fill:var(--mute)}
-.fx-strip{display:flex;flex-wrap:wrap;gap:6px}
-.fx-strip .fg{width:58px;padding:2px;border-radius:10px;background:var(--panel-2)}
+.fg{display:block;width:100%;height:auto;aspect-ratio:6/5}
+.fx-stage{width:min(100%,46vh * 1.2);border-radius:18px;overflow:hidden;background:var(--panel-2);box-shadow:inset 0 0 0 1px var(--line)}
+.fx-stage.off{display:none}
+.fx-time{display:flex;align-items:center;gap:14px;width:min(100%,46vh * 1.2)}
+.fx-ring{flex:none;width:84px;aspect-ratio:1}
+.fx-track,.fx-arc{stroke-width:16}
+.fx-dig{font:700 72px var(--f-num);fill:var(--bone)}
+.fx-state{display:grid;gap:3px;text-align:left}
+.fx-state b{font:800 22px/1.1 var(--f-ui)}
+.fx-state .fx-next{text-align:left}
+.fx-strip{display:grid;grid-template-columns:repeat(3,minmax(0,120px));gap:6px;margin:4px 0}
+@media (min-width:760px){.fx-rec .fx-strip{grid-template-columns:repeat(6,minmax(0,120px))}}
+.fx-strip .fg{border-radius:10px;background:var(--panel-2)}
 .fx-list{list-style:none;padding:0}
 .fx-list li{display:flex;align-items:center;gap:10px}
-.fx-list .fg{flex:none;width:52px;border-radius:8px;background:var(--panel-2)}
-@media (max-height:640px){.fx-ring{width:min(70vw,40vh,300px)}}
+.fx-list .fg{flex:none;width:84px;border-radius:8px;background:var(--panel-2)}
+@media (max-height:700px){.fx-stage,.fx-time{width:min(100%,38vh * 1.2)}.fx-ring{width:64px}}
 /* ===== ANCHOR (private): darker, dimmer, calm ===== */
 .anc{--a-ac:#7f93c9}
 .anc .eyebrow{color:var(--a-ac)}
@@ -1036,10 +1029,6 @@ html[data-theme="light"] :is(.mini-main,.mini-pop,.toast){background:#fff;box-sh
 html[data-theme="light"] .mod{background:rgba(35,45,75,.45)}
 html[data-theme="light"] .mcard{background:#fff;box-shadow:0 30px 80px rgba(20,30,60,.35)}
 html[data-theme="light"] :is(.arow .optitle,.wp.done .wpt){text-decoration-color:rgba(20,30,60,.4)}
-html[data-theme="light"] :is(.fg-near,.fg-trunk,.fg-neck){stroke:#26314d}
-html[data-theme="light"] .fg-head{fill:#26314d}
-html[data-theme="light"] .fg-far{stroke:#8b97b3}
-html[data-theme="light"] .fg-prop{stroke:#b9c3d6}
 html[data-theme="light"] .stamp.good{text-shadow:none}
 html[data-theme="light"] :is(.pay-area,.pay-pill,.rr-n){color:color-mix(in srgb,var(--ac) 48%,#10182c)}
 html[data-theme="light"] .chipbtn[style*="--tc"]:not([aria-pressed="true"]){color:color-mix(in srgb,var(--tc) 48%,#10182c)}
@@ -3167,7 +3156,7 @@ function offlineSettingsHTML() {
 /* ================= STANDALONE APP (installable, offline, data on this device) ================= */
 /* The same page runs as a home-screen app from GitHub Pages. There it saves on the device, works with no
    internet (service worker), and picks up new versions when online. Bump APP_VERSION here and VERSION in sw.js together. */
-const APP_VERSION = '1.11.0';
+const APP_VERSION = '1.12.0';
 const APP_URL = 'https://marinvanastrea.github.io/zero-gap/';
 const BACKUP_KEY = 'zerogap.lastbackup';
 function inClaude() { return !!(window.claude && typeof window.claude.use === 'function'); }
@@ -3280,7 +3269,7 @@ const STRETCH = {
   'seated-twist': { n: 'Seated twist', a: 'back', sd: 1, c: 'Sit tall and turn your chest to one side, a hand on the chair back. Grow taller as you breathe in.' },
   'hip-flexor': { n: 'Kneeling hip flexor', a: 'hips', sd: 1, c: 'Kneel on one knee, tuck your hips under and shift forward until the front of that hip stretches.' },
   'hamstring': { n: 'Hamstring stretch', a: 'hips', sd: 1, c: 'Heel on a low step or chair, leg straight. Hinge forward from the hips with a flat back.' },
-  'figure-four': { n: 'Figure-4 stretch', a: 'hips', sd: 1, c: 'On your back, cross one ankle over the other knee and pull both legs gently toward you.' },
+  'figure-four': { n: 'Figure-4 stretch', a: 'hips', sd: 1, c: 'On your back, cross one ankle over the other knee. Hold behind that thigh and pull it gently toward you.' },
   'seated-figure-four': { n: 'Seated figure-4', a: 'hips', sd: 1, c: 'Ankle on the opposite knee. Sit tall and lean forward a little.' },
   'calf': { n: 'Calf stretch', a: 'hips', sd: 1, c: 'Hands on a wall, one foot back, heel down, back knee straight.' },
   'forward-fold': { n: 'Forward fold', a: 'hips', c: 'Feet hip-width, knees soft. Hang forward and let your head and arms relax.' },
@@ -3431,22 +3420,23 @@ function flexOverlayHTML() {
   const prog = f.steps.map(function (x, j) { return '<i class="' + (j < f.i ? 'on' : j === f.i ? 'cur' : '') + '"></i>'; }).join('');
   const ring = '<svg viewBox="0 0 200 200" role="img" aria-label="' + (ready ? 'Get ready' : 'Hold') + ', seconds left"><circle cx="100" cy="100" r="88" class="fx-track"/>' +
     '<circle id="flex-ring" cx="100" cy="100" r="88" class="fx-arc" transform="rotate(-90 100 100)" style="stroke-dasharray:' + FLEX_C.toFixed(2) + ';stroke-dashoffset:' + off + '"/>' +
-    '<text id="flex-digits" x="100" y="160" text-anchor="middle" class="fx-dig">' + Math.ceil(rem / 1000) + '</text>' +
-    '<text x="100" y="176" text-anchor="middle" class="fx-unit">' + (paused ? 'PAUSED' : ready ? (s.sw ? 'SWITCH SIDES' : 'GET READY') : 'HOLD') + '</text></svg>';
+    '<text id="flex-digits" x="100" y="125" text-anchor="middle" class="fx-dig">' + Math.ceil(rem / 1000) + '</text></svg>';
+  const state = paused ? 'Paused' : ready ? (s.sw ? 'Switch sides' : 'Get ready') : s.id === 'slow-breath' ? 'Breathe' : FIG3[s.id].loop ? 'Keep moving' : 'Hold';
   const nextTxt = !ns ? 'LAST STRETCH' : 'NEXT · ' + esc(ns.n.toUpperCase()) + (nxt.sw ? ' · OTHER SIDE' : nxt.side ? ' · LEFT SIDE' : '');
   return '<div class="ov fx-ov ' + A[1] + '" role="dialog" aria-modal="true" aria-label="Stretch routine"><div class="ov-in">' +
     '<div class="ov-top"><span class="rec' + (paused ? ' idle' : '') + '"><i></i>' + esc(r.n.toUpperCase()) + ' · ' + (f.i + 1) + '/' + f.steps.length + '</span>' +
     '<div class="ov-btns"><button class="btn sm' + (flexVoiceOn() ? ' hud' : '') + '" type="button" data-act="flex-voice" aria-pressed="' + flexVoiceOn() + '">' + (flexVoiceOn() ? 'VOICE ON' : 'VOICE OFF') + '</button><button class="btn sm" type="button" data-act="flex-close" aria-label="End routine">END</button></div></div>' +
     '<div class="fx-prog" aria-hidden="true">' + prog + '</div>' +
     '<div class="ov-op"><div class="opcode">' + A[0] + (s.side ? ' · ' + s.side + ' SIDE' : '') + '</div><div class="optitle">' + esc(st.n) + '</div><p class="fx-cue">' + esc(st.c) + '</p></div>' +
-    '<div class="fx-ring">' + ring + '<div class="fx-fig">' + figSVG(s.id) + '</div></div>' +
+    '<div class="fx-stage">' + figSVG(s.id, { live: true, side: s.side, stand: r.pos === 'stand' }) + '</div>' +
+    '<div class="fx-time"><div class="fx-ring">' + ring + '</div><div class="fx-state"><b>' + state + '</b><span class="fx-next">' + nextTxt + '</span></div></div>' +
     '<div class="fx-ctl"><button class="btn" type="button" data-act="flex-back">← BACK</button><button class="btn hud" type="button" data-act="flex-pause">' + (paused ? 'RESUME' : 'PAUSE') + '</button><button class="btn" type="button" data-act="flex-skip">SKIP →</button></div>' +
-    '<p class="fx-next">' + nextTxt + '</p><p class="fx-safe">Ease in. A mild pull, never pain.</p></div></div>';
+    '<p class="fx-safe">Ease in. A mild pull, never pain.</p></div></div>';
 }
 function flexCardHTML(r, today, done) {
   const open = ui.flexOpen === r.id, isDone = done[r.id] === today;
   const chips = flexAreas(r).map(function (a) { return '<span class="chip ' + FLEX_AREAS[a][1] + '">' + FLEX_AREAS[a][0] + '</span>'; }).join('');
-  const list = open ? '<ol class="fx-list">' + r.items.map(function (it) { const s = STRETCH[it[0]]; return '<li>' + figSVG(it[0], { still: true }) + '<span><b>' + esc(s.n) + '</b> · ' + it[1] + 's' + (s.sd ? ' each side' : '') + '</span></li>'; }).join('') + '</ol>' : '';
+  const list = open ? '<ol class="fx-list">' + r.items.map(function (it) { const s = STRETCH[it[0]]; return '<li>' + figSVG(it[0], { stand: r.pos === 'stand' }) + '<span><b>' + esc(s.n) + '</b> · ' + it[1] + 's' + (s.sd ? ' each side' : '') + '</span></li>'; }).join('') + '</ol>' : '';
   return '<article class="panel fx-card"><div class="ph"><span class="ph-t">' + r.when + '</span><span class="ph-m">' + flexMins(r) + ' MIN</span></div>' +
     '<h3 class="fx-name">' + esc(r.n) + '</h3><p class="fx-desc">' + esc(r.d) + '</p>' + flexStripHTML(r) + '<div class="fx-meta"><span class="chip">' + FLEX_POS[r.pos] + '</span>' + chips + (isDone ? '<span class="chip fx-ok">✓ DONE TODAY</span>' : '') + '</div>' + list +
     '<div class="row"><button class="btn sm hud" type="button" data-act="flex-start" data-v="' + r.id + '">START</button><button class="btn sm" type="button" data-act="flex-list" data-v="' + r.id + '" aria-expanded="' + open + '">' + (open ? 'HIDE STRETCHES' : 'SEE STRETCHES') + '</button></div></article>';
@@ -3570,97 +3560,430 @@ function triAreaHTML(tr, op) {
 }
 
 /* ================= FLEX FIGURES ================= */
-/* Original line figures for every stretch, drawn in a 120×100 box. Joints: h head, n neck/shoulder centre, p pelvis,
-   c spine bend, s1/s2 shoulders, q1/q2 hips, e elbow, w wrist, g fingertip, k knee, f foot. 1 = near side, 2 = far side.
-   A pose `b` (partial) animates back and forth for moving stretches. `t` marks the area that should feel the stretch. */
-const FIG_BASE = {
-  standF: { front: 1, h: [60, 20], n: [60, 30], s1: [52, 32], s2: [68, 32], p: [60, 56], q1: [56, 56], q2: [64, 56], e1: [49, 44], w1: [48, 56], e2: [71, 44], w2: [72, 56], k1: [56, 74], f1: [55, 91], k2: [64, 74], f2: [65, 91] },
-  standP: { h: [62, 20], n: [60, 30], p: [58, 56], e1: [62, 44], w1: [63, 56], e2: [58, 44], w2: [57, 56], k1: [60, 74], f1: [62, 91], k2: [56, 74], f2: [55, 91] },
-  sitP: { prop: 'chair', h: [49, 22], n: [46, 32], p: [44, 60], e1: [52, 46], w1: [62, 56], e2: [50, 47], w2: [60, 57], k1: [66, 61], f1: [67, 90], k2: [64, 62], f2: [64, 90] },
-  supine: { h: [16, 84], n: [25, 86], p: [52, 86], e1: [34, 89], w1: [44, 89], e2: [34, 88], w2: [44, 88], k1: [70, 87], f1: [90, 88], k2: [70, 87], f2: [90, 88] }
-};
-const FIGS = {
-  'chin-tuck': { base: 'sitP', h: [50, 22], b: { h: [46, 23] }, t: [[47, 28]] },
-  'ear-shoulder': { base: 'standF', h: [53, 23], b: { h: [54.5, 22] }, t: [[66, 28]] },
-  'levator': { base: 'standF', h: [55, 25], e2: [73, 22], w2: [59, 16], t: [[66, 30]] },
-  'shoulder-rolls': { base: 'standF', b: { s1: [52, 27], s2: [68, 27], e1: [49, 40], w1: [48, 52], e2: [71, 40], w2: [72, 52] }, dur: 3, t: [[52, 31], [68, 31]] },
-  'cross-body': { base: 'standF', e2: [57, 36], w2: [43, 35], e1: [45, 43], w1: [56, 38], t: [[68, 32]] },
-  'chest-open': { base: 'standP', h: [63, 19], n: [61, 29], e1: [54, 42], w1: [50, 54], e2: [53, 43], w2: [49, 55], b: { e1: [53, 43], w1: [47, 56], e2: [52, 44], w2: [46, 57] }, t: [[66, 36]] },
-  'cat-cow': { prop: 'floor', h: [77, 75], n: [72, 66], c: [59, 55], p: [46, 70], e1: [72, 78], w1: [72, 90], e2: [71, 78], w2: [70, 90], k1: [46, 90], f1: [27, 90], k2: [45, 90], f2: [26, 90], b: { c: [59, 77], h: [80, 58] }, dur: 5, t: [[59, 64]] },
-  'pelvic-tilt': { base: 'supine', c: [38, 85], k1: [66, 70], f1: [76, 88], k2: [65, 71], f2: [75, 88], b: { c: [38, 89], p: [52, 85] }, dur: 4, t: [[40, 86]] },
-  'knee-chest': { base: 'supine', k1: [52, 66], f1: [68, 76], e1: [40, 76], w1: [52, 67], t: [[54, 82]] },
-  'both-knees': { base: 'supine', k1: [52, 66], f1: [68, 76], k2: [54, 67], f2: [70, 77], e1: [40, 76], w1: [53, 66], e2: [40, 77], w2: [55, 67], b: { k1: [48, 66], f1: [64, 74], k2: [50, 67], f2: [66, 75], w1: [49, 66], w2: [51, 67] }, dur: 3, t: [[48, 84]] },
-  'supine-twist': { prop: 'mat', front: 1, h: [20, 50], n: [29, 50], p: [58, 50], s1: [31, 43], s2: [31, 57], q1: [58, 46], q2: [58, 54], e1: [27, 31], w1: [23, 19], e2: [27, 69], w2: [23, 81], k1: [70, 64], f1: [62, 80], k2: [73, 58], f2: [66, 74], t: [[44, 50]] },
-  'childs': { prop: 'floor', h: [64, 85], n: [57, 80], c: [44, 68], p: [32, 78], e1: [74, 88], w1: [90, 89], e2: [73, 87], w2: [89, 88], k1: [50, 90], f1: [28, 90], k2: [49, 90], f2: [27, 90], t: [[44, 72]] },
-  'seated-twist': { base: 'sitP', h: [47, 22], e1: [57, 49], w1: [64, 59], e2: [40, 42], w2: [33, 40], t: [[46, 46]] },
-  'hip-flexor': { prop: 'floor', h: [51, 36], n: [50, 46], p: [48, 72], e1: [58, 58], w1: [66, 66], e2: [56, 59], w2: [64, 67], k1: [68, 70], f1: [69, 90], k2: [36, 90], f2: [16, 90], b: { p: [51, 73], n: [53, 47], h: [54, 37], e1: [61, 59], w1: [68, 66], e2: [59, 60], w2: [66, 67] }, dur: 5, t: [[45, 76]] },
-  'hamstring': { prop: 'step', h: [71, 30], n: [64, 36], p: [46, 56], e1: [64, 48], w1: [69, 60], e2: [62, 49], w2: [67, 61], k1: [66, 65], f1: [86, 72], k2: [46, 74], f2: [46, 91], t: [[70, 67]] },
-  'figure-four': { base: 'supine', k2: [60, 66], f2: [76, 70], k1: [74, 74], f1: [60, 67], e1: [40, 74], w1: [58, 69], e2: [40, 76], w2: [59, 71], t: [[56, 80]] },
-  'seated-figure-four': { base: 'sitP', h: [57, 25], n: [51, 34], k1: [62, 57], f1: [66, 62], e1: [56, 48], w1: [62, 56], e2: [54, 49], w2: [64, 60], t: [[48, 59]] },
-  'calf': { prop: 'wall', h: [85, 27], n: [78, 34], p: [62, 58], e1: [88, 40], w1: [98, 38], e2: [87, 42], w2: [98, 40], k1: [50, 74], f1: [40, 91], k2: [76, 72], f2: [80, 91], t: [[45, 84]] },
-  'forward-fold': { prop: 'floor', h: [69, 82], n: [70, 72], c: [74, 50], p: [54, 52], e1: [71, 83], w1: [69, 92], e2: [70, 83], w2: [68, 92], k1: [57, 72], f1: [56, 91], k2: [55, 72], f2: [54, 91], b: { h: [68, 84], n: [69, 74], c: [73, 52], w1: [67, 93], w2: [66, 93] }, dur: 5, t: [[57, 64]] },
-  'hip-circles': { base: 'standF', p: [57, 56], q1: [53, 56], q2: [61, 56], e1: [44, 46], w1: [52, 56], e2: [72, 46], w2: [62, 56], k1: [55, 74], k2: [63, 74], b: { p: [63, 56], q1: [59, 56], q2: [67, 56], e1: [48, 46], w1: [58, 56], e2: [76, 46], w2: [68, 56], k1: [57, 74], k2: [65, 74] }, dur: 3, t: [[60, 56]] },
-  'prayer': { base: 'standF', e1: [48, 46], w1: [60, 40], g1: [60, 31], e2: [72, 46], w2: [60, 40], g2: [60, 31], b: { e1: [46, 54], w1: [60, 50], g1: [60, 41], e2: [74, 54], w2: [60, 50], g2: [60, 41] }, dur: 4, t: [[60, 45]] },
-  'wrist-flexor': { base: 'standP', e1: [74, 34], w1: [86, 34], g1: [90, 41], e2: [72, 44], w2: [88, 41], t: [[80, 34]] },
-  'wrist-extensor': { base: 'standP', e1: [74, 34], w1: [86, 34], g1: [87, 43], e2: [72, 40], w2: [87, 33], t: [[80, 34]] },
-  'finger-spread': { hand: 1, lines: [[60, 98, 60, 84, 18, 2], [60, 82, 60, 60, 24, 1], [52, 52, 52, 47, 8, 1], [58, 50, 58, 45, 8, 1], [64, 50, 64, 45, 8, 1], [70, 52, 70, 48, 8, 1], [46, 66, 54, 58, 8, 1]],
-    lb: [[60, 98, 60, 84, 18, 2], [60, 82, 60, 60, 24, 1], [52, 52, 44, 26, 7, 1], [58, 50, 55, 18, 7, 1], [64, 50, 67, 18, 7, 1], [70, 52, 78, 28, 7, 1], [46, 66, 32, 52, 8, 1]], dur: 3 },
-  'thumb': { hand: 1, lines: [[60, 98, 60, 84, 18, 1], [60, 82, 60, 60, 24, 1], [52, 52, 46, 28, 7, 1], [58, 50, 56, 20, 7, 1], [64, 50, 66, 20, 7, 1], [70, 52, 76, 30, 7, 1], [47, 68, 30, 72, 8, 1], [18, 84, 30, 72, 9, 2], [22, 90, 33, 77, 9, 2]], t: [[44, 68]] },
-  'wrist-circles': { hand: 1, rot: [60, 92, 22], lines: [[60, 98, 60, 84, 18, 1], [60, 82, 60, 60, 24, 1], [52, 52, 48, 30, 7, 1], [58, 50, 57, 24, 7, 1], [64, 50, 65, 24, 7, 1], [70, 52, 74, 32, 7, 1], [46, 66, 36, 54, 8, 1]], dur: 3 },
-  'overhead-reach': { base: 'standF', e1: [55, 12], w1: [60, 4], e2: [65, 12], w2: [60, 4], b: { e1: [55, 10], w1: [60, 2], n: [60, 29], h: [60, 19] }, dur: 4, t: [[51, 38], [69, 38]] },
-  'side-bend': { base: 'standF', h: [51, 23], n: [55, 31], c: [59, 43], s1: [48, 34], s2: [62, 30], e2: [60, 15], w2: [46, 9], e1: [45, 46], w1: [47, 58], t: [[65, 42]] },
-  'slow-breath': { base: 'supine', e1: [32, 83], w1: [42, 80], c: [40, 85], b: { c: [40, 81], w1: [42, 76] }, dur: 10, kt: '0;0.4;1', t: [[42, 82]] }
-};
-function figPose(F) { const base = F.base ? FIG_BASE[F.base] : {}; const o = Object.assign({}, base, F); delete o.b; return o; }
-function figSVG(id, opt) {
-  const F = FIGS[id]; if (!F) return '';
-  opt = opt || {};
-  const st = STRETCH[id], col = opt.color || (st && FLEX_AREAS[st.a] ? 'var(--' + FLEX_AREAS[st.a][1] + ')' : 'var(--hud)');
-  const anim = !opt.still && !REDUCED, dur = (F.dur || 4) + 's', kt = F.kt || '0;0.5;1';
-  const ease = kt === '0;0.5;1' ? 'calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"' : 'calcMode="spline" keySplines="0.4 0 0.6 1;0.4 0 0.6 1"';
-  const A = figPose(F), B = F.b ? Object.assign({}, A, F.b) : null;
-  const pt = function (P, k) { return P[k] || (k === 's1' || k === 's2' ? P.n : k === 'q1' || k === 'q2' ? P.p : null); };
-  const an = function (attr, a, b) { return anim && b !== a ? '<animate attributeName="' + attr + '" values="' + a + ';' + b + ';' + a + '" keyTimes="' + kt + '" dur="' + dur + '" repeatCount="indefinite" ' + ease + '/>' : ''; };
-  const seg = function (k1, k2, cls) {
-    const a1 = pt(A, k1), a2 = pt(A, k2); if (!a1 || !a2) return '';
-    const b1 = B ? pt(B, k1) : a1, b2 = B ? pt(B, k2) : a2;
-    return '<line class="' + cls + '" x1="' + a1[0] + '" y1="' + a1[1] + '" x2="' + a2[0] + '" y2="' + a2[1] + '">' + an('x1', a1[0], b1[0]) + an('y1', a1[1], b1[1]) + an('x2', a2[0], b2[0]) + an('y2', a2[1], b2[1]) + '</line>';
+/* Body figures for the stretches. A small 3D body with fixed bone lengths is posed, then drawn with WebGL.
+   Metres, Y up. The body faces +Z and its left is +X. Poses are written for the LEFT side and mirrored for the right.
+   Hands and feet are placed by target, so they stay on the floor, wall, chair or limb they belong to. */
+const Fig3D = (function () {
+  const D = Math.PI / 180;
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const len = a => Math.hypot(a[0], a[1], a[2]), nrm = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+  const mix = (a, b, t) => a + (b - a) * t, mixv = (a, b, t) => a.map((x, i) => mix(x, b[i], t));
+  /* a frame is {o: origin, x, y, z: axes} */
+  const at = (f, p) => add(f.o, turn(f, p)), turn = (f, p) => add(add(mul(f.x, p[0]), mul(f.y, p[1])), mul(f.z, p[2]));
+  const rot = (f, r, o) => {
+    const [a, b, c] = r.map(v => v * D), ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cc = Math.cos(c), sc = Math.sin(c);
+    const ry = [[cb, 0, -sb], [0, 1, 0], [sb, 0, cb]], rx = v => [v[0], v[1] * ca - v[2] * sa, v[1] * sa + v[2] * ca];
+    const ax = [add(mul(ry[0], cc), mul(ry[1], sc)), add(mul(ry[0], -sc), mul(ry[1], cc)), ry[2]].map(rx);
+    return { o: o || f.o, x: turn(f, ax[0]), y: turn(f, ax[1]), z: turn(f, ax[2]) };
   };
-  const spine = function (P) { const c = P.c || [(P.n[0] + P.p[0]) / 2, (P.n[1] + P.p[1]) / 2]; return 'M' + P.p[0] + ' ' + P.p[1] + ' Q' + c[0] + ' ' + c[1] + ' ' + P.n[0] + ' ' + P.n[1]; };
-  let props = '';
-  const pr = A.prop || (F.hand ? '' : 'floor');
-  if (pr === 'floor' || pr === 'chair' || pr === 'step' || pr === 'wall') props += '<line class="fg-floor" x1="6" y1="94" x2="114" y2="94"/>';
-  if (pr === 'chair') props += '<path class="fg-prop" d="M31 30V93M31 64H60M58 64V93"/>';
-  if (pr === 'step') props += '<rect class="fg-prop" x="80" y="74" width="26" height="20" rx="2"/>';
-  if (pr === 'wall') props += '<line class="fg-prop" x1="102" y1="8" x2="102" y2="94"/>';
-  if (pr === 'mat') props += '<rect class="fg-prop" x="8" y="10" width="104" height="80" rx="8"/>';
-  const glow = (F.t || []).map(function (t) { return '<circle class="fg-t" cx="' + t[0] + '" cy="' + t[1] + '" r="10" style="fill:' + col + '">' + (anim ? '<animate attributeName="r" values="8;12;8" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".5;.22;.5" dur="2.4s" repeatCount="indefinite"/>' : '') + '</circle>'; }).join('');
-  let body = '';
-  if (F.hand) {
-    const L = F.lines, LB = F.lb || L;
-    body = L.map(function (l, i) {
-      const m = LB[i] || l;
-      return '<line class="' + (l[5] === 2 ? 'fg-far' : 'fg-near') + '" style="stroke-width:' + l[4] + '" x1="' + l[0] + '" y1="' + l[1] + '" x2="' + l[2] + '" y2="' + l[3] + '">' + an('x1', l[0], m[0]) + an('y1', l[1], m[1]) + an('x2', l[2], m[2]) + an('y2', l[3], m[3]) + '</line>';
-    }).join('');
-    if (F.rot && anim) body = '<g>' + body + '<animateTransform attributeName="transform" type="rotate" values="' + (-F.rot[2]) + ' ' + F.rot[0] + ' ' + F.rot[1] + ';' + F.rot[2] + ' ' + F.rot[0] + ' ' + F.rot[1] + ';' + (-F.rot[2]) + ' ' + F.rot[0] + ' ' + F.rot[1] + '" dur="' + dur + '" repeatCount="indefinite"/></g>';
-  } else {
-    const far = A.front ? 'fg-near' : 'fg-far';
-    body += seg('s2', 'e2', far) + seg('e2', 'w2', far) + seg('w2', 'g2', far + ' fg-hand') + seg('q2', 'k2', far) + seg('k2', 'f2', far);
-    if (A.front) body += seg('s1', 's2', 'fg-trunk fg-thin') + seg('q1', 'q2', 'fg-trunk fg-thin');
-    const d1 = spine(A), d2 = B ? spine(B) : d1;
-    body += '<path class="fg-trunk" d="' + d1 + '">' + an('d', d1, d2) + '</path>';
-    body += seg('n', 'h', 'fg-neck');
-    const hb = B ? B.h : A.h;
-    body += '<circle class="fg-head" cx="' + A.h[0] + '" cy="' + A.h[1] + '" r="6.5">' + an('cx', A.h[0], hb[0]) + an('cy', A.h[1], hb[1]) + '</circle>';
-    body += seg('q1', 'k1', 'fg-near') + seg('k1', 'f1', 'fg-near') + seg('s1', 'e1', 'fg-near') + seg('e1', 'w1', 'fg-near') + seg('w1', 'g1', 'fg-near fg-hand');
+  const WORLD = { o: [0, 0, 0], x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
+  const THIGH = .42, SHIN = .41, UARM = .285, FARM = .255;
+
+  /* Two bones from root to target, bending toward pole. */
+  function ik(root, target, l1, l2, pole, miss, name) {
+    let d = sub(target, root), L = len(d); const max = (l1 + l2) * .9995, min = Math.abs(l1 - l2) + .02;
+    if (L > max || L < min) miss.push([name, +(L - Math.min(max, Math.max(min, L))).toFixed(3)]);
+    const dir = nrm(d); L = Math.min(max, Math.max(min, L));
+    const p = nrm(sub(pole, mul(dir, dot(pole, dir))));
+    const a = (l1 * l1 + L * L - l2 * l2) / (2 * L), h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
+    return { a: root, b: add(add(root, mul(dir, a)), mul(p, h)), c: add(root, mul(dir, L)), p: p };
   }
-  return '<svg class="fg' + (opt.cls ? ' ' + opt.cls : '') + '" viewBox="0 0 120 100" role="img" aria-label="' + esc((st ? st.n : id) + ' illustration') + '">' + props + glow + body + '</svg>';
+  function boneFrame(a, b, front) { const y = nrm(sub(a, b)), z = nrm(sub(front, mul(y, dot(front, y)))); return { o: a, x: cross(y, z), y: y, z: z }; }
+
+  function lerpPose(A, B, t) {
+    const o = {}; new Set(Object.keys(A).concat(Object.keys(B))).forEach(k => {
+      const a = A[k], b = B[k];
+      if (/^[hf][LR]$/.test(k)) o[k] = [a || b, b || a, t];
+      else if (Array.isArray(a || b)) o[k] = mixv(a || [0, 0, 0], b || [0, 0, 0], t); else o[k] = mix(a || 0, b || 0, t);
+    }); return o;
+  }
+
+  function solve(P, breath) {
+    const J = {}, miss = [], F = { world: WORLD };
+    const pel = F.pelvis = rot(WORLD, P.pr || [0, 0, 0], P.pel);
+    const w = F.waist = rot(pel, P.w || [0, 0, 0], at(pel, [0, .11, 0]));
+    const c = F.chest = rot(w, P.c || [0, 0, 0], at(w, [0, .17, 0]));
+    const hd = P.hd || [0, 0, 0], nk = F.neck = rot(c, mul(hd, .45), at(c, [0, .205, -.012]));
+    F.head = rot(nk, mul(hd, .55), at(nk, [0, .1, .012 + (P.hz || 0)]));
+    J.breath = (breath || 0) + (P.br || 0);
+    const order = (q, k) => JSON.stringify(q).includes('"on":"' + k) ? ['R', 'L'] : ['L', 'R']; /* a limb resting on the other side goes second */
+    order(P.fL, 'thighR').forEach(s => {
+      const sg = s === 'L' ? 1 : -1, T = pick(P['f' + s], F), hip = at(pel, [.088 * sg, -.045, 0]);
+      const l = ik(hip, T.p, THIGH, SHIN, T.pole, miss, 'f' + s); J['leg' + s] = l;
+      F['thigh' + s] = boneFrame(l.a, l.b, l.p); F['shin' + s] = boneFrame(l.b, l.c, l.p);
+      const z = nrm(T.d), y0 = T.n, y = nrm(sub(y0, mul(z, dot(y0, z)))); F['foot' + s] = { o: l.c, x: cross(y, z), y: y, z: z };
+    });
+    const arm = s => {
+      const sg = s === 'L' ? 1 : -1, sh = P['s' + s] || [0, 0, 0], T = pick(P['h' + s], F), sp = at(c, [(.172 + sh[0]) * sg, .148 + sh[1], sh[2]]);
+      F['shoulder' + s] = { o: sp, x: c.x, y: c.y, z: c.z };
+      const l = ik(sp, T.p, UARM, FARM, T.pole, miss, 'h' + s); J['arm' + s] = l;
+      F['uarm' + s] = boneFrame(l.a, l.b, l.p); F['farm' + s] = boneFrame(l.b, l.c, l.p);
+      const d = nrm(T.d), n = nrm(sub(T.n, mul(d, dot(T.n, d)))); F['hand' + s] = { o: l.c, x: s === 'L' ? cross(n, d) : cross(d, n), y: d, z: n };
+      J['hand' + s] = T;
+    };
+    order(P.hL, 'handR').forEach(arm);
+    J.F = F; J.miss = miss; return J;
+  }
+  /* A hand or foot target can sit in any body part's frame; between two poses both are resolved and blended. */
+  function one(T, F) {
+    const f = F[T.on || 'world'], g = F[T.pon || 'world'];
+    return { p: at(f, T.p), d: turn(f, T.d), n: turn(f, T.n), pole: turn(g, T.pole), curl: T.curl == null ? .25 : T.curl, spread: T.spread || 0, thumb: T.thumb || 0 };
+  }
+  function pick(q, F) {
+    const a = one(q[0], F), b = one(q[1], F), t = q[2], o = {};
+    for (const k in a) o[k] = Array.isArray(a[k]) ? mixv(a[k], b[k], t) : mix(a[k], b[k], t);
+    return o;
+  }
+
+  /* ---- mesh ---- */
+  const BODY = 0, PROP = 1, PROP2 = 2, MAT = 3; /* one plain body: no hair, clothes or face, so only the pose reads */
+  let V, N, C, I, ARM = 0; /* arms are tagged so a highlight on the body never spills onto a hand that crosses it */
+  function grid(rings, col) { /* rings of equal size, closed around; normals from neighbours */
+    const m = rings.length, n = rings[0].length, base = V.length / 3;
+    for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) {
+      const p = rings[i][j], u = sub(rings[i][(j + 1) % n], rings[i][(j + n - 1) % n]), v = sub(rings[Math.min(m - 1, i + 1)][j], rings[Math.max(0, i - 1)][j]);
+      const q = nrm(cross(u, v)); V.push(p[0], p[1], p[2]); N.push(q[0], q[1], q[2]); C.push(col + ARM);
+    }
+    for (let i = 0; i < m - 1; i++) for (let j = 0; j < n; j++) { const a = base + i * n + j, b = base + i * n + (j + 1) % n; I.push(a, b, a + n, b, b + n, a + n); }
+  }
+  const curve = (t, K) => { /* smooth curve through [t, value...] keys */
+    let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++;
+    const a = K[i], b = K[i + 1], h = b[0] - a[0], u = Math.max(0, Math.min(1, (t - a[0]) / h)), pa = K[i - 1] || a, nb = K[i + 2] || b, o = [];
+    for (let k = 1; k < a.length; k++) {
+      const m0 = i ? (b[k] - pa[k]) / (b[0] - pa[0]) * h : (b[k] - a[k]), m1 = K[i + 2] ? (nb[k] - a[k]) / (nb[0] - a[0]) * h : (b[k] - a[k]);
+      const u2 = u * u, u3 = u2 * u; o.push((2 * u3 - 3 * u2 + 1) * a[k] + (u3 - 2 * u2 + u) * m0 + (3 * u2 - 2 * u3) * b[k] + (u3 - u2) * m1);
+    } return o;
+  };
+  /* A limb: one skin over both bones, rounded at the joint. K rows: t (0..1 first bone, 1..2 second), half width, half depth, front offset */
+  function limb(l, K, col, soft, n) {
+    n = n || 14; const x = nrm(cross(nrm(sub(l.a, l.b)), l.p)), d1 = nrm(sub(l.b, l.a)), d2 = nrm(sub(l.c, l.b)), L1 = len(sub(l.b, l.a)), L2 = len(sub(l.c, l.b));
+    const r = soft, S = [], t0 = K[0][0], t1 = K[K.length - 1][0], T = [];
+    const cap = [0, .02, .06, .12]; const span = t1 - t0;
+    cap.forEach(q => T.push(t0 + q * .35)); for (let q = t0 + .1; q < t1 - .1; q += Math.abs(q - 1) < .2 ? .035 : .085) T.push(q); cap.slice().reverse().forEach(q => T.push(t1 - q * .35));
+    T.forEach(t => {
+      const s = t <= 1 ? (t - 1) * L1 : (t - 1) * L2; let p, d;
+      if (Math.abs(s) >= r) { p = add(l.b, mul(s < 0 ? d1 : d2, s)); d = s < 0 ? d1 : d2; }
+      else { const u = (s + r) / (2 * r), a = add(l.b, mul(d1, -r)), c = add(l.b, mul(d2, r)); p = add(add(mul(a, (1 - u) * (1 - u)), mul(l.b, 2 * u * (1 - u))), mul(c, u * u)); d = nrm(add(mul(sub(l.b, a), 1 - u), mul(sub(c, l.b), u))); }
+      const f = cross(x, d), k = curve(t, K), e = Math.min(1, (t - t0) / .05, (t1 - t) / .05), rr = Math.sqrt(Math.max(.00001, 1 - (1 - e) * (1 - e)));
+      const ring = []; p = add(p, mul(f, -(k[2] || 0)));
+      for (let j = 0; j < n; j++) { const g = -j / n * 2 * Math.PI; ring.push(add(p, add(mul(x, Math.cos(g) * k[0] * rr), mul(f, Math.sin(g) * k[1] * rr)))); }
+      S.push(ring);
+    });
+    grid(S, col);
+  }
+  function blob(f, c, r, col, shape, m, n) { /* ellipsoid in a frame, optional shape(y) -> [sx, sz, oz] */
+    m = m || 12; n = n || 16; const S = [];
+    for (let i = 0; i <= m; i++) { const a = -Math.PI / 2 + Math.PI * i / m, y = Math.sin(a), q = Math.max(.003, Math.cos(a)), s = shape ? shape(y) : [1, 1, 0], ring = [];
+      for (let j = 0; j < n; j++) { const g = -j / n * 2 * Math.PI; ring.push(at(f, [c[0] + Math.cos(g) * q * r[0] * s[0], c[1] + y * r[1], c[2] + Math.sin(g) * q * r[2] * s[1] + (s[2] || 0)])); } S.push(ring); }
+    grid(S, col);
+  }
+  function tube(P, R, side, col, n) { /* thin tube through points: fingers */
+    n = n || 8; const S = [];
+    P.forEach((p, i) => { const d = nrm(sub(P[Math.min(P.length - 1, i + 1)], P[Math.max(0, i - 1)])), x = nrm(sub(side, mul(d, dot(side, d)))), y = cross(d, x), ring = [];
+      for (let j = 0; j < n; j++) { const g = j / n * 2 * Math.PI; ring.push(add(p, add(mul(x, Math.cos(g) * R[i]), mul(y, Math.sin(g) * R[i])))); } S.push(ring); });
+    const e0 = S[0].map(q => mixv(q, P[0], .997)), k = P.length - 1, dir = nrm(sub(P[k], P[k - 1]));
+    const tip = f => S[k].map(q => add(mixv(P[k], q, f), mul(dir, R[k] * Math.sqrt(1 - f * f)))); grid([e0].concat(S, [tip(.8), tip(.45), tip(.003)]), col);
+  }
+  function hand(f, T, s) {
+    /* palm */
+    const K = [[0, .021, .018], [.2, .025, .018], [.55, .037, .017], [.85, .041, .0145], [1, .038, .011]], S = [];
+    [-.06, 0, .15, .3, .45, .6, .75, .9, 1, 1.05].forEach((t, i, A) => { const k = curve(Math.max(0, Math.min(1, t)), K), e = i === 0 || i === A.length - 1 ? .003 : 1, ring = [];
+      for (let j = 0; j < 14; j++) { const g = (s === 'L' ? 1 : -1) * j / 14 * 2 * Math.PI, cx = Math.cos(g), cy = Math.sin(g); ring.push(at(f, [cx * k[0] * e, t * .088, cy * k[1] * e])); } S.push(ring); });
+    grid(S, BODY);
+    [[.0285, .072, .0092], [.0098, .08, .0095], [-.0092, .074, .0092], [-.0275, .058, .0082]].forEach((q, i) => {
+      const L = q[1], P = [[q[0] * .93, .072, 0]]; let a = T.curl * 1.05, p = [q[0], .087, 0]; P.push(p); const sp = (1.5 - i) * T.spread * .17;
+      [.44, .31, .25].forEach((k, m) => { const u = [Math.sin(sp) * Math.cos(a), Math.cos(a) * Math.cos(sp), Math.sin(a)]; const mid = add(p, mul(u, L * k * .5)); p = add(p, mul(u, L * k)); P.push(mid, p); a += T.curl * (m ? .9 : 1.45); });
+      tube(P.map(v => at(f, v)), [1.05, 1.08, 1, 1.03, .96, .98, .88, .8].map(k => k * q[2]), f.x, BODY);
+    });
+    const th = T.thumb, u = nrm([.75 + th * .5, .75 - th * .3, .28 + T.curl * .5 - th * .5]), v = nrm([.35 + th * .6, 1 - th * .3, .22 + T.curl * .75 - th * .5]);
+    const a = [.017, .016, .004], b = add(a, mul(u, .04)), c = add(b, mul(v, .034)), e = add(c, mul(nrm(add(v, [0, .1, T.curl * .4])), .026));
+    tube([a, mixv(a, b, .5), b, mixv(b, c, .5), c, mixv(c, e, .5), e].map(k => at(f, k)), [.014, .0145, .0125, .0112, .0112, .0108, .009], f.z, BODY);
+  }
+  function foot(f, s) {
+    const K = [[0, .024, .03, .0], [.12, .031, .036, .0], [.35, .031, .037, .0], [.6, .038, .026, -.012], [.82, .042, .018, -.021], [1, .034, .012, -.026]], S = [];
+    [0, .03, .1, .2, .32, .45, .58, .7, .82, .92, .98, 1].forEach((t, i, A) => { const k = curve(t, K), e = i === 0 || i === A.length - 1 ? .003 : i === 1 || i === A.length - 2 ? .72 : 1, ring = [];
+      for (let j = 0; j < 14; j++) { const g = j / 14 * 2 * Math.PI, sy = Math.sin(g); ring.push(at(f, [Math.cos(g) * k[0] * e + (s === 'L' ? -1 : 1) * t * t * .008, (sy < 0 ? -Math.pow(-sy, .6) : sy) * k[1] * e + k[2] - .028, -.062 + t * .245])); } S.push(ring); });
+    grid(S, BODY);
+  }
+  function box(c, h, col, r) { /* rounded box from an 8-ring loft along y */
+    r = Math.min(r == null ? .012 : r, h[0], h[1], h[2]); const S = [], n = 16;
+    [[-1, .002, 0], [-1, 1, r], [-1, 1, 0, r], [1, 1, 0, -r], [1, 1, r], [1, .002, 0]].forEach(q => { const ring = [];
+      for (let j = 0; j < n; j++) { const qx = j >= 4 && j < 12 ? -1 : 1, qz = j < 8 ? -1 : 1, a = -(Math.floor(j / 4) * 90 + (j % 4) * 30) * D, in_ = q[2];
+        ring.push([c[0] + ((h[0] - r) * qx + Math.cos(a) * (r - in_)) * q[1], c[1] + h[1] * q[0] + (q[3] || 0), c[2] + ((h[2] - r) * qz + Math.sin(a) * (r - in_)) * q[1]]); } S.push(ring); });
+    grid(S, col);
+  }
+  const PROPS = {
+    chair() { box([0, .435, .01], [.225, .025, .225], PROP, .025); box([0, .8, -.235], [.2, .15, .016], PROP, .016);
+      [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(q => box([q[0] * .19, .205, .01 + q[1] * .195], [.014, .205, .014], PROP2)); [-1, 1].forEach(q => box([q * .15, .6, -.23], [.014, .2, .012], PROP2)); },
+    mat(o) { box([o[0], -.011, o[1]], [o[2], .011, o[3]], MAT, .011); },
+    wall(o) { box([0, .95, o[0]], [.5, .95, .02], PROP, .01); },
+    step(o) { box([o[0], .11, o[1]], [.24, .11, .15], PROP, .015); },
+    pad(o) { box([o[0], .015, o[1]], [.1, .015, .13], PROP2, .015); }
+  };
+  function body(J) {
+    const F = J.F, br = J.breath;
+    /* torso: rings from the hips to the neck, carried by the four spine frames */
+    const Y = [-.115, -.11, -.09, -.06, -.02, .03, .08, .12, .16, .2, .25, .3, .35, .39, .425, .455, .475, .49, .5, .53, .57], Q = [[-.115, .085, .07, 0], [-.06, .15, .108, -.008], [-.01, .158, .112, -.012], [.06, .146, .102, -.004], [.13, .134, .094, .002], [.2, .142, .1, .004], [.28, .16, .11, .006], [.36, .166, .11, .004], [.41, .15, .098, -.004], [.448, .118, .078, -.01], [.48, .066, .058, -.012], [.5, .053, .054, -.012], [.57, .05, .052, .006]];
+    const fr = [[-.02, F.pelvis, 0], [.11, F.waist, .11], [.28, F.chest, .28], [.485, F.neck, .485]];
+    const S = Y.map(y => {
+      const k = curve(y, Q), e = y < -.112 ? .003 : y < -.1 ? .8 : 1; if (y > .1 && y < .42) k[1] *= 1 + br * .035 * Math.sin((y - .1) / .32 * Math.PI);
+      /* blend the two nearest frames so the spine bends smoothly */
+      const W = fr.map(q => { const d = Math.abs(y - q[0]) / .15; return d < 1 ? (1 - d) * (1 - d) * (1 + 2 * d) : 0; }); if (y <= -.02) W[0] = 1, W[1] = W[2] = W[3] = 0; let sw = W.reduce((a, b) => a + b, 0) || 1;
+      let o = [0, 0, 0], x = o, z = o; fr.forEach((q, i) => { const w = W[i] / sw; if (!w) return; const f = q[1]; o = add(o, mul(at(f, [0, y - q[2], k[2]]), w)); x = add(x, mul(f.x, w)); z = add(z, mul(f.z, w)); }); x = nrm(x); z = nrm(z);
+      const ring = []; for (let j = 0; j < 24; j++) { const g = -j / 24 * 2 * Math.PI, c = Math.cos(g), s = Math.sin(g), sq = v => Math.sign(v) * Math.pow(Math.abs(v), .86); ring.push(add(o, add(mul(x, sq(c) * k[0] * e), mul(z, sq(s) * k[1] * e)))); } return ring;
+    });
+    grid(S, BODY);
+    ['L', 'R'].forEach(s => {
+      limb(J['leg' + s], [[-.08, .078, .085, 0], [.1, .086, .092, 0], [.35, .078, .084, .004], [.7, .062, .066, .004], [.93, .053, .056, .006], [1.05, .05, .053, .006], [1.3, .053, .056, -.012], [1.55, .045, .046, -.01], [1.85, .031, .034, -.002], [2.04, .03, .036, 0]], BODY, .075);
+      foot(F['foot' + s], s);
+      ARM = 10; limb(J['arm' + s], [[-.11, .046, .048, 0], [.06, .055, .056, 0], [.3, .05, .05, 0], [.6, .042, .043, 0], [1, .037, .038, 0], [1.25, .04, .038, 0], [1.6, .031, .029, 0], [2.03, .024, .021, 0]], BODY, .045, 12);
+      hand(F['hand' + s], J['hand' + s], s); ARM = 0;
+    });
+    const h = F.head;
+    blob(h, [0, .036, -.002], [.079, .124, .098], BODY, y => [y < 0 ? 1 + y * .3 : 1, y < 0 ? 1 + y * .2 : 1, -y * .014], 16, 24);
+    blob(h, [0, .012, .095], [.0115, .022, .015], BODY, null, 6, 8); /* a nose and ears, so you can tell which way it faces */
+    [-1, 1].forEach(q => blob(h, [q * .079, .012, -.004], [.009, .026, .016], BODY, null, 6, 8));
+  }
+
+  /* ---- drawing ---- */
+  /* The outline sits a little behind the body, so it marks edges and crossing limbs but not the seams where parts join. */
+  const VS = 'attribute vec3 p,n;attribute float c;uniform mat4 m;uniform highp vec3 eye;uniform highp float x,o,sh;varying vec3 vn,vp;varying float vc;void main(){vec3 q=p+n*o;if(sh>.5){q.xz+=q.y*vec2(-.12,-.1);q.y=.0015;}vp=p;vn=n;vc=c;q.x*=x;vn.x*=x;if(o>0.)q+=normalize(q-eye)*(c>9.?.004:.03);gl_Position=m*vec4(q,1.);}';
+  const FS = 'precision highp float;varying vec3 vn,vp;varying float vc;uniform vec3 pal[4],eye,hot,line;uniform vec4 ha[3],hb[3];uniform float x,o,sh,pulse,shA,am;' +
+    'float cap(vec3 q,vec4 a,vec3 b){vec3 d=b-a.xyz;float t=clamp(dot(q-a.xyz,d)/max(dot(d,d),1e-5),0.,1.);return 1.-smoothstep(a.w*.45,a.w,length(q-a.xyz-d*t));}' +
+    'void main(){if(sh>.5){gl_FragColor=vec4(0.,0.,0.,shA);return;}float am0=step(9.,vc);int k=int(vc-am0*10.+.5);vec3 b=pal[0];for(int i=1;i<4;i++)if(i==k)b=pal[i];if(o>0.){gl_FragColor=vec4(mix(b*.3,line,.55),1.);return;}' +
+    'vec3 N=normalize(vn),W=vec3(vp.x*x,vp.yz),E=normalize(eye-W);if(dot(N,E)<0.&&k<1)N=-N;float h=0.;if(k<1&&(am0>.5)==(am>.5))for(int i=0;i<3;i++)if(ha[i].w>0.)h=max(h,cap(vp,ha[i],hb[i].xyz));b=mix(b,hot,h*pulse);' +
+    'float d=dot(N,normalize(vec3(.35,.85,.55)))*.5+.5,r=pow(1.-max(dot(N,E),0.),3.);vec3 c=b*(.44+.64*smoothstep(.05,1.,d))+r*.1*vec3(.8,.9,1.);gl_FragColor=vec4(c+h*pulse*hot*.1,1.);}';
+  const hex = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255);
+  const PAL = {
+    dark: { pal: ['#dfe4ee', '#46547a', '#35415f', '#26314f'], line: '#0a0f1e', hot: '#ff6a2b', shA: .38 },
+    light: { pal: ['#e9edf4', '#a9b7d3', '#8b9aba', '#c3cee2'], line: '#1a2340', hot: '#f2541b', shA: .16 }
+  };
+  let gl, cv, prog, U, buf, heat = 1, fails = 0;
+  function init() {
+    if (fails > 2) return false; /* no 3D graphics here: the written cue still guides the stretch */
+    cv = document.createElement('canvas'); gl = cv.getContext('webgl', { alpha: true, antialias: true, stencil: true, premultipliedAlpha: true, preserveDrawingBuffer: true }); if (!gl) { fails++; return false; }
+    prog = gl.createProgram(); [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]].forEach(q => { const s = gl.createShader(q[0]); gl.shaderSource(s, q[1]); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); gl.attachShader(prog, s); });
+    ['p', 'n', 'c'].forEach((a, i) => gl.bindAttribLocation(prog, i, a)); gl.linkProgram(prog); gl.useProgram(prog);
+    U = {}; ['m', 'x', 'o', 'sh', 'pal', 'eye', 'hot', 'line', 'ha', 'hb', 'pulse', 'shA', 'am'].forEach(k => U[k] = gl.getUniformLocation(prog, k)); buf = [0, 1, 2, 3].map(() => gl.createBuffer()); return true;
+  }
+  function camera(c, asp) {
+    const yw = c.yaw * D, pt = c.el * D, dir = [Math.sin(yw) * Math.cos(pt), Math.sin(pt), Math.cos(yw) * Math.cos(pt)], fov = 20 * D, dist = c.size / 2 / Math.tan(fov / 2);
+    const eye = add(c.at, mul(dir, dist)), z = dir, x = nrm(cross([0, 1, 0], z)), y = cross(z, x), f = 1 / Math.tan(fov / 2), n = .2, r = 30, A = (r + n) / (n - r), B = 2 * r * n / (n - r), t = v => -dot(v, eye);
+    const v = [[x[0], x[1], x[2], t(x)], [y[0], y[1], y[2], t(y)], [z[0], z[1], z[2], t(z)]], m = [];
+    for (let i = 0; i < 4; i++) m.push(v[0][i] * f / asp, v[1][i] * f, v[2][i] * A + (i === 3 ? B : 0), -v[2][i]); return { m: m, eye: eye };
+  }
+  /* Where a figure is in its movement. ms counts from the start; hold figures ease in, then stay. */
+  function poseAt(F, ms, still) {
+    if (F.fn) { heat = 1; const P = F.fn(still ? F.still || 0 : (ms / F.loop) % 1); return lerpPose(P, P, 0); }
+    const K = F.k, n = K.length - 1, e = u => u * u * (3 - 2 * u); let u;
+    if (still) u = F.loop ? (F.still || 0) : n; else if (F.loop) u = (1 - Math.cos(ms / F.loop * 2 * Math.PI)) / 2 * n;
+    else { const T = F.ease || 1300, w = Math.max(0, ms - 500) / T; u = w >= n ? n : Math.floor(w) + e(w % 1); }
+    const i = Math.min(n - 1, Math.floor(u)), P = lerpPose(K[i], K[i + 1], u - i);
+    heat = F.loop ? 1 : Math.max(0, Math.min(1, (u - n + .6) / .6)); return P; /* the stretch cue lights up as the stretch arrives */
+  }
+  function draw(canvas, F, ms, opt) {
+    opt = opt || {}; if ((!gl || gl.isContextLost()) && !init()) return false;
+    const w = canvas.width, h = canvas.height; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const th = PAL[opt.theme || 'dark'], mir = opt.right ? -1 : 1, J = solve(poseAt(F, ms, opt.still), opt.still ? 0 : Math.sin(ms / 5000 * 2 * Math.PI));
+    V = []; N = []; C = []; I = []; (F.props || []).forEach(p => PROPS[p[0]](p.slice(1))); const props = I.length; body(J);
+    const cam = Object.assign({ el: 12 }, F.cam), c = camera(Object.assign({}, cam, { yaw: cam.yaw * mir, at: [cam.at[0] * mir, cam.at[1], cam.at[2]], size: cam.size * Math.max(1, (cam.asp || 1.2) / (w / h)) }), w / h);
+    gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clearStencil(0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.frontFace(mir > 0 ? gl.CCW : gl.CW);
+    [V, N, C].forEach((a, i) => { gl.bindBuffer(gl.ARRAY_BUFFER, buf[i]); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, i < 2 ? 3 : 1, gl.FLOAT, false, 0, 0); });
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buf[3]); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(I), gl.DYNAMIC_DRAW);
+    gl.uniformMatrix4fv(U.m, false, c.m); gl.uniform1f(U.x, mir); gl.uniform3fv(U.eye, c.eye); gl.uniform3fv(U.pal, [].concat.apply([], th.pal.map(hex))); gl.uniform3fv(U.line, hex(th.line)); gl.uniform3fv(U.hot, hex(th.hot)); gl.uniform1f(U.shA, th.shA);
+    const ha = [], hb = []; for (let i = 0; i < 3; i++) { const q = (F.hot || [])[i]; if (q) { ha.push(...at(J.F[q[0]], q[1]), q[3]); hb.push(...at(J.F[q[4] || q[0]], q[2]), 0); } else { ha.push(0, 0, 0, 0); hb.push(0, 0, 0, 0); } }
+    gl.uniform1f(U.am, F.hot && /arm|hand/.test(F.hot[0][0]) ? 1 : 0); gl.uniform4fv(U.ha, ha); gl.uniform4fv(U.hb, hb); gl.uniform1f(U.pulse, heat * (opt.still ? .85 : .78 + .17 * Math.sin(ms / 420)));
+    const go = (o, sh, from, cnt) => { gl.uniform1f(U.o, o); gl.uniform1f(U.sh, sh); gl.drawElements(gl.TRIANGLES, cnt, gl.UNSIGNED_SHORT, from * 2); };
+    gl.cullFace(gl.BACK); go(0, 0, 0, I.length); gl.cullFace(gl.FRONT); go(cam.size * .0026, 0, props, I.length - props); gl.disable(gl.CULL_FACE);
+    if (!F.noShadow) { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.EQUAL, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR); go(0, 1, props, I.length - props); gl.disable(gl.STENCIL_TEST); gl.disable(gl.BLEND); }
+    const g = canvas.getContext('2d'); g.clearRect(0, 0, w, h); g.drawImage(cv, 0, 0, w, h); return J;
+  }
+  return { draw: draw, poseAt: poseAt, solve: solve };
+})();
+
+/* k: poses in order. loop: ms for a back-and-forth move, otherwise ease in and hold. hot: where you feel it. */
+const FIG3 = (function () {
+  const X = (...a) => Object.assign({}, ...a), UP = [0, 1, 0];
+  const footFlat = (x, y, z, o) => X({ p: [x, y, z], d: [x * .6, 0, 1], n: UP, pole: [x * .8, .2, 1] }, o || {});
+  /* resting hands */
+  const onThigh = s => { const g = s === 'L' ? 1 : -1; return { on: 'thigh' + s, p: [.012 * -g, -.25, .095], d: [-.12 * g, -1, -.08], n: [0, 0, -1], pole: [g, -.5, -.6], curl: .22 }; };
+  const sit = { pel: [0, .568, -.03], pr: [0, 0, 0], w: [2, 0, 0], c: [3, 0, 0], hd: [0, 0, 0], fL: footFlat(.12, .066, .4), fR: footFlat(-.12, .066, .4), hL: onThigh('L'), hR: onThigh('R') };
+  const lie = { pel: [0, .118, 0], pr: [-90, 0, 0], w: [0, 0, 0], c: [2, 0, 0], hd: [6, 0, 0],
+    fL: { p: [.1, .066, .4], d: [.05, 0, 1], n: UP, pole: [.1, 1, .2] }, fR: { p: [-.1, .066, .4], d: [-.05, 0, 1], n: UP, pole: [-.1, 1, .2] },
+    hL: { p: [.33, .045, -.02], d: [.1, 0, 1], n: [0, -1, 0], pole: [1, .1, 0], curl: .15 }, hR: { p: [-.33, .045, -.02], d: [-.1, 0, 1], n: [0, -1, 0], pole: [-1, .1, 0], curl: .15 } };
+  const G = {};
+  G['levator'] = { props: [['chair']], cam: { yaw: -38, el: 12, at: [0, 1.06, .02], size: 1.02 },
+    k: [sit, X(sit, { hd: [6, 48, 0], hL: { on: 'head', p: [.27, -.14, .32], d: [0, 1, 0], n: [-1, 0, 0], pole: [.55, -1, .1] } }), X(sit, { hd: [40, 48, 0], c: [5, 0, 0], sR: [0, -.012, 0], hL: { on: 'head', p: [.095, .125, .055], d: [-.5, .3, -.85], n: [-.35, -.95, -.1], pole: [.8, .5, .7], pon: 'chest', curl: .3 } })],
+    hot: [['neck', [-.045, .06, -.03], [-.12, .12, -.03], .07, 'chest']] };
+  G['seated-twist'] = { props: [['chair']], cam: { yaw: 66, el: 16, at: [0, .67, .06], size: 1.56 },
+    k: [sit, X(sit, { c: [0, 8, 0], hd: [0, 10, 0], hL: { p: [.5, .85, .12], d: [.6, -.7, .2], n: [-.5, -.5, -.3], pole: [1, -.3, -.6], curl: .3 }, hR: { p: [.0, .78, .4], d: [.7, -.4, .4], n: [0, -.6, -.6], pole: [-.6, -.5, .2], curl: .3 } }), X(sit, { pr: [0, 4, 0], w: [0, 20, 0], c: [-2, 24, 0], hd: [0, 28, 0], hL: { p: [.13, .93, -.27], d: [-.75, -.35, -.5], n: [0, -.6, .8], pole: [1, -.1, -.5], curl: .5 }, hR: { on: 'thighL', p: [-.03, -.3, .1], d: [.75, -.6, .05], n: [.05, 0, -1], pole: [-.6, -.5, .6], curl: .4 } })],
+    hot: [['waist', [.13, -.03, -.02], [.12, .1, .02], .1], ['waist', [.05, -.02, -.09], [.05, .1, -.09], .09]] };
+  const kn = { fL: { p: [.09, .06, -.53], d: [0, -.12, -1], n: [0, -1, .1], pole: [0, -.6, 1] }, fR: footFlat(-.1, .066, .4, { d: [0, 0, 1], pole: [0, .4, 1] }), w: [0, 0, 0], c: [0, 0, 0], hd: [0, 0, 0],
+    hL: { on: 'thighR', p: [.045, -.345, .085], d: [-.35, -1, -.1], n: [0, 0, -1], pole: [1, -.3, -.4], curl: .35 }, hR: { on: 'thighR', p: [-.01, -.27, .095], d: [-.05, -1, -.1], n: [0, 0, -1], pole: [-1, -.3, -.4], curl: .35 } };
+  G['hip-flexor'] = { props: [['mat', 0, -.05, .32, .72]], cam: { yaw: 68, el: 13, at: [0, .6, -.03], size: 1.48 }, ease: 1800,
+    k: [X(kn, { pel: [0, .522, -.13], pr: [6, 0, 0] }), X(kn, { pel: [0, .478, .075], pr: [-6, 0, 0], w: [3, 0, 0], c: [2, 0, 0] })],
+    hot: [['pelvis', [.09, 0, .1], [0, -.17, .08], .115, 'thighL']] };
+  const hk = { pel: [0, .515, -.04], hL: { p: [.19, .05, .47], d: [.05, 0, 1], n: [0, -1, 0], pole: [.4, .1, -1], curl: .02 }, hR: { p: [-.19, .05, .47], d: [-.05, 0, 1], n: [0, -1, 0], pole: [-.4, .1, -1], curl: .02 },
+    fL: { p: [.1, .055, -.46], d: [0, -.1, -1], n: [0, -1, .1], pole: [0, -.3, 1] }, fR: { p: [-.1, .055, -.46], d: [0, -.1, -1], n: [0, -1, .1], pole: [0, -.3, 1] } };
+  G['cat-cow'] = { props: [['mat', 0, .02, .36, .72]], cam: { yaw: 74, el: 11, at: [0, .36, .1], size: 1.2 }, loop: 6000, still: 0,
+    k: [X(hk, { pr: [58, 0, 0], w: [32, 0, 0], c: [38, 0, 0], hd: [45, 0, 0] }), X(hk, { pr: [108, 0, 0], w: [-26, 0, 0], c: [-8, 0, 0], hd: [-46, 0, 0] })],
+    hot: [['waist', [0, -.05, -.1], [0, .05, -.1], .13, 'chest']] };
+  G['knee-chest'] = { props: [['mat', 0, .08, .34, 1.0]], cam: { yaw: 62, el: 20, at: [0, .22, .1], size: 1.5 },
+    k: [lie, X(lie, { fR: { p: [-.11, .075, .84], d: [-.25, 1, .3], n: [0, .2, -1], pole: [-.15, 1, 0] }, fL: { p: [.1, .5, .2], d: [0, .5, 1], n: [0, 1, -.5], pole: [.1, 1, -1] },
+      hL: { on: 'shinL', p: [.055, -.075, .045], d: [-.95, -.2, .25], n: [-.25, 0, -1], pole: [1, .1, .2], curl: .55 }, hR: { on: 'shinL', p: [-.06, -.12, .05], d: [.95, -.2, .25], n: [.25, 0, -1], pole: [-1, .1, .2], curl: .55 } })],
+    hot: [['pelvis', [.09, -.02, -.1], [.02, .1, -.1], .1], ['thighL', [0, 0, -.09], [0, -.12, -.09], .1]] };
+  const f4 = X(lie, { fL: { on: 'thighR', p: [.045, -.345, .105], d: [-.8, -.1, .6], n: [.5, 0, .85], pole: [1, .05, .5] } });
+  G['figure-four'] = { props: [['mat', 0, .0, .4, .95]], cam: { yaw: 34, el: 20, at: [0, .27, -.06], size: 1.2 },
+    k: [lie, f4, X(f4, { c: [12, 0, 0], hd: [16, 0, 0], fR: { p: [-.09, .56, .3], d: [0, .35, 1], n: [0, 1, -.35], pole: [0, 1, -.6] },
+      hL: { on: 'thighR', p: [.075, -.2, -.035], d: [-.55, -.3, -.8], n: [-.85, 0, .5], pole: [1, -.2, .2], curl: .6 }, hR: { on: 'thighR', p: [-.08, -.2, -.03], d: [.55, -.3, -.8], n: [.85, 0, .5], pole: [-1, -.2, .2], curl: .6 } })],
+    hot: [['pelvis', [.1, -.06, -.09], [.02, -.13, -.06], .12, 'thighL']] };
+  G['supine-twist'] = { props: [['mat', .06, -.06, .62, .86]], cam: { yaw: 24, el: 48, at: [.06, .05, -.12], size: 1.62 }, ease: 1800,
+    k: [X(lie, { hL: { p: [.66, .045, -.42], d: [1, 0, -.1], n: UP, pole: [0, -.2, 1], curl: .2 }, hR: { p: [-.66, .045, -.42], d: [-1, 0, -.1], n: UP, pole: [0, -.2, 1], curl: .2 } }),
+      X(lie, { pel: [-.02, .15, 0], pr: [-90, 72, 0], w: [0, -34, 0], c: [2, -36, 0], hd: [2, -52, 0], hL: { p: [.66, .045, -.42], d: [1, 0, -.1], n: UP, pole: [0, -.2, 1], curl: .2 }, hR: { p: [-.66, .045, -.42], d: [-1, 0, -.1], n: UP, pole: [0, -.2, 1], curl: .2 },
+        fL: { p: [.36, .05, .4], d: [.5, 0, .9], n: [.9, .1, -.5], pole: [1, 0, -.3] }, fR: { p: [.34, .16, .36], d: [.5, -.1, .9], n: [.9, .1, -.5], pole: [1, .15, -.3] } })],
+    hot: [['waist', [-.12, -.05, -.03], [-.13, .1, -.02], .11], ['pelvis', [-.13, -.04, -.03], [-.12, .06, -.04], .11]] };
+  const sr = { c: [0, 16, 0], hd: [12, -8, 0] };
+  const arm = (d, n, c) => ({ p: [.03, .985, .485], d: d, n: n, pole: [.5, -1, 0], curl: c });
+  G['wrist-flexor'] = { props: [['chair']], cam: { yaw: 58, el: 14, at: [0, .98, .3], size: .8 },
+    k: [X(sit, X(sr, { hL: arm([0, .05, 1], UP, .08), hR: { p: [-.17, .8, .42], d: [.7, .2, .5], n: [.3, .3, -1], pole: [-1, -.7, 0], curl: .3 } })),
+      X(sit, X(sr, { hL: arm([0, -1, -.12], [0, -.12, 1], .03), hR: { on: 'handL', p: [-.085, .115, .033], d: [1, -.12, .05], n: [0, 0, -1], pole: [-1, -.7, .1], curl: .3 } }))],
+    hot: [['farmL', [0, -.02, 0], [0, -.23, 0], .062]] };
+
+  const both = (l, r) => ({ hL: l, hR: r || flip(l) });
+  /* the same target on the other side of the body */
+  const flip = T => { const o = X(T), m = v => [-v[0], v[1], v[2]]; ['p', 'd', 'n', 'pole'].forEach(k => o[k] = m(T[k])); if (T.on) o.on = T.on.replace(/L$/, 'R'); return o; };
+  const stand = X({ pel: [0, .932, 0], pr: [0, 0, 0], w: [0, 0, 0], c: [0, 0, 0], hd: [0, 0, 0], fL: footFlat(.1, .066, 0), fR: footFlat(-.1, .066, 0) }, both({ p: [.235, .85, .04], d: [0, -1, .12], n: [-1, 0, 0], pole: [.3, 0, -1], curl: .35 }));
+  const back2 = (f, turns) => 2 * Math.PI * turns / 2 * (1 - Math.cos(2 * Math.PI * f)); /* round one way, then the other */
+  G['chin-tuck'] = { props: [['chair']], cam: { yaw: 76, el: 8, at: [0, 1.0, .02], size: .92 }, loop: 4500, still: 1,
+    k: [X(sit, { c: [9, 0, 0], hd: [-13, 0, 0], hz: .045 }), X(sit, { c: [-1, 0, 0], hd: [6, 0, 0], hz: -.026 })], hot: [['neck', [0, .0, -.05], [0, .1, -.05], .07]] };
+  G['ear-shoulder'] = { props: [['chair']], cam: { yaw: -14, el: 8, at: [0, 1.03, 0], size: .98 },
+    k: [sit, X(sit, { hd: [4, 0, -40], sR: [0, -.012, 0] })], hot: [['neck', [-.045, .07, 0], [-.11, .1, -.01], .07, 'chest']] };
+  G['shoulder-rolls'] = { props: [['chair']], cam: { yaw: 40, el: 12, at: [0, .98, .02], size: 1.05 }, loop: 3600, still: 0,
+    fn: f => { const a = f * 2 * Math.PI, s = [0, .014 + .034 * Math.cos(a), -.034 * Math.sin(a)]; return X(sit, { sL: s, sR: s }); }, hot: [['chest', [.07, .19, -.03], [.16, .16, -.01], .085], ['chest', [-.07, .19, -.03], [-.16, .16, -.01], .085]] };
+  G['cross-body'] = { props: [['chair']], cam: { yaw: 22, el: 12, at: [0, .98, .05], size: .98 },
+    k: [sit, X(sit, { hL: { p: [-.27, .97, .28], d: [-1, 0, .1], n: [0, 0, -1], pole: [.3, -1, .4], curl: .15 }, hR: { p: [-.12, .84, .32], d: [.4, .9, 0], n: [.3, 0, -1], pole: [-1, -.8, 0], curl: .3 }, sL: [-.015, -.012, .02] }),
+      X(sit, { c: [3, 5, 0], hL: { p: [-.285, .985, .2], d: [-1, 0, -.1], n: [0, 0, -1], pole: [.3, -1, .4], curl: .15 }, hR: { p: [-.05, .95, .245], d: [.55, .85, -.1], n: [.2, 0, -1], pole: [-.6, -1, .3], curl: .45 }, sL: [-.02, -.014, .03] })], hot: [['uarmL', [0, .0, 0], [0, -.15, 0], .085]] };
+  const front = X(sit, { pel: [0, .568, .1], fL: footFlat(.13, .066, .5), fR: footFlat(-.13, .066, .5) });
+  const clasp = (y, z) => both({ p: [.035, y, z], d: [-.35, -.9, -.1], n: [-.8, .3, .4], pole: [.7, 0, -1], curl: .5 });
+  G['chest-open'] = { props: [['chair']], cam: { yaw: 58, el: 11, at: [0, .92, .06], size: 1.14 },
+    k: [front, X(front, both({ p: [.27, .66, -.08], d: [0, -1, -.1], n: [-1, 0, 0], pole: [.6, 0, -1], curl: .4 })), X(front, clasp(.64, -.11)), X(front, clasp(.665, -.17), { w: [-4, 0, 0], c: [-13, 0, 0], hd: [-6, 0, 0], sL: [-.012, .004, -.03], sR: [-.012, .004, -.03] })], hot: [['chest', [-.09, .09, .1], [.09, .09, .1], .1]] };
+  G['pelvic-tilt'] = { props: [['mat', 0, -.05, .34, .9]], cam: { yaw: 74, el: 10, at: [0, .2, -.02], size: 1.16 }, loop: 5000, still: 1,
+    k: [X(lie, { pel: [0, .118, 0], pr: [-76, 0, 0], w: [-24, 0, 0], c: [10, 0, 0] }), X(lie, { pel: [0, .13, 0], pr: [-99, 0, 0], w: [10, 0, 0], c: [2, 0, 0] })], hot: [['waist', [.09, -.08, -.06], [.09, .08, -.06], .1], ['waist', [0, -.07, -.09], [0, .06, -.09], .11]] };
+  const tuck = { on: 'pelvis', p: [.1, -.2, .39], d: [0, -1, .4], n: [0, .4, 1], pole: [.12, 1, 1], pon: 'pelvis' };
+  const hug = X(lie, { hd: [10, 0, 0], fL: tuck, fR: flip(tuck), hL: { on: 'shinL', p: [.055, -.08, .045], d: [-.95, -.2, .25], n: [-.25, 0, -1], pole: [1, .1, .2], curl: .55 }, hR: { on: 'shinR', p: [-.055, -.08, .045], d: [.95, -.2, .25], n: [.25, 0, -1], pole: [-1, .1, .2], curl: .55 } });
+  G['both-knees'] = { props: [['mat', 0, -.12, .42, .72]], cam: { yaw: 28, el: 26, at: [0, .24, -.12], size: 1.14 }, loop: 5000, still: 0,
+    k: [X(hug, { pr: [-90, 15, 0], w: [0, -5, 0], c: [2, -5, 0], pel: [.02, .125, 0] }), X(hug, { pr: [-90, -15, 0], w: [0, 5, 0], c: [2, 5, 0], pel: [-.02, .125, 0] })], hot: [['waist', [.13, -.08, -.05], [.12, .06, -.05], .11], ['waist', [-.13, -.08, -.05], [-.12, .06, -.05], .11]] };
+  const cf = { p: [.07, .055, -.36], d: [-.1, -.1, -1], n: [0, -1, .1], pole: [.5, -.28, 1] };
+  G['childs'] = { props: [['mat', 0, .12, .42, .82]], cam: { yaw: 68, el: 17, at: [0, .2, .12], size: 1.3 }, ease: 2000,
+    k: [X(hk, { pr: [90, 0, 0], hd: [-10, 0, 0] }), X(hk, { pel: [0, .262, -.27], pr: [92, 0, 0], w: [10, 0, 0], c: [2, 0, 0], hd: [2, 0, 0], fL: cf, fR: flip(cf) }, both({ p: [.17, .045, .66], d: [0, 0, 1], n: [0, -1, 0], pole: [1, .3, -.2], curl: .03 }))], hot: [['waist', [0, -.08, -.1], [0, .12, -.1], .13]] };
+  const heel = { p: [.09, .3, .53], d: [.05, .95, .3], n: [0, .3, -.95], pole: [0, 1, .4] };
+  G['hamstring'] = { props: [['step', .09, .56]], cam: { yaw: 72, el: 9, at: [0, .78, .16], size: 1.86 }, ease: 1800,
+    k: [X(stand, { fL: heel, pel: [0, .932, -.03] }, both({ on: 'thighL', p: [.05, -.1, .1], d: [-.1, -1, 0], n: [0, 0, -1], pole: [1, 0, -1], curl: .25 }, { on: 'thighL', p: [-.05, -.1, .1], d: [.1, -1, 0], n: [0, 0, -1], pole: [-1, 0, -1], curl: .25 })),
+      X(stand, { fL: heel, pel: [0, .93, -.06], pr: [48, 0, 0], w: [4, 0, 0], c: [2, 0, 0], hd: [-14, 0, 0] }, both({ on: 'thighL', p: [.05, -.3, .085], d: [-.1, -1, 0], n: [0, 0, -1], pole: [1, .3, -.6], curl: .25 }, { on: 'thighL', p: [-.05, -.3, .085], d: [.1, -1, 0], n: [0, 0, -1], pole: [-1, .3, -.6], curl: .25 }))], hot: [['thighL', [0, -.06, -.07], [0, -.38, -.05], .1]] };
+  const cross4 = X(sit, { fL: { on: 'thighR', p: [.02, -.33, .115], d: [-.9, .1, .35], n: [.3, .1, .9], pole: [1, .1, .35] }, hL: { on: 'thighL', p: [.0, -.34, .085], d: [.1, -1, -.1], n: [0, 0, -1], pole: [1, 0, -.6], curl: .3 }, hR: { on: 'shinL', p: [.0, -.29, .06], d: [.1, -1, 0], n: [0, 0, -1], pole: [-1, 0, -.3], curl: .5 } });
+  const lift = { p: [.2, .45, .5], d: [-.3, .2, 1], n: [.2, 1, -.2], pole: [1, .7, .5] };
+  G['seated-figure-four'] = { props: [['chair']], cam: { yaw: 46, el: 17, at: [0, .66, .1], size: 1.66 },
+    k: [sit, X(sit, { fL: lift, pr: [-3, 0, 0] }), cross4, X(cross4, { pr: [27, 0, 0], w: [3, 0, 0], hd: [-8, 0, 0], pel: [0, .572, -.05] })], hot: [['pelvis', [.14, .02, -.04], [.02, -.1, -.07], .12, 'thighL']] };
+  const wallH = both({ p: [.17, 1.22, .572], d: [0, 1, 0], n: [0, 0, 1], pole: [.5, -1, 0], curl: 0 });
+  G['calf'] = { props: [['wall', .62]], cam: { yaw: 108, el: 10, at: [0, .8, .06], size: 1.84 }, ease: 1800,
+    k: [X(stand, wallH, { pel: [0, .82, -.015], pr: [8, 0, 0], fL: footFlat(.09, .066, -.43, { d: [0, 0, 1] }), fR: footFlat(-.09, .066, .16, { d: [0, 0, 1] }) }), X(stand, wallH, { pel: [0, .796, .05], pr: [15, 0, 0], hd: [-8, 0, 0], fL: footFlat(.09, .066, -.43, { d: [0, 0, 1] }), fR: footFlat(-.09, .066, .16, { d: [0, 0, 1] }) })], hot: [['shinL', [0, -.04, -.04], [0, -.25, -.03], .085]] };
+  const hang = (y, z) => both({ p: [.13, y, z], d: [0, -1, .1], n: [-.3, 0, -1], pole: [1, 0, .3], curl: .3 });
+  G['forward-fold'] = { cam: { yaw: 66, el: 9, at: [0, .82, .04], size: 1.92 }, ease: 2200,
+    k: [stand, X(stand, hang(.36, .36), { pel: [0, .9, -.08], pr: [62, 0, 0], w: [16, 0, 0], c: [14, 0, 0], hd: [14, 0, 0] }), X(stand, hang(.13, .17), { pel: [0, .872, -.08], pr: [104, 0, 0], w: [24, 0, 0], c: [20, 0, 0], hd: [16, 0, 0] })], hot: [['thighL', [0, -.04, -.07], [0, -.38, -.05], .1], ['thighR', [0, -.04, -.07], [0, -.38, -.05], .1]] };
+  const onHip = { on: 'pelvis', p: [.2, .05, -.03], d: [-.45, -.45, .75], n: [-.9, 0, -.4], pole: [1, 0, -.7], pon: 'pelvis', curl: .3 };
+  G['hip-circles'] = { cam: { yaw: 24, el: 14, at: [0, .85, 0], size: 1.98 }, loop: 14000, still: .1,
+    fn: f => { const a = back2(f, 3), x = .095 * Math.sin(a), z = .075 * Math.cos(a); return X(stand, both(onHip), { pel: [x, .905, z], pr: [-z * 130, 0, x * 60], w: [z * 130, 0, -x * 100], c: [z * 60, 0, x * 0], fL: footFlat(.15, .066, 0), fR: footFlat(-.15, .066, 0) }); }, hot: [['pelvis', [.13, -.02, .02], [.1, .02, .08], .09], ['pelvis', [-.13, -.02, .02], [-.1, .02, .08], .09]] };
+  const pray = (y, z) => both({ p: [.021, y, z], d: [0, 1, .06], n: [-1, 0, 0], pole: [1, -.35, 0], curl: 0 });
+  G['prayer'] = { props: [['chair']], cam: { yaw: 24, el: 10, at: [0, .95, .06], size: .94 },
+    k: [sit, X(sit, pray(.93, .24)), X(sit, pray(.775, .19))], ease: 1600, hot: [['farmL', [0, -.04, 0], [0, -.23, 0], .06], ['farmR', [0, -.04, 0], [0, -.23, 0], .06]] };
+  G['wrist-extensor'] = X(G['wrist-flexor'], { k: [X(sit, X(sr, { hL: arm([0, .05, 1], [0, -1, 0], .08), hR: { p: [-.17, .8, .42], d: [.7, .2, .5], n: [.3, .3, -1], pole: [-1, -.7, 0], curl: .3 } })),
+    X(sit, X(sr, { hL: arm([0, -1, -.1], [0, .1, -1], .12), hR: { on: 'handL', p: [.085, .1, -.033], d: [-1, -.12, -.05], n: [0, 0, 1], pole: [-1, -.7, .1], curl: .3 } }))] });
+  const palm = (c, s, t) => both({ p: [.17, .96, .24], d: [.08, 1, .05], n: [0, 0, 1], pole: [.7, -1, 0], curl: c, spread: s, thumb: t });
+  G['finger-spread'] = { props: [['chair']], cam: { yaw: 0, el: 6, at: [0, 1.0, .2], size: .66 }, loop: 4000, still: 1, k: [X(sit, palm(1.3, 0, 0)), X(sit, palm(0, 1.1, .8))], hot: [['handL', [0, .03, 0], [0, .08, 0], .06], ['handR', [0, .03, 0], [0, .08, 0], .06]] };
+  const th = t => ({ p: [.1, .9, .3], d: [.1, 1, .12], n: [-.1, -.1, 1], pole: [.8, -1, 0], curl: .12, thumb: t, spread: .3 });
+  G['thumb'] = { props: [['chair']], cam: { yaw: 6, el: 10, at: [0, 1.01, .2], size: .7 }, k: [X(sit, { hL: th(.1), hR: { p: [-.17, .84, .3], d: [.8, .6, .1], n: [.2, 0, -1], pole: [-1, -.7, 0], curl: .4 } }), X(sit, { hL: th(1), hR: { on: 'handL', p: [.2, .02, -.045], d: [-.93, .35, .1], n: [.1, .05, 1], pole: [-1, -.7, 0], pon: 'world', curl: .95 } })], hot: [['handL', [.03, .03, 0], [.075, .045, 0], .045]] };
+  G['wrist-circles'] = { props: [['chair']], cam: { yaw: 34, el: 16, at: [0, .92, .2], size: .86 }, loop: 14000, still: .1,
+    fn: f => { const a = back2(f, 4); return X(sit, both({ p: [.15, .9, .33], d: [.62 * Math.sin(a), .62 * Math.cos(a) + .1, 1], n: [0, -1, .1], pole: [.6, -1, -.2], curl: .35 })); }, hot: [['farmL', [0, -.2, 0], [0, -.27, 0], .06], ['farmR', [0, -.2, 0], [0, -.27, 0], .06]] };
+  const lace = (y, z, n) => both({ p: [.082, y, z], d: [-1, .12, 0], n: n, pole: [1, 0, .15], curl: .25 });
+  G['overhead-reach'] = { cam: { yaw: 18, el: 6, at: [0, .98, 0], size: 2.2 }, ease: 1500,
+    k: [stand, X(stand, lace(1.25, .26, [0, -.3, 1])), X(stand, lace(1.6, .27, [0, .5, 1]), { sL: [0, .02, 0], sR: [0, .02, 0] }), X(stand, lace(1.925, .0, [0, 1, 0]), { c: [-3, 0, 0], sL: [-.02, .04, 0], sR: [-.02, .04, 0] })], hot: [['waist', [.14, 0, 0], [.15, .22, 0], .1], ['waist', [-.14, 0, 0], [-.15, .22, 0], .1]] };
+  const slide = { on: 'thighR', p: [-.115, -.14, .01], d: [.05, -1, 0], n: [1, 0, 0], pole: [-.6, 0, -1], curl: .2 };
+  G['side-bend'] = { cam: { yaw: 8, el: 6, at: [-.04, .98, 0], size: 2.16 }, ease: 1500,
+    k: [stand, X(stand, { hR: slide, hL: { p: [.52, 1.5, .03], d: [.8, .6, 0], n: [0, 0, 1], pole: [0, -1, -.2], curl: .15 } }), X(stand, { hR: slide, hL: { p: [.16, 1.86, .02], d: [-.15, 1, 0], n: [-1, 0, 0], pole: [1, .1, 0], curl: .15 }, sL: [-.02, .03, 0] }),
+      X(stand, { pel: [.045, .93, 0], pr: [0, 0, 5], w: [0, 0, 17], c: [0, 0, 15], hd: [0, 0, 8], sL: [-.02, .035, 0], hR: X(slide, { p: [-.105, -.22, .01] }), hL: { p: [-.27, 1.74, .02], d: [-.95, .1, 0], n: [-.1, -1, 0], pole: [.5, 1, 0], curl: .15 } })], hot: [['waist', [.14, -.05, 0], [.16, .24, 0], .105]] };
+  const flat = X(lie, { pel: [0, .115, 0], fL: { p: [.11, .075, .815], d: [.3, 1, .35], n: [0, .3, -1], pole: [.15, 1, 0] }, fR: { p: [-.11, .075, .815], d: [-.3, 1, .35], n: [0, .3, -1], pole: [-.15, 1, 0] } });
+  G['slow-breath'] = { props: [['mat', 0, .02, .36, .98]], cam: { yaw: 64, el: 21, at: [0, .16, .12], size: 1.72 }, loop: 10000, still: .4,
+    fn: f => { const u = f < .4 ? (1 - Math.cos(f / .4 * Math.PI)) / 2 : (1 + Math.cos((f - .4) / .6 * Math.PI)) / 2; return X(flat, both({ on: 'waist', p: [.125, .03, .117 + .028 * u], d: [-1, -.05, -.02], n: [0, 0, -1], pole: [1, -.4, 0], curl: .12 }), { br: u * 7 - .5 }); }, hot: [['waist', [0, -.03, .1], [0, .1, .11], .12]] };
+  return G;
+})();
+
+/* Chair stretches that also run in a standing routine: same upper body, standing legs, no chair. */
+function figStand(F) {
+  if (F.standing) return F.standing;
+  const up = .364, onLap = function (T) { return /^thigh/.test(T.on || ''); };
+  const conv = function (P) {
+    const z = P.pel[2], o = Object.assign({}, P, { pel: [P.pel[0], P.pel[1] + up, z] });
+    ['L', 'R'].forEach(function (s) {
+      const g = s === 'L' ? 1 : -1, T = P['h' + s];
+      o['f' + s] = { p: [.1 * g, .066, z], d: [.06 * g, 0, 1], n: [0, 1, 0], pole: [.08 * g, .2, 1] };
+      if (onLap(T)) o['h' + s] = { p: [.235 * g, .85, z + .04], d: [0, -1, .12], n: [-g, 0, 0], pole: [.3 * g, 0, -1], curl: .35 };
+      else if (!T.on) o['h' + s] = Object.assign({}, T, { p: [T.p[0], T.p[1] + up, T.p[2]] });
+    });
+    return o;
+  };
+  F.standing = Object.assign({}, F, { props: [], cam: Object.assign({}, F.cam, { at: [F.cam.at[0], F.cam.at[1] + up, F.cam.at[2]] }) }, F.fn ? { fn: function (f) { return conv(F.fn(f)); } } : { k: F.k.map(conv) });
+  return F.standing;
+}
+function figSVG(id, opt) {
+  if (!FIG3[id]) return '';
+  opt = opt || {};
+  const st = STRETCH[id];
+  return '<canvas class="fg' + (opt.live ? ' live' : '') + '" data-fig="' + id + '"' + (opt.stand ? ' data-stand="1"' : '') + (opt.live ? ' id="flex-fig"' : '') + ' role="img" aria-label="' + esc(st.n + (opt.side ? ', ' + opt.side.toLowerCase() + ' side' : '') + ' illustration') + '"></canvas>';
+}
+function figOf(c) { const F = FIG3[c.dataset.fig]; return c.dataset.stand && F.props && F.props[0][0] === 'chair' ? figStand(F) : F; }
+function figTheme() { return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
+/* Small still pictures: each one is drawn once, two per frame, then copied from memory. */
+const Figs = (function () {
+  const memo = {}, W = 240, H = 200; let queued = false;
+  function step() {
+    queued = false; let made = 0, more = false;
+    document.querySelectorAll('canvas[data-fig]:not(.live)').forEach(function (c) {
+      const key = c.dataset.fig + (c.dataset.stand || '') + figTheme(); if (c.__key === key && c.width === W && c.height === H) return;
+      if (!memo[key]) {
+        if (made >= 2 || ui.flex) { more = true; return; }
+        const m = document.createElement('canvas'); m.width = W; m.height = H; made++;
+        if (!Fig3D.draw(m, figOf(c), 0, { still: true, theme: figTheme() })) return;
+        memo[key] = m;
+      }
+      c.width = W; c.height = H; c.getContext('2d').drawImage(memo[key], 0, 0); c.__key = key;
+    });
+    if (more && !ui.flex) queue();
+  }
+  function queue() { if (!queued) { queued = true; requestAnimationFrame(step); } }
+  new MutationObserver(queue).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  return { queue: queue };
+})();
+/* The big figure eases into the stretch during GET READY, so it is in place and still when HOLD starts. */
+let figLoop = 0, figLast = 0;
+function figPlay() { if (!figLoop && ui.flex && ui.flex.phase !== 'done') figLoop = requestAnimationFrame(figFrame); }
+function figFrame(now) {
+  figLoop = 0; const f = ui.flex, c = document.getElementById('flex-fig'); if (!f || f.phase === 'done' || !c) return;
+  figPlay(); if (now - figLast < 30) return; figLast = now;
+  const s = flexCur(), F = figOf(c), ready = readyMs(s), rem = f.left != null ? f.left : f.end - Date.now(), w = Math.round(c.clientWidth * Math.min(2, window.devicePixelRatio || 1)), h = Math.round(c.clientHeight * Math.min(2, window.devicePixelRatio || 1));
+  if (!w || !h) return;
+  const past = f.phase === 'ready' ? ready - rem : ready + s.dur * 1000 - rem, move = F.loop ? 0 : 500 + (F.ease || 1300) * (F.k.length - 1);
+  const ms = F.loop ? past : f.phase === 'ready' ? past * Math.max(1, move / (ready - 300)) : move + past;
+  const key = [s.id, s.side, figTheme(), w, h, f.phase === 'go', REDUCED].join(); if (c.__key === key && c.width === w && (f.left != null || REDUCED)) return;
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  c.closest('.fx-stage').classList.toggle('off', !Fig3D.draw(c, F, ms, { theme: figTheme(), right: s.side === 'RIGHT', still: REDUCED })); c.__key = key;
 }
 
 function flexStripHTML(r) {
   const seen = [];
   r.items.forEach(function (it) { if (seen.indexOf(it[0]) < 0) seen.push(it[0]); });
-  return '<div class="fx-strip" aria-hidden="true">' + seen.map(function (id) { return figSVG(id, { still: true }); }).join('') + '</div>';
+  return '<div class="fx-strip" aria-hidden="true">' + seen.map(function (id) { return figSVG(id, { stand: r.pos === 'stand' }); }).join('') + '</div>';
 }
 
 /* ================= DONE ON AN EARLIER DAY ================= */
@@ -5471,6 +5794,7 @@ function render() {
   setHTML($('#widget'), ui.widget ? widgetHTML(D) : '');
   document.body.classList.toggle('widget', !!ui.widget);
   document.body.classList.toggle('has-mini', !!(S.hq && S.hq.active && ui.minimized));
+  Figs.queue(); figPlay();
   placeKeep(marks);
   if (wasWidget && !ui.widget && widgetY) window.scrollTo(0, widgetY);
   if (S.ready && !placed) placeRestore();
