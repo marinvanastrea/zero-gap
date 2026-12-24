@@ -1349,7 +1349,7 @@ function verdict(gap) {
 const AUDIO_DEF = { vol: .8, amb: 'off', voice: true, uisfx: true, alarm: 30 };
 const NUMW = { 10: 'Ten', 15: 'Fifteen' };
 const Sfx = {
-  ctx: null, out: null, pending: [], sched: null, amb: null, ringing: false, ringT: 0, unlocked: false, last: 0, over: null, _keep: null, _nb: null, _ab: null, hold: null, lastKey: 0,
+  ctx: null, out: null, pending: [], sched: null, amb: null, ringing: false, ringT: 0, unlocked: false, last: 0, over: null, _keep: null, _nb: null, _ab: null, hold: null, late: null, lastKey: 0,
   enabled: function () { const o = this.over || S.hq; return !o || o.sound !== false; },
   opt: function (k) { const o = this.over || S.hq || {}; return o[k] == null ? AUDIO_DEF[k] : o[k]; },
   level: function () { const v = Number(this.opt('vol')); return this.enabled() ? Math.max(0, Math.min(1, isNaN(v) ? .8 : v)) : 0; },
@@ -1359,13 +1359,14 @@ const Sfx = {
       if (!this.ctx) {
         const AC = window.AudioContext || window.webkitAudioContext, ua = navigator.userActivation;
         if (!AC || (ua && !ua.hasBeenActive)) return null;
-        try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+        /* 'ambient' mixes with music and podcasts. 'playback' would pause them and claim the iPhone's Now Playing. */
+        try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
         const c = new AC(), comp = c.createDynamicsCompressor(), g = c.createGain();
         comp.threshold.value = -18; comp.knee.value = 10; comp.ratio.value = 5; comp.attack.value = .003; comp.release.value = .25;
         g.gain.value = this.level(); g.connect(comp); comp.connect(c.destination);
         this.ctx = c; this.out = g;
         const self = this;
-        c.onstatechange = function () { const u = c.state === 'running'; if (u !== self.unlocked) { self.unlocked = u; scheduleRender(); } };
+        c.onstatechange = function () { const u = c.state === 'running'; if (u !== self.unlocked) { self.unlocked = u; scheduleRender(); } if (u) self.resync(); };
       }
       if (this.ctx.state !== 'running' && this.ctx.state !== 'closed') { const p = this.ctx.resume(); if (p && p.catch) p.catch(function () {}); }
       this.unlocked = this.ctx.state === 'running';
@@ -1478,7 +1479,8 @@ Object.assign(Sfx, {
   /* A window just ended: keep ringing for the chosen alarm length, or ring now if the clock slept. */
   ring: function (a) {
     const c = this.ensure();
-    if (!c || !this.enabled() || c.state !== 'running') { this.sched = null; return; }
+    if (c && this.enabled() && c.state !== 'running') { this.cancel(); this.late = { a: a, at: Date.now() }; return; }
+    if (!c || !this.enabled()) { this.sched = null; return; }
     const s = this.sched, now = c.currentTime, per = a.kind === 'op' ? 2.2 : 3, reps = this.reps(a.kind);
     let base = now + .05, first = 0;
     if (s && s.start === a.start && now >= s.t0 - .5 && now < s.t0 + reps * per) { base = s.t0; first = s.pre; }
@@ -1490,7 +1492,16 @@ Object.assign(Sfx, {
     const self = this;
     this.ringT = setTimeout(function () { self.ringing = false; scheduleRender(); }, Math.max(.5, base + reps * per - now) * 1000);
   },
-  silence: function () { const was = this.ringing; this.cancel(); this.ringing = false; clearTimeout(this.ringT); return was; },
+  /* The audio clock stops while the phone is locked or another app is open. Once it runs again,
+     line the cues back up with the real time, and sound an alarm that came due just as the app reopened. */
+  resync: function () {
+    const l = this.late; this.late = null;
+    if (l && Date.now() - l.at < 3000) { this.ring(l.a); return; }
+    const a = S.hq && S.hq.active; if (!a || !this.sched || this.sched.start !== a.start || a.end <= Date.now()) return;
+    if (Math.abs(this.sched.t0 - this.ctx.currentTime - (a.end - Date.now()) / 1000) < .3) return;
+    this.schedule(a); if (this.amb) this.ambientStart(a);
+  },
+  silence: function () { this.late = null; const was = this.ringing; this.cancel(); this.ringing = false; clearTimeout(this.ringT); return was; },
   cancel: function () { this.pending.forEach(function (n) { try { n.stop(0); } catch (e) {} try { n.disconnect(); } catch (e) {} }); this.pending = []; this.sched = null; },
   ambBuf: function (mode) {
     const c = this.ctx, sr = c.sampleRate; this._ab = this._ab || {};
@@ -3046,7 +3057,7 @@ function offlineSettingsHTML() {
 /* ================= STANDALONE APP (installable, offline, data on this device) ================= */
 /* The same page runs as a home-screen app from GitHub Pages. There it saves on the device, works with no
    internet (service worker), and picks up new versions when online. Bump APP_VERSION here and VERSION in sw.js together. */
-const APP_VERSION = '1.8.1';
+const APP_VERSION = '1.8.2';
 const APP_URL = 'https://marinvanastrea.github.io/zero-gap/';
 const BACKUP_KEY = 'zerogap.lastbackup';
 function inClaude() { return !!(window.claude && typeof window.claude.use === 'function'); }
@@ -5216,7 +5227,7 @@ function modalHTML(D) {
       segHTML('Background sound during windows', 'set-amb', s.amb, [['off', 'off', 'SILENT'], ['noise', 'noise', 'BROWN NOISE'], ['sonar', 'sonar', 'SONAR'], ['tick', 'tick', 'TICK']]) +
       segHTML('Button and typing sounds', 'set-uisfx', s.uisfx, [['on', true, 'ON'], ['off', false, 'OFF']]) +
       segHTML('End alarm', 'set-alarm', s.alarm, [['0', 0, 'ONCE'], ['30', 30, '30 SEC'], ['60', 60, '60 SEC']]) +
-      '<div class="row"><button class="btn sm hud" type="button" data-act="set-test">TEST AUDIO</button><span class="dim small">Plays the end alarm.</span></div></div>' +
+      '<div class="row"><button class="btn sm hud" type="button" data-act="set-test">TEST AUDIO</button><span class="dim small">Plays the end alarm.' + (/iP(hone|ad|od)/.test(navigator.userAgent) ? ' Silent Mode mutes app sounds.' : '') + '</span></div></div>' +
       offlineSettingsHTML() + segHTML('Debrief after closing an op', 'set-debrief', s.debrief, [['on', true, 'ASK'], ['off', false, 'SKIP']]) + '<div class="field"><span>Storage</span><p>' + modeText + '</p></div>' +
       '<div class="row"><button class="btn solid" type="button" data-act="set-save">SAVE</button><button class="btn" type="button" data-act="close-mod">CANCEL</button></div>' +
       '<div class="danger-zone">' + (ui.purgeOpen
@@ -5684,6 +5695,7 @@ document.addEventListener('visibilitychange', function () {
   if (document.visibilityState !== 'visible') return;
   const a = S.hq && S.hq.active;
   if (a && a.kind === 'op' && !wake) holdWake();
+  if (Sfx.ctx && Sfx.enabled()) Sfx.ensure();
   tick(); renderClock(); maybeAutoSync();
 });
 
