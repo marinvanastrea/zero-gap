@@ -38,7 +38,7 @@
   --f-mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 *,*::before,*::after{box-sizing:border-box}
-html{overflow-anchor:none;background:var(--ink);-webkit-text-size-adjust:100%}
+html{background:var(--ink);-webkit-text-size-adjust:100%}
 body{background:var(--ink);color:var(--bone);font-family:var(--f-ui);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
 body.locked{overflow:hidden}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:45;background:var(--classif)}
@@ -66,11 +66,13 @@ a{color:var(--hud)}
 .fx-scan{position:fixed;inset:0;z-index:90;pointer-events:none;background:repeating-linear-gradient(to bottom, rgba(0,0,0,.22) 0 1px, transparent 1px 3px);opacity:.3}
 
 .wrap{width:100%;max-width:1180px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-#app{position:relative;z-index:1;min-height:100%;overflow-x:clip;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+#app{position:relative;z-index:1;min-height:100%;overflow-x:clip;padding-top:var(--cmd-h);padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 body.has-mini #app{padding-bottom:calc(156px + env(safe-area-inset-bottom,0px))}
 
-/* command header */
-.cmd{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:rgba(7,9,12,.9);border-bottom:1px solid var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+/* command header: fixed, not sticky. iPhone Safari shakes a sticky bar while the page scrolls. --cmd-h is its height. */
+:root{--cmd-h:59px}
+@media (min-width:900px) and (max-width:999.98px){:root{--cmd-h:66px}}
+.cmd{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;height:var(--cmd-h);z-index:30;background:rgba(7,9,12,.9);border-bottom:1px solid var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .classif{background:var(--classif);color:var(--classif-ink)}
 .classif .wrap{display:flex;justify-content:center;gap:10px;font:600 9.5px/1 var(--f-mono);letter-spacing:.26em;text-transform:uppercase;padding-block:5px;white-space:nowrap;overflow:hidden}
 .cmd-row{display:flex;align-items:center;gap:12px;padding-block:9px;min-height:58px}
@@ -2004,7 +2006,21 @@ function onData() {
   scheduleRender();
 }
 let rq = 0;
-function scheduleRender() { if (rq) return; rq = requestAnimationFrame(function () { rq = 0; render(); }); }
+/* Background redraws wait until the finger is up and the page has stopped moving (4 seconds at most). */
+let movedAt = 0, touching = false, rqSince = 0;
+window.addEventListener('scroll', function () { movedAt = performance.now(); }, { passive: true });
+document.addEventListener('touchmove', function () { touching = true; movedAt = performance.now(); }, { passive: true });
+['touchend', 'touchcancel'].forEach(function (n) { document.addEventListener(n, function (ev) { if (!ev.touches.length) touching = false; }, { passive: true }); });
+function scheduleRender() {
+  if (rq) return;
+  rqSince = performance.now();
+  const go = function () {
+    const n = performance.now();
+    if (S.ready && placed && n - movedAt < (touching ? 1000 : 160) && n - rqSince < 4000) { rq = setTimeout(go, 120); return; }
+    rq = 0; render();
+  };
+  rq = requestAnimationFrame(go);
+}
 
 /* ================= MUTATIONS ================= */
 function patchHQ(patch) { const next = Object.assign({}, S.hq || {}, patch); S.hq = next; return store.setHQ(next); }
@@ -3057,7 +3073,7 @@ function offlineSettingsHTML() {
 /* ================= STANDALONE APP (installable, offline, data on this device) ================= */
 /* The same page runs as a home-screen app from GitHub Pages. There it saves on the device, works with no
    internet (service worker), and picks up new versions when online. Bump APP_VERSION here and VERSION in sw.js together. */
-const APP_VERSION = '1.8.2';
+const APP_VERSION = '1.8.3';
 const APP_URL = 'https://marinvanastrea.github.io/zero-gap/';
 const BACKUP_KEY = 'zerogap.lastbackup';
 function inClaude() { return !!(window.claude && typeof window.claude.use === 'function'); }
@@ -4355,7 +4371,7 @@ async function inboxRun() {
         const skip = bad ? bad + (bad === 1 ? ' change' : ' changes') + ' skipped: not valid, or the task is gone.' : '';
         if (n) toast('Synced from Claude', (n === 1 ? one : n + ' changes applied.') + (skip ? ' ' + skip : ''), 'good');
         else toast('Claude inbox', skip, 'warn');
-        render();
+        scheduleRender();
         clearTimeout(SY.t); if (!await syncNow(false)) syncDirty();
       }
       /* Take out only what the encrypted copy already holds. If Claude added more meanwhile, GitHub refuses the write: read again. */
@@ -4713,12 +4729,14 @@ function syncField(n) {
   if (n.type === 'file' || n.type === 'checkbox' || n.type === 'radio') return;
   if (n.value !== n.defaultValue) n.value = n.defaultValue;
 }
-/* When something is added or removed above what you are looking at, keep what is under the pointer (or mid-screen) still. */
+/* When something is added or removed above what you are looking at, keep what is under the pointer (or mid-screen) still.
+   Newer browsers do this themselves (ANCHORS); doing it twice makes the page shake. */
 let ptr = null;
 document.addEventListener('pointerdown', function (ev) { ptr = { x: ev.clientX, y: ev.clientY }; }, true);
 document.addEventListener('pointermove', function (ev) { if (ev.pointerType === 'mouse') ptr = { x: ev.clientX, y: ev.clientY }; }, { capture: true, passive: true });
+const ANCHORS = !!(window.CSS && CSS.supports && CSS.supports('overflow-anchor', 'auto'));
 function placeMark() {
-  if (window.scrollY < 1 || document.body.classList.contains('widget')) return null;
+  if (ANCHORS || window.scrollY < 1 || document.body.classList.contains('widget')) return null;
   const view = $('#view'), w = window.innerWidth, h = window.innerHeight, out = [];
   const at = function (x, y, hot) {
     const el = document.elementsFromPoint(x, y).find(function (n) { return n !== view && view.contains(n) && n.getBoundingClientRect().top >= 0; });
@@ -5323,6 +5341,7 @@ function bannerHTML() {
 
 /* ================= RENDER ================= */
 let widgetY = 0;
+function setAttr(el, k, v) { if (el.getAttribute(k) !== v) el.setAttribute(k, v); }
 function modalScene() {
   const m = ui.modal, x = m === 'triage' ? ui.triage && ui.triage.i : m === 'case' ? ui.caseId : m === 'day' ? ui.dayK : m === 'debrief' ? ui.debrief && ui.debrief.id : m === 'why' ? ui.why && ui.why.id : '';
   return m ? m + ' ' + x : null;
@@ -5357,11 +5376,11 @@ function render() {
     const on = Sfx.enabled(), lk = on && !Sfx.unlocked && !!S.hq;
     setHTML(sb, on ? ICON.snd : ICON.mute);
     sb.classList.toggle('snd-off', !on); sb.classList.toggle('snd-lock', lk);
-    sb.title = !on ? 'Sound is off. Tap to turn it on.' : lk ? 'Audio locked. Tap anywhere to arm it.' : 'Sound is on. Tap to mute.';
-    sb.setAttribute('aria-pressed', String(on));
+    setAttr(sb, 'title', !on ? 'Sound is off. Tap to turn it on.' : lk ? 'Audio locked. Tap anywhere to arm it.' : 'Sound is on. Tap to mute.');
+    setAttr(sb, 'aria-pressed', String(on));
   }
   const pb = document.getElementById('pip-btn');
-  if (pb) { setHTML(pb, ICON.pip); pb.classList.toggle('pip-on', Pip.active); pb.title = Pip.active ? 'Close the pop-out timer' : 'Pop out the timer'; pb.hidden = !(S.hq && S.hq.active) && !Pip.active; }
+  if (pb) { setHTML(pb, ICON.pip); pb.classList.toggle('pip-on', Pip.active); setAttr(pb, 'title', Pip.active ? 'Close the pop-out timer' : 'Pop out the timer'); const hide = !(S.hq && S.hq.active) && !Pip.active; if (pb.hidden !== hide) pb.hidden = hide; }
   updateTimer();
 }
 function renderClock() { const el = $('#dtg'); if (!el) return; const n = Date.now(); const d = new Date(n), cap = function (x) { return x.charAt(0) + x.slice(1).toLowerCase(); }; el.innerHTML = '<b>' + cap(DOW[d.getDay()]) + ' ' + d.getDate() + ' ' + cap(MON[d.getMonth()]) + '</b><span>' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + '</span>'; }
