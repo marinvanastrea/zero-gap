@@ -3638,13 +3638,13 @@ const Fig3D = (function () {
   }
 
   /* ---- mesh ---- */
-  const SKIN = 0, SHIRT = 1, SHORTS = 2, HAIR = 3, PROP = 4, PROP2 = 5, MAT = 6;
+  const BODY = 0, PROP = 1, PROP2 = 2, MAT = 3; /* one plain body: no hair, clothes or face, so only the pose reads */
   let V, N, C, I, ARM = 0; /* arms are tagged so a highlight on the body never spills onto a hand that crosses it */
   function grid(rings, col) { /* rings of equal size, closed around; normals from neighbours */
     const m = rings.length, n = rings[0].length, base = V.length / 3;
     for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) {
       const p = rings[i][j], u = sub(rings[i][(j + 1) % n], rings[i][(j + n - 1) % n]), v = sub(rings[Math.min(m - 1, i + 1)][j], rings[Math.max(0, i - 1)][j]);
-      const q = nrm(cross(u, v)); V.push(p[0], p[1], p[2]); N.push(q[0], q[1], q[2]); C.push((typeof col === 'function' ? col(i / (m - 1), j / n) : col) + ARM);
+      const q = nrm(cross(u, v)); V.push(p[0], p[1], p[2]); N.push(q[0], q[1], q[2]); C.push(col + ARM);
     }
     for (let i = 0; i < m - 1; i++) for (let j = 0; j < n; j++) { const a = base + i * n + j, b = base + i * n + (j + 1) % n; I.push(a, b, a + n, b, b + n, a + n); }
   }
@@ -3671,7 +3671,7 @@ const Fig3D = (function () {
       for (let j = 0; j < n; j++) { const g = -j / n * 2 * Math.PI; ring.push(add(p, add(mul(x, Math.cos(g) * k[0] * rr), mul(f, Math.sin(g) * k[1] * rr)))); }
       S.push(ring);
     });
-    grid(S, typeof col === 'function' ? (u, j) => col(T[Math.round(u * (T.length - 1))]) : col);
+    grid(S, col);
   }
   function blob(f, c, r, col, shape, m, n) { /* ellipsoid in a frame, optional shape(y) -> [sx, sz, oz] */
     m = m || 12; n = n || 16; const S = [];
@@ -3691,21 +3691,21 @@ const Fig3D = (function () {
     const K = [[0, .021, .018], [.2, .025, .018], [.55, .037, .017], [.85, .041, .0145], [1, .038, .011]], S = [];
     [-.06, 0, .15, .3, .45, .6, .75, .9, 1, 1.05].forEach((t, i, A) => { const k = curve(Math.max(0, Math.min(1, t)), K), e = i === 0 || i === A.length - 1 ? .003 : 1, ring = [];
       for (let j = 0; j < 14; j++) { const g = (s === 'L' ? 1 : -1) * j / 14 * 2 * Math.PI, cx = Math.cos(g), cy = Math.sin(g); ring.push(at(f, [cx * k[0] * e, t * .088, cy * k[1] * e])); } S.push(ring); });
-    grid(S, SKIN);
+    grid(S, BODY);
     [[.0285, .072, .0092], [.0098, .08, .0095], [-.0092, .074, .0092], [-.0275, .058, .0082]].forEach((q, i) => {
       const L = q[1], P = [[q[0] * .93, .072, 0]]; let a = T.curl * 1.05, p = [q[0], .087, 0]; P.push(p); const sp = (1.5 - i) * T.spread * .17;
       [.44, .31, .25].forEach((k, m) => { const u = [Math.sin(sp) * Math.cos(a), Math.cos(a) * Math.cos(sp), Math.sin(a)]; const mid = add(p, mul(u, L * k * .5)); p = add(p, mul(u, L * k)); P.push(mid, p); a += T.curl * (m ? .9 : 1.45); });
-      tube(P.map(v => at(f, v)), [1.05, 1.08, 1, 1.03, .96, .98, .88, .8].map(k => k * q[2]), f.x, SKIN);
+      tube(P.map(v => at(f, v)), [1.05, 1.08, 1, 1.03, .96, .98, .88, .8].map(k => k * q[2]), f.x, BODY);
     });
     const th = T.thumb, u = nrm([.75 + th * .5, .75 - th * .3, .28 + T.curl * .5 - th * .5]), v = nrm([.35 + th * .6, 1 - th * .3, .22 + T.curl * .75 - th * .5]);
     const a = [.017, .016, .004], b = add(a, mul(u, .04)), c = add(b, mul(v, .034)), e = add(c, mul(nrm(add(v, [0, .1, T.curl * .4])), .026));
-    tube([a, mixv(a, b, .5), b, mixv(b, c, .5), c, mixv(c, e, .5), e].map(k => at(f, k)), [.014, .0145, .0125, .0112, .0112, .0108, .009], f.z, SKIN);
+    tube([a, mixv(a, b, .5), b, mixv(b, c, .5), c, mixv(c, e, .5), e].map(k => at(f, k)), [.014, .0145, .0125, .0112, .0112, .0108, .009], f.z, BODY);
   }
   function foot(f, s) {
     const K = [[0, .024, .03, .0], [.12, .031, .036, .0], [.35, .031, .037, .0], [.6, .038, .026, -.012], [.82, .042, .018, -.021], [1, .034, .012, -.026]], S = [];
     [0, .03, .1, .2, .32, .45, .58, .7, .82, .92, .98, 1].forEach((t, i, A) => { const k = curve(t, K), e = i === 0 || i === A.length - 1 ? .003 : i === 1 || i === A.length - 2 ? .72 : 1, ring = [];
       for (let j = 0; j < 14; j++) { const g = j / 14 * 2 * Math.PI, sy = Math.sin(g); ring.push(at(f, [Math.cos(g) * k[0] * e + (s === 'L' ? -1 : 1) * t * t * .008, (sy < 0 ? -Math.pow(-sy, .6) : sy) * k[1] * e + k[2] - .028, -.062 + t * .245])); } S.push(ring); });
-    grid(S, SKIN);
+    grid(S, BODY);
   }
   function box(c, h, col, r) { /* rounded box from an 8-ring loft along y */
     r = Math.min(r == null ? .012 : r, h[0], h[1], h[2]); const S = [], n = 16;
@@ -3734,31 +3734,31 @@ const Fig3D = (function () {
       let o = [0, 0, 0], x = o, z = o; fr.forEach((q, i) => { const w = W[i] / sw; if (!w) return; const f = q[1]; o = add(o, mul(at(f, [0, y - q[2], k[2]]), w)); x = add(x, mul(f.x, w)); z = add(z, mul(f.z, w)); }); x = nrm(x); z = nrm(z);
       const ring = []; for (let j = 0; j < 24; j++) { const g = -j / 24 * 2 * Math.PI, c = Math.cos(g), s = Math.sin(g), sq = v => Math.sign(v) * Math.pow(Math.abs(v), .86); ring.push(add(o, add(mul(x, sq(c) * k[0] * e), mul(z, sq(s) * k[1] * e)))); } return ring;
     });
-    grid(S, u => { const y = Y[Math.round(u * (Y.length - 1))]; return y < .045 ? SHORTS : y < .472 ? SHIRT : SKIN; });
+    grid(S, BODY);
     ['L', 'R'].forEach(s => {
-      limb(J['leg' + s], [[-.08, .078, .085, 0], [.1, .086, .092, 0], [.35, .078, .084, .004], [.7, .062, .066, .004], [.93, .053, .056, .006], [1.05, .05, .053, .006], [1.3, .053, .056, -.012], [1.55, .045, .046, -.01], [1.85, .031, .034, -.002], [2.04, .03, .036, 0]], t => t < .64 ? SHORTS : SKIN, .075);
+      limb(J['leg' + s], [[-.08, .078, .085, 0], [.1, .086, .092, 0], [.35, .078, .084, .004], [.7, .062, .066, .004], [.93, .053, .056, .006], [1.05, .05, .053, .006], [1.3, .053, .056, -.012], [1.55, .045, .046, -.01], [1.85, .031, .034, -.002], [2.04, .03, .036, 0]], BODY, .075);
       foot(F['foot' + s], s);
-      ARM = 10; limb(J['arm' + s], [[-.11, .046, .048, 0], [.06, .055, .056, 0], [.3, .05, .05, 0], [.6, .042, .043, 0], [1, .037, .038, 0], [1.25, .04, .038, 0], [1.6, .031, .029, 0], [2.03, .024, .021, 0]], t => t < .55 ? SHIRT : SKIN, .045, 12);
+      ARM = 10; limb(J['arm' + s], [[-.11, .046, .048, 0], [.06, .055, .056, 0], [.3, .05, .05, 0], [.6, .042, .043, 0], [1, .037, .038, 0], [1.25, .04, .038, 0], [1.6, .031, .029, 0], [2.03, .024, .021, 0]], BODY, .045, 12);
       hand(F['hand' + s], J['hand' + s], s); ARM = 0;
     });
     const h = F.head;
-    blob(h, [0, .03, .004], [.076, .118, .094], SKIN, y => y < 0 ? [1 + y * .3, 1 + y * .14, -y * .012] : [1, 1, 0], 14, 20);
-    blob(h, [0, .012, .097], [.0115, .022, .015], SKIN, null, 6, 8);
-    [-1, 1].forEach(q => { blob(h, [q * .077, .012, -.004], [.009, .026, .016], SKIN, null, 6, 8); blob(h, [q * .031, .034, .087], [.0095, .012, .006], HAIR, null, 6, 8); });
-    blob(h, [0, .062, -.018], [.084, .1, .096], HAIR, y => y < -.1 ? [1 + (y + .1) * .12, .8, -.022 + (y + .1) * .012] : [1, 1, 0], 14, 20);
+    blob(h, [0, .036, -.002], [.079, .124, .098], BODY, y => [y < 0 ? 1 + y * .3 : 1, y < 0 ? 1 + y * .2 : 1, -y * .014], 16, 24);
+    blob(h, [0, .012, .095], [.0115, .022, .015], BODY, null, 6, 8); /* a nose and ears, so you can tell which way it faces */
+    [-1, 1].forEach(q => blob(h, [q * .079, .012, -.004], [.009, .026, .016], BODY, null, 6, 8));
   }
 
   /* ---- drawing ---- */
-  const VS = 'attribute vec3 p,n;attribute float c;uniform mat4 m;uniform float x,o,sh;varying vec3 vn,vp;varying float vc;void main(){vec3 q=p+n*o;if(sh>.5){q.xz+=q.y*vec2(-.12,-.1);q.y=.0015;}vp=p;vn=n;vc=c;q.x*=x;vn.x*=x;gl_Position=m*vec4(q,1.);}';
-  const FS = 'precision highp float;varying vec3 vn,vp;varying float vc;uniform vec3 pal[7],eye,hot,line;uniform vec4 ha[3],hb[3];uniform float x,o,sh,pulse,shA,am;' +
+  /* The outline sits a little behind the body, so it marks edges and crossing limbs but not the seams where parts join. */
+  const VS = 'attribute vec3 p,n;attribute float c;uniform mat4 m;uniform highp vec3 eye;uniform highp float x,o,sh;varying vec3 vn,vp;varying float vc;void main(){vec3 q=p+n*o;if(sh>.5){q.xz+=q.y*vec2(-.12,-.1);q.y=.0015;}vp=p;vn=n;vc=c;q.x*=x;vn.x*=x;if(o>0.)q+=normalize(q-eye)*(c>9.?.004:.03);gl_Position=m*vec4(q,1.);}';
+  const FS = 'precision highp float;varying vec3 vn,vp;varying float vc;uniform vec3 pal[4],eye,hot,line;uniform vec4 ha[3],hb[3];uniform float x,o,sh,pulse,shA,am;' +
     'float cap(vec3 q,vec4 a,vec3 b){vec3 d=b-a.xyz;float t=clamp(dot(q-a.xyz,d)/max(dot(d,d),1e-5),0.,1.);return 1.-smoothstep(a.w*.45,a.w,length(q-a.xyz-d*t));}' +
-    'void main(){if(sh>.5){gl_FragColor=vec4(0.,0.,0.,shA);return;}float am0=step(9.,vc);int k=int(vc-am0*10.+.5);vec3 b=pal[0];for(int i=1;i<7;i++)if(i==k)b=pal[i];if(o>0.){gl_FragColor=vec4(mix(b*.3,line,.55),1.);return;}' +
-    'vec3 N=normalize(vn),W=vec3(vp.x*x,vp.yz),E=normalize(eye-W);if(dot(N,E)<0.&&k<4)N=-N;float h=0.;if(k<3&&(am0>.5)==(am>.5))for(int i=0;i<3;i++)if(ha[i].w>0.)h=max(h,cap(vp,ha[i],hb[i].xyz));b=mix(b,hot,h*pulse);' +
-    'float d=dot(N,normalize(vec3(.35,.85,.55)))*.5+.5,r=pow(1.-max(dot(N,E),0.),3.);vec3 c=b*(.5+.62*smoothstep(.08,.95,d))+r*.1*vec3(.8,.9,1.);gl_FragColor=vec4(c+h*pulse*hot*.1,1.);}';
+    'void main(){if(sh>.5){gl_FragColor=vec4(0.,0.,0.,shA);return;}float am0=step(9.,vc);int k=int(vc-am0*10.+.5);vec3 b=pal[0];for(int i=1;i<4;i++)if(i==k)b=pal[i];if(o>0.){gl_FragColor=vec4(mix(b*.3,line,.55),1.);return;}' +
+    'vec3 N=normalize(vn),W=vec3(vp.x*x,vp.yz),E=normalize(eye-W);if(dot(N,E)<0.&&k<1)N=-N;float h=0.;if(k<1&&(am0>.5)==(am>.5))for(int i=0;i<3;i++)if(ha[i].w>0.)h=max(h,cap(vp,ha[i],hb[i].xyz));b=mix(b,hot,h*pulse);' +
+    'float d=dot(N,normalize(vec3(.35,.85,.55)))*.5+.5,r=pow(1.-max(dot(N,E),0.),3.);vec3 c=b*(.44+.64*smoothstep(.05,1.,d))+r*.1*vec3(.8,.9,1.);gl_FragColor=vec4(c+h*pulse*hot*.1,1.);}';
   const hex = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255);
   const PAL = {
-    dark: { pal: ['#e6bfa3', '#8aa2d6', '#5a6b9c', '#4a3a37', '#46547a', '#35415f', '#26314f'], line: '#0a0f1e', hot: '#ff6a2b', shA: .38 },
-    light: { pal: ['#e2b497', '#6f8bcb', '#45568a', '#43332f', '#b3bfd8', '#94a2c0', '#d3dbea'], line: '#1a2340', hot: '#f2541b', shA: .16 }
+    dark: { pal: ['#dfe4ee', '#46547a', '#35415f', '#26314f'], line: '#0a0f1e', hot: '#ff6a2b', shA: .38 },
+    light: { pal: ['#e9edf4', '#a9b7d3', '#8b9aba', '#c3cee2'], line: '#1a2340', hot: '#f2541b', shA: .16 }
   };
   let gl, cv, prog, U, buf, heat = 1, fails = 0;
   function init() {
