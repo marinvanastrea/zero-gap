@@ -273,7 +273,6 @@ option,optgroup{background:#0d1116;color:var(--bone)}
 .col{display:grid;gap:10px;align-content:start;min-width:0}
 .colh{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:2px solid var(--tc)}
 .colh .nm{font-family:var(--f-display);font-size:22px;line-height:1;color:var(--tc);letter-spacing:.03em;white-space:nowrap}
-.colh .pl{font:600 12px/1 var(--f-mono);letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
 .colh .ct{margin-left:auto;font:700 14px/1 var(--f-mono);color:var(--bone)}
 .cold{font-size:13px;color:var(--dim)}
 .cards{display:grid;gap:10px}
@@ -453,7 +452,6 @@ option,optgroup{background:#0d1116;color:var(--bone)}
 .tri{display:grid;align-content:start;gap:6px;min-height:104px;padding:14px;text-align:left;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 1px var(--tc)}
 .tri:hover{background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 2px var(--tc)}
 .tri .nm{font-family:var(--f-display);font-size:21px;line-height:1;color:var(--tc)}
-.tri .pl{font:700 12px/1 var(--f-mono);letter-spacing:.2em;color:var(--bone)}
 .tri .ds{font-size:12.5px;line-height:1.35;color:var(--dim)}
 .pk-g{display:grid;gap:6px}
 .pk-h{margin-top:4px}
@@ -1031,12 +1029,12 @@ const SEED = (function () { try { const el = document.getElementById('zg-seed');
 
 /* ================= CONSTANTS ================= */
 const TIERS = {
-  0: { key: 't0', name: 'INTAKE', plain: 'Unsorted', desc: 'Not sorted yet. Triage it by how it feels.' },
-  1: { key: 't1', name: 'CRITICAL', plain: 'Urgent', desc: 'Has to happen today. Real consequences if it slips.' },
-  2: { key: 't2', name: 'COUNTDOWN', plain: 'Deadline', desc: 'A deadline is coming, but there is still buffer.' },
-  3: { key: 't3', name: 'GRUNT WORK', plain: 'Admin', desc: 'Boring but usually small: email, forms, chores.' },
-  4: { key: 't4', name: 'SANDBOX', plain: 'Fun', desc: 'Stuff you actually want to do. Best warm-up fuel.' },
-  5: { key: 't5', name: 'STANDING ORDER', plain: 'Recurring', desc: 'Never closes: run it every day it is scheduled.' }
+  0: { key: 't0', name: 'UNSORTED', desc: 'Not sorted yet. Sort it by how it feels.' },
+  1: { key: 't1', name: 'URGENT', desc: 'Has to happen today. Real consequences if it slips.' },
+  2: { key: 't2', name: 'DEADLINE', desc: 'A deadline is coming, but there is still buffer.' },
+  3: { key: 't3', name: 'ADMIN', desc: 'Boring but usually small: email, forms, chores.' },
+  4: { key: 't4', name: 'FUN', desc: 'Stuff you actually want to do. Best warm-up fuel.' },
+  5: { key: 't5', name: 'RECURRING', desc: 'Never closes: run it every day it is scheduled.' }
 };
 const RANKS = [[0, 'RECRUIT'], [500, 'ANALYST'], [1500, 'FIELD OPERATIVE'], [3500, 'SPECIAL AGENT'], [7000, 'SENIOR SPECIAL AGENT'], [12000, 'SECTION CHIEF'], [20000, 'PHANTOM'], [32000, 'GHOST'], [50000, 'DIRECTOR']];
 const NATO = ['ALPHA', 'BRAVO', 'CHARLIE', 'DELTA', 'ECHO', 'FOXTROT', 'GOLF', 'HOTEL'];
@@ -1064,12 +1062,12 @@ const NOUN = ['ANVIL', 'VIPER', 'HARBOR', 'LANTERN', 'FALCON', 'CIPHER', 'MERIDI
 const CALLSIGNS = ['KESTREL', 'NULLBYTE', 'NIGHTJAR', 'HALCYON', 'RAZORBILL', 'BLACKOUT', 'WRAITH', 'OSPREY', 'FERROUS', 'STATIC', 'DRIFTER', 'SABLE', 'NOMAD', 'PARALLAX', 'BASILISK', 'ONYX', 'MERIDIAN', 'HUSH', 'CINDER', 'VOLTAGE', 'GLITCH', 'SPECTRAL', 'CIPHER', 'OBSIDIAN'];
 const BADGES = [
   { id: 'first', name: 'FIRST CONTACT', req: 'Close your first op', glyph: 'bolt' },
-  { id: 'b2b', name: 'BACK-TO-BACK', req: 'Two op windows in a row, no break between', glyph: 'b2b' },
+  { id: 'b2b', name: 'BACK-TO-BACK', req: 'Two focus timers in a row, no break between', glyph: 'b2b' },
   { id: 'infil', name: 'CLEAN INFIL', req: 'Finish an infiltration route', glyph: 'route' },
   { id: 'zero', name: 'ZERO GAP', req: 'Infiltrate all the way from scrolling in bed', glyph: 'zero' },
-  { id: 'quota', name: 'QUOTA MET', req: 'Close your daily quota of ops', glyph: 'grid' },
-  { id: 'red', name: 'RED LINE', req: 'Close a Critical op', glyph: 'alert' },
-  { id: 'budget', name: 'UNDER BUDGET', req: 'Close an op in fewer windows than estimated', glyph: 'down' },
+  { id: 'quota', name: 'GOAL MET', req: 'Reach your daily goal', glyph: 'grid' },
+  { id: 'red', name: 'RED LINE', req: 'Finish an Urgent op', glyph: 'alert' },
+  { id: 'budget', name: 'UNDER BUDGET', req: 'Finish an op in fewer focus timers than estimated', glyph: 'down' },
   { id: 'sweep', name: 'CLEAN SWEEP', req: 'Close 5 ops in one day', glyph: 'check' },
   { id: 'dawn', name: 'DAWN PATROL', req: 'Close an op between 05:00 and 09:00', glyph: 'sun' },
   { id: 'triage', name: 'TRIAGE OFFICER', req: 'Sort 10 ops by how they feel', glyph: 'sort' },
@@ -1118,14 +1116,7 @@ const rnd = function (a) { return a[Math.floor(Math.random() * a.length)]; };
 function clampInt(v, lo, hi, d) { v = parseInt(v, 10); return isNaN(v) ? d : Math.max(lo, Math.min(hi, v)); }
 function dayKey(ms) { const d = new Date(ms); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 function parseDay(k) { const p = String(k).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2], 12); }
-function zoneLetter(d) {
-  const off = -d.getTimezoneOffset() / 60;
-  if (!Number.isInteger(off)) return 'J';
-  if (off === 0) return 'Z';
-  if (off > 0) return 'ABCDEFGHIKLM'[Math.min(off, 12) - 1];
-  return 'NOPQRSTUVWXY'[Math.min(-off, 12) - 1];
-}
-function dtg(ms) { const d = new Date(ms); return pad(d.getDate()) + pad(d.getHours()) + pad(d.getMinutes()) + zoneLetter(d) + ' ' + MON[d.getMonth()] + ' ' + String(d.getFullYear()).slice(2); }
+function dtg(ms) { const d = new Date(ms); return d.getDate() + ' ' + MON[d.getMonth()] + (d.getFullYear() === new Date().getFullYear() ? '' : ' ' + d.getFullYear()) + ', ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
 function zulu(ms) { const d = new Date(ms); return pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + 'Z'; }
 function fmtMS(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return pad(Math.floor(s / 60)) + ':' + pad(s % 60); }
 function hm(min) { min = Math.round(min); const h = Math.floor(min / 60), m = min % 60; return h ? (h + 'H' + (m ? ' ' + m + 'M' : '')) : m + 'M'; }
@@ -1183,7 +1174,7 @@ function closeXP(op) {
   if (op.est > 0 && op.used > 0) { if (op.used < op.est) { bonus = 100; tag = 'UNDER BUDGET'; } else if (op.used === op.est) { bonus = 50; tag = 'ON BUDGET'; } }
   return { base: base, bonus: bonus, tag: tag, total: base + bonus };
 }
-/* Canvas imports ride their due date: due within a day = Critical, otherwise Countdown, until you set a tier yourself. */
+/* Canvas imports ride their due date: due within a day = Urgent, otherwise Deadline, until you pick a category yourself. */
 function tierOf(op) {
   if (!op) return 0;
   if (op.repeat) return 5;
@@ -1367,9 +1358,9 @@ function buildRoute(posId, target, D) {
   return { steps: steps, direct: direct };
 }
 function verdict(gap) {
-  if (gap <= GAP_OK) return { cls: 'ok', label: 'GAP CLOSABLE', text: 'Direct entry authorized. Deploy straight on the target.' };
+  if (gap <= GAP_OK) return { cls: 'ok', label: 'GAP CLOSABLE', text: 'The gap is small. You can start right away.' };
   if (gap <= 160) return { cls: 'warn', label: 'GAP WIDE', text: 'Jumping straight in will probably stall. Take a short downshift first.' };
-  return { cls: 'crit', label: 'GAP CRITICAL', text: 'A direct jump will fail. Run the full infiltration route.' };
+  return { cls: 'crit', label: 'GAP TOO BIG', text: 'Starting cold will probably fail. Take the full route.' };
 }
 
 /* ================= SOUND ================= */
@@ -1548,7 +1539,7 @@ Object.assign(Sfx, {
     }
     this._ab[mode] = b; return b;
   },
-  /* Background sound for an op window, looped and aligned so ticks land on the second the timer changes. */
+  /* Background sound for a focus timer, looped and aligned so ticks land on the second the timer changes. */
   ambientStart: function (a) {
     this.ambientStop();
     const mode = this.opt('amb');
@@ -1639,16 +1630,16 @@ Object.assign(ICON, {
 const TIERHEX = { 0: '#9aa3ad', 1: '#ec6a72', 2: '#e3a857', 3: '#7ea6e6', 4: '#ad94e8', 5: '#5fc2a0' };
 function pipState() {
   const a = S.hq && S.hq.active, D = lastD;
-  const st = { kind: 'idle', color: '#f29b4b', label: 'STANDBY', time: 'READY', frac: 0, title: '', sub: 'OP WINDOW IS OPTIONAL', mins: 15 };
+  const st = { kind: 'idle', color: '#f29b4b', label: 'STANDBY', time: 'READY', frac: 0, title: '', sub: 'FOCUS TIMER IS OPTIONAL', mins: 15 };
   if (a) {
     const rem = Math.max(0, a.end - Date.now());
     st.kind = a.kind; st.mins = a.mins || 15; st.frac = rem / (st.mins * 60000); st.time = fmtMS(rem);
-    if (a.kind === 'op') { st.color = TIERHEX[a.tier || 0]; st.label = 'OP WINDOW · ' + st.mins + ' MIN'; st.title = a.title; st.sub = a.code ? 'OPERATION ' + a.code : 'UNASSIGNED WINDOW'; }
-    else { st.label = 'STAND DOWN · BREAK'; st.title = 'Low-stim break. Phone face down.'; st.sub = 'REDEPLOY WHEN IT ENDS'; }
+    if (a.kind === 'op') { st.color = TIERHEX[a.tier || 0]; st.label = 'FOCUS TIMER · ' + st.mins + ' MIN'; st.title = a.title; st.sub = a.code ? 'OPERATION ' + a.code : 'NO OP PICKED'; }
+    else { st.label = 'BREAK'; st.title = 'Low-stim break. Phone face down.'; st.sub = 'START AGAIN WHEN IT ENDS'; }
   } else if (ui.overlay === 'secured' && ui.secured) {
-    st.kind = 'secured'; st.color = TIERHEX[ui.secured.tier || 0]; st.label = 'WINDOW SECURED'; st.time = '+' + ui.secured.xp + ' XP'; st.title = ui.secured.title; st.sub = 'DEPLOY AGAIN OR STAND DOWN';
+    st.kind = 'secured'; st.color = TIERHEX[ui.secured.tier || 0]; st.label = 'TIME IS UP'; st.time = '+' + ui.secured.xp + ' XP'; st.title = ui.secured.title; st.sub = 'START AGAIN OR TAKE A BREAK';
   } else if (ui.overlay === 'breakdone') {
-    st.kind = 'breakdone'; st.label = 'BREAK OVER'; st.time = 'GO'; st.title = 'Time to redeploy.'; st.sub = '';
+    st.kind = 'breakdone'; st.label = 'BREAK OVER'; st.time = 'GO'; st.title = 'Time to start again.'; st.sub = '';
   } else { const r = D && D.rec; st.title = r ? opLabel(r.op) : 'No ops on the board.'; }
   st.today = D ? D.doneToday : []; st.quota = D ? D.quota : 4; st.ring = Sfx.ringing;
   return st;
@@ -1757,10 +1748,10 @@ function clean(o) { return JSON.parse(JSON.stringify(o)); }
 function saveErr(e) {
   console.warn('[zerogap] save failed', e);
   const code = e && e.code;
-  if (code === 'quota_exceeded') toast('Storage full', 'Shred old closed ops in the archive, then try again.', 'bad');
+  if (code === 'quota_exceeded') toast('Storage full', 'Delete old closed ops in the archive, then try again.', 'bad');
   else if (code === 'resource_exhausted') toast('Too many saves at once', 'Wait a few seconds, then try again.', 'bad');
   else if (code === 'revoked') toast('Access changed', 'Reload the page to reconnect.', 'bad');
-  else if (code === 'invalid_argument') toast('Save rejected', 'This terminal is read-only for you.', 'bad');
+  else if (code === 'invalid_argument') toast('Save rejected', 'You can view this copy but not change it.', 'bad');
   else toast('Save failed', 'The connection dropped. Try that again.', 'bad');
 }
 const pend = { hq: 0, feed: 0, ops: new Map(), days: new Map(), cal: new Map(), notes: new Map(), anchor: 0 };
@@ -1803,7 +1794,7 @@ function DbStore(db) {
       console.warn('[zerogap] listener ended', what, code);
       if (code === 'unavailable') { setTimeout(function () { sub[what](); }, 2000); return; }
       if (!S.ready) { stopAll(); useLocal('offline'); return; }
-      toast('Uplink lost', 'Reload the page to reconnect.', 'bad');
+      toast('Connection lost', 'Reload the page to reconnect.', 'bad');
     };
   };
   const overlay = function (col, m, withId) {
@@ -2064,29 +2055,29 @@ function startWindow(opId, mins) {
   if (cur && cur.end > Date.now()) { ui.minimized = false; render(); return; }
   const op = opId ? S.ops[opId] : null;
   const now = Date.now();
-  const a = { kind: 'op', opId: op ? op.id : null, mins: mins === 10 ? 10 : 15, start: now, end: now + (mins === 10 ? 10 : 15) * 60000, tier: op ? tierOf(op) : 0, title: op ? opLabel(op) : 'Unassigned window', code: op ? op.code : '' };
+  const a = { kind: 'op', opId: op ? op.id : null, mins: mins === 10 ? 10 : 15, start: now, end: now + (mins === 10 ? 10 : 15) * 60000, tier: op ? tierOf(op) : 0, title: op ? opLabel(op) : 'No op picked', code: op ? op.code : '' };
   completing = null;
   patchHQ({ active: a });
   ui.overlay = null; ui.secured = null; ui.minimized = false;
   if (ui.modal !== 'promo') ui.modal = null;
   Sfx.ensure(); Sfx.silence(); Sfx.play('arm'); Sfx.schedule(a); Sfx.ambientStart(a);
-  Sfx.sayLater('Window armed. ' + NUMW[a.mins] + ' minutes.', 800);
+  Sfx.sayLater('Timer started. ' + NUMW[a.mins] + ' minutes.', 800);
   holdWake();
   render();
 }
 function startBreak(opId) {
   const now = Date.now();
-  const a = { kind: 'break', opId: opId || null, mins: 15, start: now, end: now + 15 * 60000, tier: 0, title: 'Stand down', code: '' };
+  const a = { kind: 'break', opId: opId || null, mins: 15, start: now, end: now + 15 * 60000, tier: 0, title: 'Break', code: '' };
   completing = null;
   patchHQ({ active: a });
   ui.overlay = null; ui.secured = null; ui.minimized = false;
   Sfx.ensure(); Sfx.silence(); Sfx.ambientStop(); Sfx.play('min'); Sfx.schedule(a);
-  Sfx.sayLater('Standing down. Fifteen minutes.', 400);
+  Sfx.sayLater('Break started. Fifteen minutes.', 400);
   releaseWake();
   render();
 }
 function secureBlock(a, quiet) {
-  const entry = { t: a.end, s: a.start, m: a.mins === 10 ? 10 : 15, op: a.opId || null, tier: a.tier || 0, title: a.title || 'Unassigned window', code: a.code || '' };
+  const entry = { t: a.end, s: a.start, m: a.mins === 10 ? 10 : 15, op: a.opId || null, tier: a.tier || 0, title: a.title || 'No op picked', code: a.code || '' };
   const id = 'b' + a.start, k = dayKey(a.end);
   addLocalDay(k, 'blocks', id, entry);
   store.addToDay(k, 'blocks', id, entry);
@@ -2098,7 +2089,7 @@ function secureBlock(a, quiet) {
   else {
     Sfx.ring(a);
     const nToday = derive().today.length, q = clampInt(S.hq && S.hq.quota, 1, 24, 4);
-    Sfx.sayLater('Window secured. ' + (nToday === q ? 'Daily quota met.' : nToday + ' block' + (nToday === 1 ? '' : 's') + ' today.'), 1100);
+    Sfx.sayLater('Time is up. ' + (nToday === q ? 'Daily goal met.' : nToday + ' block' + (nToday === 1 ? '' : 's') + ' today.'), 1100);
   }
   try { if (navigator.vibrate) navigator.vibrate([160, 70, 160]); } catch (e) {}
   releaseWake();
@@ -2109,7 +2100,7 @@ function finishBreak(a) {
   patchHQ({ active: null });
   ui.overlay = 'breakdone'; ui.breakOp = a.opId || null; ui.minimized = false;
   Sfx.ring(a);
-  Sfx.sayLater('Break over. Time to redeploy.', 1200);
+  Sfx.sayLater('Break over. Time to start again.', 1200);
   render();
 }
 function abortWindow() {
@@ -2118,7 +2109,7 @@ function abortWindow() {
   patchHQ({ active: null });
   ui.minimized = false;
   if (a.kind === 'break') { ui.overlay = 'breakdone'; ui.breakOp = a.opId || null; Sfx.play('chime'); }
-  else { Sfx.play('abort'); Sfx.say('Window aborted.'); toast('Window aborted', 'No block logged. Redeploy when you are ready.', 'warn'); }
+  else { Sfx.play('abort'); Sfx.say('Timer stopped.'); toast('Timer stopped', 'Nothing was logged. Start again when you are ready.', 'warn'); }
   render();
 }
 function closeOp(id, quiet, at) {
@@ -2145,18 +2136,18 @@ function enlist() {
 }
 function dumpSave() {
   const lines = String(ui.draft.dump || '').split(/\r?\n/).map(function (s) { return s.replace(/^\s*(?:[-*•]+|\d+[.)])\s*/, '').trim(); }).filter(Boolean).slice(0, 80);
-  if (!lines.length) { toast('Nothing to upload', 'Type at least one task, one per line.', 'warn'); focusSoon('dump-text'); return; }
+  if (!lines.length) { toast('Nothing to save', 'Type at least one task, one per line.', 'warn'); focusSoon('dump-text'); return; }
   const base = Date.now(), ids = [];
   lines.forEach(function (t, i) { const op = newOp(t.slice(0, 140), 0, base + i); ids.push(op.id); saveOp(op); });
   ui.draft.dump = '';
   Sfx.play('data');
   ui.triage = { queue: ids, i: 0, res: 3, due: '' }; ui.modal = 'triage';
-  toast(lines.length + ' intel item' + (lines.length === 1 ? '' : 's') + ' uploaded', 'Now sort each one by how it feels.', 'good');
+  toast(lines.length + ' op' + (lines.length === 1 ? '' : 's') + ' saved', 'Now sort each one by how it feels.', 'good');
   render();
 }
 function openTriage(D) {
   const q = D.open[0].map(function (o) { return o.id; });
-  if (!q.length) { toast('Nothing to triage', 'Every op already has a tier.', 'info'); return; }
+  if (!q.length) { toast('Nothing to sort', 'Every op already has a category.', 'info'); return; }
   ui.triage = { queue: q, i: 0, res: 3, due: '' }; ui.modal = 'triage'; render();
 }
 function triageAssign(t) {
@@ -2172,7 +2163,7 @@ function triageNext() {
   while (tr.i < tr.queue.length) { const o = S.ops[tr.queue[tr.i]]; if (o && (o.tier || 0) === 0 && o.status !== 'closed') break; tr.i++; }
   if (tr.i >= tr.queue.length) {
     ui.triage = null; ui.modal = null;
-    toast('Triage complete', 'Board sorted. Your next op is on HQ.', 'good');
+    toast('All sorted', 'Everything has a category. Your next op is on HQ.', 'good');
     if (ui.tab !== 'hq') location.hash = 'hq';
     afterAction();
   }
@@ -2201,7 +2192,7 @@ function routeStart() {
   patchHQ({ route: { from: ui.infil.pos, target: tgt.id, steps: plan.steps, at: 1, started: Date.now() } });
   ui.infil.pos = null;
   Sfx.play('route'); Sfx.sayLater('Route plotted. ' + (plan.steps.length - 1) + ' steps to target.', 450);
-  toast('Infiltration started', 'Waypoint ' + plan.steps[1].wp + ' is live.', 'good');
+  toast('Route started', 'Waypoint ' + plan.steps[1].wp + ' is live.', 'good');
   render();
   try { window.scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
 }
@@ -2220,10 +2211,10 @@ function routeBreach() {
   store.addToDay(k, 'routes', id, entry);
   patchHQ({ route: null });
   Sfx.play('breach');
-  toast('Infiltration complete', '+' + routeXP(entry.n) + ' XP · target breached', 'good');
+  toast('Route complete', '+' + routeXP(entry.n) + ' XP · your op is next', 'good');
   const op = r.target && S.ops[r.target];
   ui.pinned = op && op.status !== 'closed' ? op.id : null;
-  ui.pinWhy = 'Infiltration complete. Target acquired: start with the smallest piece.';
+  ui.pinWhy = 'Route complete. Start with the smallest piece.';
   if (ui.tab !== 'hq') location.hash = 'hq'; else render();
   afterAction();
 }
@@ -2258,7 +2249,7 @@ function purgeAll() {
   S.anchor = null; try { if (store.deleteAnchor) store.deleteAnchor(); } catch (e) {}
   ui.feed.state = 'idle'; ui.feed.msg = ''; ui.feed.didAuto = false;
   ui.overlay = null; ui.secured = null; ui.triage = null;
-  toast('All data purged', 'Enroll again to start over.', 'warn');
+  toast('All data deleted', 'Set up again to start over.', 'warn');
   render();
 }
 let unlockT = 0;
@@ -2385,9 +2376,9 @@ async function syncFeed(manual) {
     F.lastSync = Date.now(); F.lastCount = events.length;
     saveFeed(F);
     ui.feed.state = 'ok'; ui.feed.newCount = created;
-    if (created) { Sfx.play('incoming'); Sfx.sayLater(created + ' new deadline' + (created === 1 ? '' : 's') + ' from Canvas.', 900); toast(created + ' new deadline' + (created === 1 ? '' : 's') + ' from Canvas', 'Filed by due date. Anything due within a day goes Critical.', 'good'); }
+    if (created) { Sfx.play('incoming'); Sfx.sayLater(created + ' new deadline' + (created === 1 ? '' : 's') + ' from Canvas.', 900); toast(created + ' new deadline' + (created === 1 ? '' : 's') + ' from Canvas', 'Filed by due date. Anything due within a day goes in Urgent.', 'good'); }
     else if (moved) toast(moved + ' due date' + (moved === 1 ? '' : 's') + ' moved in Canvas', 'Your board is updated.', 'info');
-    else if (manual) toast('Canvas uplink synced', 'No new deadlines.', 'info');
+    else if (manual) toast('Canvas synced', 'No new deadlines.', 'info');
   } catch (e) {
     const fe = feedErr(e);
     ui.feed.state = 'error'; ui.feed.msg = fe.msg; ui.feed.allow = fe.allow; ui.feed.perm = !!PERM && fe.allow;
@@ -2424,7 +2415,7 @@ function setupSettingsHTML() {
 function feedPanelHTML(D) {
   if (isApp()) { const dl = deadlinesHTML(D); return dl ? '<section class="panel a-feed" aria-label="Next deadlines"><div class="ph"><span class="ph-t">Next deadlines</span></div>' + dl + '</section>' : ''; }
   const F = S.feed, f = ui.feed, linked = !!(F && F.enabled);
-  let head = '<div class="ph"><span class="ph-t">Calendar uplink</span>' + (linked && MCP ? '<button class="link ph-m" type="button" data-act="feed-sync"' + (f.state === 'syncing' ? ' disabled' : '') + '>' + (f.state === 'syncing' ? 'SYNCING…' : 'SYNC NOW') + '</button>' : '') + '</div>';
+  let head = '<div class="ph"><span class="ph-t">Calendar sync</span>' + (linked && MCP ? '<button class="link ph-m" type="button" data-act="feed-sync"' + (f.state === 'syncing' ? ' disabled' : '') + '>' + (f.state === 'syncing' ? 'SYNCING…' : 'SYNC NOW') + '</button>' : '') + '</div>';
   let body = remPanelHTML() + '<div class="lbl" style="margin-top:14px">Canvas feed</div>';
   if (f.avail === false || (f.avail === null && !MCP)) {
     body += '<p class="feed-msg">' + (f.avail === null ? 'Connecting to your calendar…' : 'Calendar sync runs when this page is open inside Claude, on the web or in the app.') + '</p>';
@@ -2433,7 +2424,7 @@ function feedPanelHTML(D) {
   } else {
     let st;
     if (f.state === 'syncing') st = '<span class="live">SYNCING</span>';
-    else if (f.state === 'error') st = '<span class="warn">UPLINK DOWN</span>';
+    else if (f.state === 'error') st = '<span class="warn">SYNC NOT WORKING</span>';
     else if (f.state === 'nocal') st = '<span class="warn">NO CANVAS CALENDAR</span>';
     else st = '<span class="live">LIVE</span><span>LAST SYNC ' + fmtAgo(F.lastSync) + '</span>';
     body += '<div class="feed-st">' + st + '<span>' + D.feedOpen + ' OPEN FROM CANVAS</span></div>';
@@ -2449,7 +2440,7 @@ function feedPanelHTML(D) {
     }
   }
   body += deadlinesHTML(D);
-  return '<section class="panel a-feed" aria-label="Calendar uplink">' + head + body + '</section>';
+  return '<section class="panel a-feed" aria-label="Calendar sync">' + head + body + '</section>';
 }
 
 /* ================= DEADLINE ALERTS (Google Calendar) ================= */
@@ -2963,7 +2954,7 @@ function noteToOp(id) {
   if (n.text.trim() !== first) op.notes = n.text.slice(0, 2000);
   saveOp(op); removeNote(id);
   Sfx.play('t0');
-  toast('Note filed as an op', 'Operation ' + op.code + ' is in Intake. Triage it on the Ops board.', 'good');
+  toast('Note added as an op', 'Operation ' + op.code + ' is in Unsorted. Sort it on the Ops board.', 'good');
   render();
 }
 function noteRowHTML(n) {
@@ -3111,7 +3102,7 @@ function offlineSettingsHTML() {
 /* ================= STANDALONE APP (installable, offline, data on this device) ================= */
 /* The same page runs as a home-screen app from GitHub Pages. There it saves on the device, works with no
    internet (service worker), and picks up new versions when online. Bump APP_VERSION here and VERSION in sw.js together. */
-const APP_VERSION = '1.9.0';
+const APP_VERSION = '1.10.0';
 const APP_URL = 'https://marinvanastrea.github.io/zero-gap/';
 const BACKUP_KEY = 'zerogap.lastbackup';
 function inClaude() { return !!(window.claude && typeof window.claude.use === 'function'); }
@@ -3119,7 +3110,7 @@ function isApp() { return S.mode === 'local' && S.why === 'app'; }
 function lastBackup() { try { return Number(localStorage.getItem(BACKUP_KEY)) || 0; } catch (e) { return 0; } }
 function markBackup() { try { localStorage.setItem(BACKUP_KEY, String(Date.now())); } catch (e) {} scheduleRender(); }
 async function exportBackup() {
-  if (!S.ready || !S.hq) { toast('Nothing to back up yet', 'Enlist first.', 'info'); return; }
+  if (!S.ready || !S.hq) { toast('Nothing to back up yet', 'Set up the app first.', 'info'); return; }
   const pkg = { kind: 'zerogap-backup', v: 1, at: Date.now(), from: S.mode === 'db' ? 'claude' : 'app', data: snapshotData() };
   const name = 'zero-gap-backup-' + dayKey(Date.now()) + '.json', text = JSON.stringify(pkg);
   const after = S.mode === 'db' ? 'In the ZERØ GAP app: Settings → RESTORE BACKUP → pick ' + name + '.' : 'Keep it somewhere safe, like iCloud Drive or Google Drive.';
@@ -4320,8 +4311,10 @@ function inboxKey(o) {
   const k = raw.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 120);
   return k === raw ? k : k + '-' + hash(raw).toString(36);
 }
+/* Names the categories had before v1.10.0. Claude's inbox can still use them. */
+const OLD_TIERS = { INTAKE: 0, CRITICAL: 1, COUNTDOWN: 2, 'GRUNT WORK': 3, SANDBOX: 4 };
 function inboxTier(v) {
-  if (typeof v === 'string' && !/^\s*\d+\s*$/.test(v)) { const n = v.trim().toUpperCase(); v = [0, 1, 2, 3, 4].find(function (t) { return TIERS[t].name === n || TIERS[t].plain.toUpperCase() === n; }); }
+  if (typeof v === 'string' && !/^\s*\d+\s*$/.test(v)) { const n = v.trim().toUpperCase(); v = n in OLD_TIERS ? OLD_TIERS[n] : [0, 1, 2, 3, 4].find(function (t) { return TIERS[t].name === n; }); }
   v = v == null ? NaN : Number(v);
   return v >= 0 && v <= 4 && v % 1 === 0 ? v : null;
 }
@@ -4821,7 +4814,7 @@ function insignia(idx) {
   return '<svg viewBox="0 0 56 56" aria-hidden="true">' + g + '</svg>';
 }
 function resHTML(r) { let b = ''; for (let i = 1; i <= 5; i++) b += '<i class="' + (i <= r ? 'on' : '') + '"></i>'; return '<span class="res" title="Resistance ' + r + ' of 5"><span>RESIST</span><span class="bars" aria-hidden="true">' + b + '</span></span>'; }
-function winHTML(op, D) { const used = D.used[op.id] || 0; return op.est ? '<span>' + used + '/' + op.est + ' WIN</span>' : used ? '<span>' + used + ' WIN</span>' : ''; }
+function winHTML(op, D) { const used = D.used[op.id] || 0; return op.est ? '<span>' + used + '/' + op.est + ' TIMERS</span>' : used ? '<span>' + used + ' TIMERS</span>' : ''; }
 function cellsHTML(blocks, quota, newId) {
   let out = blocks.map(function (b) { return '<span class="cell ' + TIERS[b.tier || 0].key + (b.m === 10 ? ' ten' : '') + (b.id === newId ? ' new' : '') + '" title="' + esc(dtg(b.t) + ' · ' + (b.title || '')) + '"></span>'; }).join('');
   for (let i = blocks.length; i < quota; i++) out += '<span class="cell empty"></span>';
@@ -4859,22 +4852,22 @@ function rtStreak(op) {
 function rtToggle(id) {
   const op = S.ops[id]; if (!op || !op.repeat) return;
   const k = dayKey(Date.now()), done = Object.assign({}, op.doneOn || {});
-  if (done[k]) { delete done[k]; saveOp(Object.assign({}, op, { doneOn: done })); toast('Standing order unchecked', op.title, 'info'); render(); return; }
+  if (done[k]) { delete done[k]; saveOp(Object.assign({}, op, { doneOn: done })); toast('Recurring op unchecked', op.title, 'info'); render(); return; }
   done[k] = Date.now();
   const keys = Object.keys(done).sort(); while (keys.length > 120) delete done[keys.shift()];
   const upd = Object.assign({}, op, { doneOn: done });
   saveOp(upd);
   Sfx.play('stamp'); setTimeout(function () { Sfx.play('xp'); }, 260);
   const st = rtStreak(upd);
-  toast('Standing order logged · ' + op.title, '+40 XP' + (st > 1 ? ' · ' + st + '-day streak' : ''), 'good');
+  toast('Done today · ' + op.title, '+40 XP' + (st > 1 ? ' · ' + st + '-day streak' : ''), 'good');
   render(); afterAction();
 }
 function rtTodayHTML(D) {
-  if (!D.routines.length) return '<p class="hint rt-hint">Something you do every day, like a workout or prayer? File it as a standing order on the Ops board.</p>';
+  if (!D.routines.length) return '<p class="hint rt-hint">Something you do every day, like a workout or prayer? Add it as a recurring op on the Ops board.</p>';
   const now = new Date(), list = D.routines.filter(function (op) { return rtScheduled(op, now); });
-  if (!list.length) return '<div class="rt-box"><div class="lbl">Standing orders today</div><p class="hint" style="margin:0">None scheduled today.</p></div>';
+  if (!list.length) return '<div class="rt-box"><div class="lbl">Recurring ops today</div><p class="hint" style="margin:0">None scheduled today.</p></div>';
   const done = list.filter(function (op) { return rtDone(op); }).length;
-  return '<div class="rt-box"><div class="lbl">Standing orders today · ' + done + '/' + list.length + '</div><ul class="rt-list">' + list.map(function (op) {
+  return '<div class="rt-box"><div class="lbl">Recurring ops today · ' + done + '/' + list.length + '</div><ul class="rt-list">' + list.map(function (op) {
     const ok = rtDone(op), st = rtStreak(op);
     return '<li class="rt t5' + (ok ? ' done' : '') + '"><button type="button" class="rt-chk" data-act="rt-done" data-id="' + op.id + '" aria-pressed="' + ok + '" aria-label="' + (ok ? 'Uncheck: ' : 'Mark done today: ') + esc(op.title) + '">' + (ok ? '✓' : '') + '</button><span class="rt-t">' + esc(op.title) + '</span>' + (st ? '<span class="rt-st">' + st + (st === 1 ? ' DAY' : ' DAYS') + '</span>' : '') + '</li>';
   }).join('') + '</ul></div>';
@@ -4890,11 +4883,11 @@ function rtCardHTML(op, D) {
   const check = today ? '<button type="button" class="op-chk' + (done ? ' on' : '') + '" data-act="rt-done" data-id="' + op.id + '" aria-pressed="' + done + '" aria-label="' + (done ? 'Uncheck: ' : 'Mark done today: ') + esc(op.title) + '"><i>' + (done ? '✓' : '') + '</i></button>' : '<span class="op-chk off" aria-hidden="true"><i></i></span>';
   const sub = '<span>' + rtLabel(op) + '</span><span>' + (!today ? 'OFF TODAY' : done ? 'DONE TODAY' : 'DUE TODAY') + '</span>' + (st ? '<span>STREAK ' + st + (st === 1 ? ' DAY' : ' DAYS') + '</span>' : '');
   return '<article class="op t5' + (open ? ' editing' : '') + '">' + rowHTML(op, check, sub,
-    '<div class="opact"><button class="btn sm" type="button" data-act="past" data-id="' + op.id + '">PAST DAY</button><button class="btn sm" type="button" data-act="edit" data-id="' + op.id + '" aria-expanded="' + open + '">' + (open ? 'CANCEL' : 'EDIT') + '</button></div>') + '</article>';
+    '<div class="opact"><button class="btn sm" type="button" data-act="past" data-id="' + op.id + '">DONE EARLIER</button><button class="btn sm" type="button" data-act="edit" data-id="' + op.id + '" aria-expanded="' + open + '">' + (open ? 'CANCEL' : 'EDIT') + '</button></div>') + '</article>';
 }
 function rtPanelHTML(D) {
   if (!D.routines.length) return '';
-  return '<section class="panel rtn t5"><div class="ph"><span class="ph-t">Standing orders · ' + D.routines.length + '</span><span class="ph-m">RECURRING</span></div><div class="rt-cards">' + D.routines.map(function (op) { return rtCardHTML(op, D); }).join('') + '</div></section>';
+  return '<section class="panel rtn t5"><div class="ph"><span class="ph-t">Recurring · ' + D.routines.length + '</span></div><div class="rt-cards">' + D.routines.map(function (op) { return rtCardHTML(op, D); }).join('') + '</div></section>';
 }
 function rtFieldHTML(e) {
   const d = (e.repeat && e.repeat.days) || [], s = d.slice().sort().join('');
@@ -4907,8 +4900,8 @@ function doneCell(o) { return { id: o.id, t: o.closedAt, tier: o.tier || 0, titl
 function suggHTML() {
   const list = (S.sugg || []).filter(function (x) { return x && x.title; }).sort(function (a, b) { return (b.created || 0) - (a.created || 0); });
   if (!list.length) return '';
-  return '<section class="panel sugg"><div class="ph"><span class="ph-t">Claude intel · possible gaps</span><span class="ph-m">' + list.length + ' PENDING</span></div><p class="hint sg-hint">Pulled from your chats with Claude. File what is real, shred the rest.</p><ul class="sg-list">' +
-    list.slice(0, 8).map(function (x) { return '<li><div class="sg-t"><b>' + esc(x.title) + '</b>' + (x.why ? '<span>' + esc(x.why) + '</span>' : '') + '</div><div class="row"><button class="btn sm hud" type="button" data-act="sg-add" data-id="' + esc(x.id) + '">FILE</button><button class="btn sm" type="button" data-act="sg-drop" data-id="' + esc(x.id) + '" aria-label="Shred suggestion">✕</button></div></li>'; }).join('') +
+  return '<section class="panel sugg"><div class="ph"><span class="ph-t">Suggestions from Claude</span><span class="ph-m">' + list.length + ' PENDING</span></div><p class="hint sg-hint">Pulled from your chats with Claude. Add what is real, remove the rest.</p><ul class="sg-list">' +
+    list.slice(0, 8).map(function (x) { return '<li><div class="sg-t"><b>' + esc(x.title) + '</b>' + (x.why ? '<span>' + esc(x.why) + '</span>' : '') + '</div><div class="row"><button class="btn sm hud" type="button" data-act="sg-add" data-id="' + esc(x.id) + '">ADD</button><button class="btn sm" type="button" data-act="sg-drop" data-id="' + esc(x.id) + '" aria-label="Remove suggestion">✕</button></div></li>'; }).join('') +
     '</ul>' + (list.length > 8 ? '<p class="srcnote">+' + (list.length - 8) + ' more queued behind these.</p>' : '') + '</section>';
 }
 function tabsHTML(D) {
@@ -4920,8 +4913,8 @@ function tabsHTML(D) {
 
 /* ================= VIEWS ================= */
 function viewLoading() {
-  return '<div class="hq"><section class="panel frame a-agent agent"><div class="agent-emb">' + insignia(0) + '</div><div class="agent-main"><div class="lbl">Secure uplink</div><div class="callsign blink">CONNECTING</div><div class="rankline"><span class="clr">Decrypting your dossier: ops, blocks and rank.</span></div></div></section>' +
-    '<section class="panel frame a-deploy"><div class="ph"><span class="ph-t">Next op</span></div><div class="nextop"><div class="optitle dim">Standing by for intel.</div></div><div class="deployrow"><button class="deploy-btn" type="button" disabled><span class="dl">STANDBY</span><span class="dt">--:--</span></button></div></section></div>';
+  return '<div class="hq"><section class="panel frame a-agent agent"><div class="agent-emb">' + insignia(0) + '</div><div class="agent-main"><div class="lbl">Loading</div><div class="callsign blink">CONNECTING</div><div class="rankline"><span class="clr">Getting your ops, blocks and rank.</span></div></div></section>' +
+    '<section class="panel frame a-deploy"><div class="ph"><span class="ph-t">Next op</span></div><div class="nextop"><div class="optitle dim">Loading your ops.</div></div><div class="deployrow"><button class="deploy-btn" type="button" disabled><span class="dl">LOADING</span><span class="dt">--:--</span></button></div></section></div>';
 }
 function viewHQ(D) {
   if (!S.ready) return viewLoading();
@@ -4939,10 +4932,10 @@ function viewHQ(D) {
   let next;
   if (rec) {
     const op = rec.op, T = TIERS[tierOf(op)];
-    next = '<div class="nextop ' + T.key + '"><div class="why">' + esc(rec.why) + '</div><div class="opcode">' + T.plain.toUpperCase() + (op.course ? ' · ' + esc(courseLabel(op.course)) : '') + (op.due ? ' · ' + tminus(op.due) : '') + '</div><div class="optitle">' + esc(op.title) + '</div>' + payoffHTML(op) + (op.notes ? '<p class="opnote">' + esc(op.notes) + '</p>' : '') + '</div>' +
-      '<div class="deployrow"><button class="deploy-btn" type="button" data-act="close-op" data-id="' + op.id + '"><span class="dl">MISSION COMPLETE</span><span class="dt">✓</span></button></div>' +
+    next = '<div class="nextop ' + T.key + '"><div class="why">' + esc(rec.why) + '</div><div class="opcode">' + T.name + (op.course ? ' · ' + esc(courseLabel(op.course)) : '') + (op.due ? ' · ' + tminus(op.due) : '') + '</div><div class="optitle">' + esc(op.title) + '</div>' + payoffHTML(op) + (op.notes ? '<p class="opnote">' + esc(op.notes) + '</p>' : '') + '</div>' +
+      '<div class="deployrow"><button class="deploy-btn" type="button" data-act="close-op" data-id="' + op.id + '"><span class="dl">MARK DONE</span><span class="dt">✓</span></button></div>' +
       '<div class="row past-row"><button class="link" type="button" data-act="past" data-id="' + op.id + '">DONE ON AN EARLIER DAY? PICK THE DAY</button></div>' +
-      '<div class="deployalt"><a class="btn amber" href="#infil">STUCK? RUN INFILTRATION</a><button class="btn" type="button" data-act="pick">CHOOSE ANOTHER OP</button>' + remBtnHTML(op) + '</div>' +
+      '<div class="deployalt"><a class="btn amber" href="#infil">STUCK? GET SMALL STEPS</a><button class="btn" type="button" data-act="pick">CHOOSE ANOTHER OP</button>' + remBtnHTML(op) + '</div>' +
       (pinned ? '<div class="row" style="margin-top:8px"><button class="link" type="button" data-act="unpin">BACK TO RECOMMENDED OP</button></div>' : '') +
       '<div class="addon"><span class="lbl">Optional · focus timer</span><div class="row">' + [10, 15].map(function (m) { return '<button class="btn sm" type="button" data-act="deploy" data-id="' + op.id + '" data-v="' + m + '">' + m + ' MIN</button>'; }).join('') + '</div></div>';
   } else next = '<div class="nextop empty"><div class="optitle">Nothing on the board.</div><p class="dim">Get everything out of your head first, one line per task. Sorting comes after.</p><div><button class="btn amber" type="button" data-act="dump">BRAIN DUMP</button></div></div>';
@@ -4952,7 +4945,7 @@ function viewHQ(D) {
     const list = D.open[t], T = TIERS[t];
     let note = list.length ? esc(list[0].title) : 'Clear';
     if (t === 2 && list.length && list[0].due) note = tminus(list[0].due) + ' · ' + esc(list[0].title);
-    return '<li class="' + T.key + '"><span class="chip">' + T.plain.toUpperCase() + '</span><span class="note">' + note + '</span><span class="n">' + list.length + '</span></li>';
+    return '<li class="' + T.key + '"><span class="chip">' + T.name + '</span><span class="note">' + note + '</span><span class="n">' + list.length + '</span></li>';
   }).join('');
   const ns = (S.sugg || []).length;
   const intel = '<section class="panel a-intel" aria-label="Board"><div class="ph"><span class="ph-t">Board</span><a class="link ph-m" href="#ops">OPEN BOARD →</a></div><ul class="intel">' + rows + '</ul>' + (D.open[0].length ? '<button class="btn amber" type="button" data-act="triage">SORT ' + D.open[0].length + ' NEW</button>' : '') +
@@ -4980,26 +4973,26 @@ function editHTML() {
     '<div class="field"><label for="edit-notes">Notes</label><textarea class="inp" id="edit-notes" data-bind="edit.notes" rows="3" maxlength="2000" placeholder="Context, links, what done looks like.">' + esc(e.notes || '') + '</textarea></div>' +
     rtFieldHTML(e) + '<div class="field"><span>How it feels</span><div class="chips">' + [1, 2, 3, 4, 0].map(function (t) { return '<button type="button" class="chipbtn ' + TIERS[t].key + '" data-act="edit-set" data-k="tier" data-v="' + t + '" aria-pressed="' + ((e.tier || 0) === t) + '">' + TIERS[t].name + '</button>'; }).join('') + '</div></div>' +
     '<div class="field"><span>Resistance · 1 easy, 5 brutal</span><div class="chips">' + [1, 2, 3, 4, 5].map(function (r) { return '<button type="button" class="chipbtn num" data-act="edit-set" data-k="res" data-v="' + r + '" aria-pressed="' + ((e.res || 3) === r) + '">' + r + '</button>'; }).join('') + '</div></div>' +
-    '<div class="field"><span>Estimated windows</span><div class="chips">' + [0, 1, 2, 3, 4, 6, 8].map(function (n) { return '<button type="button" class="chipbtn num" data-act="edit-set" data-k="est" data-v="' + n + '" aria-pressed="' + ((e.est || 0) === n) + '">' + (n || '—') + '</button>'; }).join('') + '</div></div>' +
-    '<div class="field"><label for="edit-due">Deadline (optional)</label><input class="inp" type="date" id="edit-due" data-bind="edit.due" value="' + esc(e.due || '') + '"></div>' +
+    '<div class="field"><span>Estimated focus timers</span><div class="chips">' + [0, 1, 2, 3, 4, 6, 8].map(function (n) { return '<button type="button" class="chipbtn num" data-act="edit-set" data-k="est" data-v="' + n + '" aria-pressed="' + ((e.est || 0) === n) + '">' + (n || '—') + '</button>'; }).join('') + '</div></div>' +
+    '<div class="field"><label for="edit-due">Due date (optional)</label><input class="inp" type="date" id="edit-due" data-bind="edit.due" value="' + esc(e.due || '') + '"></div>' +
     '<div class="field"><span>Why it matters</span>' + (S.ops[e.id] ? payoffHTML(S.ops[e.id]) : '') + '</div>' +
-    (e.src === 'canvas' ? '<div class="field"><span>Source</span><p class="srcnote">Pulled from Canvas' + (e.course ? ' · ' + esc(courseLabel(e.course)) : '') + '. ' + (e.autoTier !== false ? 'Tier follows the due date until you pick one.' : 'Tier is set by you.') + '</p>' + (/^https:\/\//.test(e.link || '') ? '<a class="link" href="' + esc(e.link) + '" target="_blank" rel="noopener">' + (/calendar\.google\.com/.test(e.link) ? 'OPEN IN GOOGLE CALENDAR ↗' : 'OPEN IN CANVAS ↗') + '</a>' : '') + '</div>' : '') +
-    '<div class="row"><button class="btn sm solid" type="button" data-act="edit-save">SAVE</button><button class="btn sm danger" type="button" data-act="shred" data-id="' + e.id + '">' + (ui.confirmShred === e.id ? 'CONFIRM SHRED' : 'SHRED') + '</button></div></div>';
+    (e.src === 'canvas' ? '<div class="field"><span>Source</span><p class="srcnote">Pulled from Canvas' + (e.course ? ' · ' + esc(courseLabel(e.course)) : '') + '. ' + (e.autoTier !== false ? 'The category follows the due date until you pick one.' : 'You picked the category.') + '</p>' + (/^https:\/\//.test(e.link || '') ? '<a class="link" href="' + esc(e.link) + '" target="_blank" rel="noopener">' + (/calendar\.google\.com/.test(e.link) ? 'OPEN IN GOOGLE CALENDAR ↗' : 'OPEN IN CANVAS ↗') + '</a>' : '') + '</div>' : '') +
+    '<div class="row"><button class="btn sm solid" type="button" data-act="edit-save">SAVE</button><button class="btn sm danger" type="button" data-act="shred" data-id="' + e.id + '">' + (ui.confirmShred === e.id ? 'TAP AGAIN TO DELETE' : 'DELETE') + '</button></div></div>';
 }
 /* The category buttons show once you start typing a task, so the list starts higher. */
 document.addEventListener('focusin', function (ev) { if (ev.target && ev.target.id === 'quick-in' && !ui.quickOpen) { ui.quickOpen = true; render(); } });
 function viewOps(D) {
   if (!S.ready) return viewLoading();
   const n0 = D.open[0].length, any = [1, 2, 3, 4].some(function (t) { return D.open[t].length; });
-  const head = '<div class="vhead ops-head"><div class="vhead-t"><div class="eyebrow">Station 02 // Sprint board</div><h1 class="vt">OPS BOARD</h1>' + (any ? '' : '<p class="vsub">Sorted by how each op feels, not what it is. Warm up in Sandbox or Grunt Work, then move to Critical.</p>') + '</div>' +
-    '<div class="vhead-a"><button class="btn amber" type="button" data-act="dump">BRAIN DUMP</button>' + (n0 ? '<button class="btn hud" type="button" data-act="triage">TRIAGE ' + n0 + '</button>' : '') + '</div></div>';
+  const head = '<div class="vhead ops-head"><div class="vhead-t"><div class="eyebrow">Station 02 // Sprint board</div><h1 class="vt">OPS BOARD</h1>' + (any ? '' : '<p class="vsub">Sorted by how each op feels, not what it is. Warm up in Fun or Admin, then move to Urgent.</p>') + '</div>' +
+    '<div class="vhead-a"><button class="btn amber" type="button" data-act="dump">BRAIN DUMP</button>' + (n0 ? '<button class="btn hud" type="button" data-act="triage">SORT ' + n0 + '</button>' : '') + '</div></div>';
   const qt = ui.draft.quickTier || 0;
-  const quick = '<form class="panel quick" id="quickf" autocomplete="off"><div class="field"><label for="quick-in">New op</label><div class="quick-row"><input class="inp" id="quick-in" data-bind="draft.quick" maxlength="140" placeholder="What needs doing? Enter files it." value="' + esc(ui.draft.quick) + '"><button class="btn solid" type="submit">FILE</button></div></div>' +
-    (!(ui.quickOpen || qt || ui.draft.quick) ? '' : '<div class="chips" role="group" aria-label="File under">' + [0, 1, 2, 3, 4, 5].map(function (t) { return '<button type="button" class="chipbtn ' + TIERS[t].key + '" data-act="quick-tier" data-v="' + t + '" aria-pressed="' + (qt === t) + '">' + TIERS[t].name + '</button>'; }).join('') + '</div>') + '</form>';
-  const intake = n0 ? '<section class="panel intake t0"><div class="ph"><span class="ph-t">Intake · ' + n0 + ' unsorted</span><button class="link ph-m" type="button" data-act="triage">TRIAGE NOW →</button></div><div class="intake-list">' + D.open[0].slice(0, 10).map(function (o) { return '<span class="intk">' + esc(o.title) + '</span>'; }).join('') + (n0 > 10 ? '<span class="intk more">+' + (n0 - 10) + ' more</span>' : '') + '</div></section>' : '';
+  const quick = '<form class="panel quick" id="quickf" autocomplete="off"><div class="field"><label for="quick-in">New op</label><div class="quick-row"><input class="inp" id="quick-in" data-bind="draft.quick" maxlength="140" placeholder="What needs doing?" value="' + esc(ui.draft.quick) + '"><button class="btn solid" type="submit">ADD</button></div></div>' +
+    (!(ui.quickOpen || qt || ui.draft.quick) ? '' : '<div class="chips" role="group" aria-label="Category">' + [0, 1, 2, 3, 4, 5].map(function (t) { return '<button type="button" class="chipbtn ' + TIERS[t].key + '" data-act="quick-tier" data-v="' + t + '" aria-pressed="' + (qt === t) + '">' + TIERS[t].name + '</button>'; }).join('') + '</div>') + '</form>';
+  const intake = n0 ? '<section class="panel intake t0"><div class="ph"><span class="ph-t">Unsorted · ' + n0 + '</span><button class="link ph-m" type="button" data-act="triage">SORT NOW →</button></div><div class="intake-list">' + D.open[0].slice(0, 10).map(function (o) { return '<span class="intk">' + esc(o.title) + '</span>'; }).join('') + (n0 > 10 ? '<span class="intk more">+' + (n0 - 10) + ' more</span>' : '') + '</div></section>' : '';
   const cols = [1, 2, 3, 4].map(function (t) {
     const T = TIERS[t], list = D.open[t];
-    return '<section class="col ' + T.key + '" aria-label="' + T.name + '"><header class="colh"><span class="nm">' + T.name + '</span><span class="pl">' + T.plain + '</span><span class="ct">' + list.length + '</span></header>' + (any ? '' : '<p class="cold">' + T.desc + '</p>') + '<div class="cards">' +
+    return '<section class="col ' + T.key + '" aria-label="' + T.name + '"><header class="colh"><span class="nm">' + T.name + '</span><span class="ct">' + list.length + '</span></header>' + (any ? '' : '<p class="cold">' + T.desc + '</p>') + '<div class="cards">' +
       (list.length ? list.map(function (o) { return opCardHTML(o, D); }).join('') : '<div class="colempty' + (any ? ' slim' : '') + '">' + (t === 1 ? 'No fires. Good.' : 'Nothing here.') + '</div>') + '</div></section>';
   }).join('');
   const arch = D.closed.length ? '<section class="panel"><div class="ph"><span class="ph-t">Archive · ' + D.closed.length + ' closed</span><button class="link ph-m" type="button" data-act="archive">' + (ui.showArchive ? 'HIDE' : 'SHOW') + '</button></div>' + (ui.showArchive ? '<div class="archive">' + D.closed.slice(0, 40).map(archRowHTML).join('') + '</div>' : '') + '</section>' : '';
@@ -5009,8 +5002,8 @@ function archRowHTML(op) {
   const x = closeXP(op), db = op.debrief || {};
   return '<div class="arow ' + TIERS[op.tier || 0].key + '"><div class="ar-main"><div class="opcode">OPERATION ' + esc(op.code) + '</div><button type="button" class="optitle case-link" data-act="case" data-id="' + op.id + '">' + esc(op.title) + '</button>' +
     (db.note ? '<p class="opnote">' + esc(db.note) + '</p>' : '') +
-    '<div class="opmeta"><span>' + (op.closedAt ? dtg(op.closedAt) : '') + '</span>' + (db.mins ? '<span>' + hm(db.mins) + ' LOGGED</span>' : '') + ((op.used || 0) ? '<span>' + op.used + (op.est ? '/' + op.est : '') + ' WIN</span>' : '') + '<span class="good">+' + x.total + ' XP' + (x.tag ? ' · ' + x.tag : '') + '</span></div></div>' +
-    '<div class="ar-side"><span class="mstamp">CLOSED</span><button class="link" type="button" data-act="case" data-id="' + op.id + '">CASE FILE</button><button class="link" type="button" data-act="reopen" data-id="' + op.id + '">REOPEN</button></div></div>';
+    '<div class="opmeta"><span>' + (op.closedAt ? dtg(op.closedAt) : '') + '</span>' + (db.mins ? '<span>' + hm(db.mins) + ' LOGGED</span>' : '') + ((op.used || 0) ? '<span>' + op.used + (op.est ? '/' + op.est : '') + ' TIMERS</span>' : '') + '<span class="good">+' + x.total + ' XP' + (x.tag ? ' · ' + x.tag : '') + '</span></div></div>' +
+    '<div class="ar-side"><span class="mstamp">CLOSED</span><button class="link" type="button" data-act="case" data-id="' + op.id + '">DETAILS</button><button class="link" type="button" data-act="reopen" data-id="' + op.id + '">REOPEN</button></div></div>';
 }
 function thermoHTML(cur, th) {
   const P = function (h) { return Math.max(0, Math.min(100, (h - HMIN) / (HMAX - HMIN) * 100)); };
@@ -5057,10 +5050,10 @@ function wpListHTML(route, live) {
     const delta = i ? s.heat - route.steps[i - 1].heat : 0;
     let acts = '';
     if (live && i === route.at) {
-      if (s.kind === 'env' || s.kind === 'gen') acts = '<button class="btn sm hud" type="button" data-act="wp-next">' + (s.kind === 'env' ? 'REACHED' : 'DONE') + '</button>';
-      else if (s.kind === 'op') acts = '<button class="btn sm hud" type="button" data-act="wp-done" data-id="' + esc(s.op) + '">CLOSED ✓</button><button class="btn sm" type="button" data-act="wp-next">SKIP</button>';
+      if (s.kind === 'env' || s.kind === 'gen') acts = '<button class="btn sm hud" type="button" data-act="wp-next">DONE</button>';
+      else if (s.kind === 'op') acts = '<button class="btn sm hud" type="button" data-act="wp-done" data-id="' + esc(s.op) + '">MARK DONE</button><button class="btn sm" type="button" data-act="wp-next">SKIP</button>';
       else if (s.kind === 'flex') acts = '<button class="btn sm hud" type="button" data-act="flex-start" data-v="' + esc(s.rid || 'quick') + '" data-ctx="route">START STRETCH</button><button class="btn sm" type="button" data-act="wp-next">SKIP</button>';
-      else if (s.kind === 'target') acts = '<button class="btn sm solid" type="button" data-act="wp-breach">BREACH</button>';
+      else if (s.kind === 'target') acts = '<button class="btn sm solid" type="button" data-act="wp-breach">START THIS OP</button>';
     }
     return '<li class="wp ' + st + '" style="--h:' + heatColor(s.heat) + '"><span class="wpc">' + s.wp + '</span><div class="wpb"><div class="wpt">' + esc(stepLabel(s, route, i)) + '</div><div class="wpm">HEAT ' + fmtHeat(s.heat) + (i ? ' · STEP ' + fmtHeat(delta) : '') + '</div>' + (acts ? '<div class="wpa">' + acts + '</div>' : '') + '</div></li>';
   }).join('') + '</ol>';
@@ -5071,24 +5064,24 @@ function viewInfil(D) {
   const route = S.hq && S.hq.route;
   if (route && route.steps && route.steps.length) {
     const p = POSITIONS.find(function (x) { return x.id === route.from; });
-    out += '<section class="panel frame"><div class="ph"><span class="ph-t">Active route · from ' + esc(p ? p.label.toLowerCase() : 'start') + '</span><span class="ph-m">WAYPOINT ' + Math.min(route.at + 1, route.steps.length) + '/' + route.steps.length + '</span></div><div class="rchart">' + routeChartSVG(route.steps, route.at) + '</div>' + routeLegend(route.steps) + wpListHTML(route, true) + '<div class="row end"><button class="link danger" type="button" data-act="route-abort">ABORT ROUTE</button></div></section>';
+    out += '<section class="panel frame"><div class="ph"><span class="ph-t">Active route · from ' + esc(p ? p.label.toLowerCase() : 'start') + '</span><span class="ph-m">WAYPOINT ' + Math.min(route.at + 1, route.steps.length) + '/' + route.steps.length + '</span></div><div class="rchart">' + routeChartSVG(route.steps, route.at) + '</div>' + routeLegend(route.steps) + wpListHTML(route, true) + '<div class="row end"><button class="link danger" type="button" data-act="route-abort">STOP ROUTE</button></div></section>';
   }
   const pool = [1, 2, 3, 4, 0].reduce(function (a, x) { return a.concat(D.open[x]); }, []);
-  if (!pool.length) return '<div class="view infil">' + out + '<section class="panel"><div class="ph"><span class="ph-t">No targets</span></div><p class="dim">File at least one op first. Infiltration needs a target.</p><div class="row" style="margin-top:12px"><a class="btn amber" href="#ops">GO TO OPS BOARD</a></div></section></div>';
+  if (!pool.length) return '<div class="view infil">' + out + '<section class="panel"><div class="ph"><span class="ph-t">No targets</span></div><p class="dim">Add at least one op first. The route needs a target.</p><div class="row" style="margin-top:12px"><a class="btn amber" href="#ops">GO TO OPS BOARD</a></div></section></div>';
   const tid = infilTargetId(D), tgt = S.ops[tid], th = opHeat(tgt);
   const pos = POSITIONS.find(function (p) { return p.id === ui.infil.pos; }) || null;
   out += '<section class="panel"><div class="ph"><span class="ph-t">' + (route ? 'New route · ' : '') + '01 · Where are you right now?</span></div><div class="posgrid">' +
     POSITIONS.map(function (p) { return '<button type="button" class="pos" data-act="pos" data-v="' + p.id + '" aria-pressed="' + (ui.infil.pos === p.id) + '" style="--h:' + heatColor(p.heat) + '"><span class="sw"></span><span class="pl">' + p.label + '</span><span class="phh">HEAT ' + fmtHeat(p.heat) + '</span></button>'; }).join('') + '</div></section>';
   const opts = [1, 2, 3, 4, 0].map(function (t) { return D.open[t].length ? '<optgroup label="' + TIERS[t].name + '">' + D.open[t].map(function (o) { return '<option value="' + o.id + '"' + (o.id === tid ? ' selected' : '') + '>' + esc(o.title) + '</option>'; }).join('') + '</optgroup>' : ''; }).join('');
-  out += '<section class="panel"><div class="ph"><span class="ph-t">02 · Target op</span><span class="ph-m">HEAT ' + fmtHeat(th) + '</span></div><label class="sr" for="infil-tgt">Target op</label><select class="inp" id="infil-tgt" data-bind="infil.target" data-live="1">' + opts + '</select><p class="hint">Defaults to your most important open op. Its heat comes from its tier and resistance.</p></section>';
+  out += '<section class="panel"><div class="ph"><span class="ph-t">02 · Target op</span><span class="ph-m">HEAT ' + fmtHeat(th) + '</span></div><label class="sr" for="infil-tgt">Target op</label><select class="inp" id="infil-tgt" data-bind="infil.target" data-live="1">' + opts + '</select><p class="hint">Defaults to your most important open op. Its heat comes from its category and resistance.</p></section>';
   if (!pos) out += '<section class="panel"><div class="ph"><span class="ph-t">03 · Gap readout</span></div><p class="dim">Pick where you are right now to read the gap.</p></section>';
   else {
     const plan = buildRoute(pos.id, tgt, D), gap = Math.max(0, pos.heat - th), v = verdict(gap);
     out += '<section class="panel frame"><div class="ph"><span class="ph-t">03 · Gap readout</span><span class="ph-m">THERMAL</span></div>' + thermoHTML(pos.heat, th) +
       '<div class="gapread"><div class="gapnum"><span class="lbl">GAP</span>' + gap + '</div><div class="verdict ' + v.cls + '">' + v.label + '</div><p class="vtext">' + v.text + '</p></div>' +
       (plan.direct
-        ? '<div class="row"><button class="deploy-btn" type="button" data-act="pin-go" data-id="' + tgt.id + '"><span class="dl">ENGAGE</span><span class="dt">→</span></button></div>'
-        : '<div class="rchart">' + routeChartSVG(plan.steps, -1) + '</div>' + routeLegend(plan.steps) + wpListHTML({ steps: plan.steps, at: -1 }, false) + '<div class="row"><button class="deploy-btn" type="button" data-act="route-start"><span class="dl">INFILTRATE</span><span class="dt">' + (plan.steps.length - 1) + ' STEPS</span></button></div>') +
+        ? '<div class="row"><button class="deploy-btn" type="button" data-act="pin-go" data-id="' + tgt.id + '"><span class="dl">START THIS OP</span><span class="dt">→</span></button></div>'
+        : '<div class="rchart">' + routeChartSVG(plan.steps, -1) + '</div>' + routeLegend(plan.steps) + wpListHTML({ steps: plan.steps, at: -1 }, false) + '<div class="row"><button class="deploy-btn" type="button" data-act="route-start"><span class="dl">START ROUTE</span><span class="dt">' + (plan.steps.length - 1) + ' STEPS</span></button></div>') +
       '</section>';
   }
   return '<div class="view infil">' + out + '</div>';
@@ -5098,13 +5091,13 @@ function viewLedger(D) {
   const head = '<div class="vhead"><div class="vhead-t"><div class="eyebrow">Station 04 // Record</div><h1 class="vt">LEDGER</h1><p class="vsub">Every closed op is one colored block. The score that matters: starting, not perfection.</p></div></div>';
   const weekDone = D.week.reduce(function (s, w) { return s + w.done.length; }, 0), left = Math.max(0, D.quota - D.doneToday.length);
   const tiles = [
-    ['Today', D.doneToday.length + '<small>/' + D.quota + '</small>', left ? left + ' TO QUOTA' : 'QUOTA MET'],
+    ['Today', D.doneToday.length + '<small>/' + D.quota + '</small>', left ? left + ' TO GOAL' : 'GOAL MET'],
     ['This week', String(weekDone), 'OPS CLOSED'],
     ['All time', fmtN(D.doneTotal), 'OPS CLOSED'],
     ['Routes', fmtN(D.routes.length), 'INFILTRATIONS RUN'],
     ['Streak', D.streak + '<small>D</small>', 'BEST ' + D.longest + 'D'],
     ['Time logged', D.loggedMin ? hm(D.loggedMin) : '—', 'FROM DEBRIEFS'],
-    ['Op windows', fmtN(D.total), D.total ? hm(D.focusMin) + ' FOCUSED' : 'OPTIONAL']
+    ['Focus timers', fmtN(D.total), D.total ? hm(D.focusMin) + ' FOCUSED' : 'OPTIONAL']
   ].map(function (t) { return '<div class="tile"><div class="lbl">' + t[0] + '</div><div class="v">' + t[1] + '</div><div class="s">' + t[2] + '</div></div>'; }).join('');
   const week = D.week.map(function (w) {
     const isT = w.k === D.todayK, fut = w.k > D.todayK;
@@ -5127,9 +5120,9 @@ function viewLedger(D) {
   return '<div class="view">' + head + '<div class="lgrid">' + resultsPanelHTML() + '</div><div class="tiles">' + tiles + '</div><div class="lgrid">' +
     '<section class="panel frame"><div class="ph"><span class="ph-t">This week</span><span class="ph-m">' + weekDone + ' OPS CLOSED</span></div><div class="week">' + week + '</div><div class="legend">' + [1, 2, 3, 4, 0].map(function (t) { return '<span class="lg ' + TIERS[t].key + '"><i></i>' + TIERS[t].name + '</span>'; }).join('') + '</div></section>' +
     '<section class="panel"><div class="ph"><span class="ph-t">Last 13 weeks</span><span class="ph-m">COLUMNS = WEEKS</span></div><div class="heat">' + heat + '</div><p class="hint">Brighter squares mean more ops closed that day. Tap any square to open the report for that day.</p></section>' +
-    '<section class="panel"><div class="ph"><span class="ph-t">Clearance ladder</span><span class="ph-m">' + fmtN(D.xp) + ' XP</span></div><ol class="ladder">' + ladder + '</ol><p class="hint">XP: closed ops pay 60 to 200 by tier, plus 50 on budget or 100 under budget. Finished routes pay 50 plus 10 per step. Optional op windows add 100 per 15-min window, 70 per 10-min.</p></section>' +
+    '<section class="panel"><div class="ph"><span class="ph-t">Clearance ladder</span><span class="ph-m">' + fmtN(D.xp) + ' XP</span></div><ol class="ladder">' + ladder + '</ol><p class="hint">XP: closed ops pay 60 to 200 by category, plus 50 on budget or 100 under budget. Finished routes pay 50 plus 10 per step. Optional focus timers add 100 for 15 minutes, 70 for 10.</p></section>' +
     '<section class="panel"><div class="ph"><span class="ph-t">Commendations</span><span class="ph-m">' + got + '/' + BADGES.length + '</span></div><div class="medals">' + medals + '</div></section>' +
-    '<section class="panel span2"><div class="ph"><span class="ph-t">Recently closed</span><span class="ph-m">TAP FOR CASE FILE</span></div>' + (recent ? '<ul class="logl">' + recent + '</ul>' : '<p class="dim">No closed ops yet. Your first one shows up here.</p>') + '</section>' +
+    '<section class="panel span2"><div class="ph"><span class="ph-t">Recently closed</span><span class="ph-m">TAP FOR DETAILS</span></div>' + (recent ? '<ul class="logl">' + recent + '</ul>' : '<p class="dim">No closed ops yet. Your first one shows up here.</p>') + '</section>' +
     '</div></div>';
 }
 /* ================= OVERLAYS ================= */
@@ -5159,68 +5152,68 @@ function overlayType() {
   if (!a && (ui.overlay === 'secured' || ui.overlay === 'breakdone')) return ui.overlay;
   return null;
 }
-function lockChip() { return Sfx.enabled() && !Sfx.unlocked ? '<button class="chip audio-lock" type="button" data-act="arm-audio">AUDIO LOCKED · TAP TO ARM</button>' : ''; }
+function lockChip() { return Sfx.enabled() && !Sfx.unlocked ? '<button class="chip audio-lock" type="button" data-act="arm-audio">SOUND IS OFF · TAP TO TURN ON</button>' : ''; }
 function popBtn() { return '<button class="btn sm hud" type="button" data-act="popout">' + (Pip.active ? 'POP IN' : 'POP OUT') + '</button>'; }
-function silenceLink() { return Sfx.ringing ? '<button class="link" type="button" data-act="silence">SILENCE ALARM</button>' : ''; }
+function silenceLink() { return Sfx.ringing ? '<button class="link" type="button" data-act="silence">STOP ALARM</button>' : ''; }
 function overlayHTML(D) {
   if (ui.widget) return '';
   const t = overlayType(), a = S.hq && S.hq.active;
   if (t === 'window') {
     const T = TIERS[a.tier || 0];
-    return '<div class="ov ' + T.key + '" role="dialog" aria-modal="true" aria-label="Op window active"><div class="ov-in"><div class="ov-top"><span class="rec"><i></i>OP WINDOW ACTIVE · ' + a.mins + ' MIN</span>' + lockChip() + '<div class="ov-btns">' + popBtn() + '<button class="btn sm" type="button" data-act="minimize">MINIMIZE</button></div></div>' +
-      '<div class="ov-op"><div class="opcode">' + (a.code ? 'OPERATION ' + esc(a.code) : 'UNASSIGNED WINDOW') + '</div><div class="optitle">' + esc(a.title) + '</div><span class="chip">' + T.name + '</span></div>' +
-      '<div class="scope">' + scopeSVG(a.mins) + '</div><p class="ov-rule"><b>Objective:</b> work on it for ' + a.mins + ' minutes. Finishing is optional. No negotiating until the window closes.</p>' +
-      (a.opId && S.ops[a.opId] && S.ops[a.opId].status !== 'closed' ? '<button class="btn hud" type="button" data-act="finish-early">MISSION COMPLETE ✓</button>' : '') +
-      '<button class="hold" id="hold" type="button" aria-label="Hold for 1.5 seconds to abort the window"><span>HOLD TO ABORT</span></button></div></div>';
+    return '<div class="ov ' + T.key + '" role="dialog" aria-modal="true" aria-label="Focus timer running"><div class="ov-in"><div class="ov-top"><span class="rec"><i></i>FOCUS TIMER · ' + a.mins + ' MIN</span>' + lockChip() + '<div class="ov-btns">' + popBtn() + '<button class="btn sm" type="button" data-act="minimize">MINIMIZE</button></div></div>' +
+      '<div class="ov-op"><div class="opcode">' + (a.code ? 'OPERATION ' + esc(a.code) : 'NO OP PICKED') + '</div><div class="optitle">' + esc(a.title) + '</div><span class="chip">' + T.name + '</span></div>' +
+      '<div class="scope">' + scopeSVG(a.mins) + '</div><p class="ov-rule"><b>Objective:</b> work on it for ' + a.mins + ' minutes. Finishing is optional. No negotiating until the timer ends.</p>' +
+      (a.opId && S.ops[a.opId] && S.ops[a.opId].status !== 'closed' ? '<button class="btn hud" type="button" data-act="finish-early">MARK DONE ✓</button>' : '') +
+      '<button class="hold" id="hold" type="button" aria-label="Hold for 1.5 seconds to stop the timer"><span>HOLD TO STOP</span></button></div></div>';
   }
   if (t === 'break') {
-    return '<div class="ov brk" role="dialog" aria-modal="true" aria-label="Stand down"><div class="ov-in"><div class="ov-top"><span class="rec"><i></i>STAND DOWN · 15 MIN</span>' + lockChip() + '<div class="ov-btns">' + popBtn() + '<button class="btn sm" type="button" data-act="minimize">MINIMIZE</button></div></div>' +
-      '<div class="ov-op"><div class="opcode">BREAK</div><div class="optitle">Keep it low-stim so the gap stays small.</div></div><div class="scope">' + scopeSVG(15) + '</div>' +
-      '<p class="ov-rule">Water, stretch, walk, look out a window. Phone stays face down. When the timer ends, you redeploy.</p><button class="btn hud" type="button" data-act="flex-start" data-v="desk" data-ctx="break">STRETCH · DESK RESET ' + flexMins(routineById('desk')) + ' MIN</button><button class="btn" type="button" data-act="end-break">END BREAK EARLY</button></div></div>';
+    return '<div class="ov brk" role="dialog" aria-modal="true" aria-label="Break"><div class="ov-in"><div class="ov-top"><span class="rec"><i></i>BREAK · 15 MIN</span>' + lockChip() + '<div class="ov-btns">' + popBtn() + '<button class="btn sm" type="button" data-act="minimize">MINIMIZE</button></div></div>' +
+      '<div class="ov-op"><div class="optitle">Keep it low-stim so the gap stays small.</div></div><div class="scope">' + scopeSVG(15) + '</div>' +
+      '<p class="ov-rule">Water, stretch, walk, look out a window. Phone stays face down. When the timer ends, start again.</p><button class="btn hud" type="button" data-act="flex-start" data-v="desk" data-ctx="break">STRETCH · DESK RESET ' + flexMins(routineById('desk')) + ' MIN</button><button class="btn" type="button" data-act="end-break">END BREAK EARLY</button></div></div>';
   }
   if (t === 'secured' && ui.secured) {
     const s = ui.secured, T = TIERS[s.tier || 0], op = s.op && S.ops[s.op], opOpen = op && op.status !== 'closed', r = D.rank;
-    return '<div class="ov ' + T.key + (Sfx.ringing ? ' ringing' : '') + '" role="dialog" aria-modal="true" aria-label="Window secured"><div class="ov-in sec"><div class="stamp good">SECURED</div><div class="xppop">+' + s.xp + ' XP</div>' +
-      '<div class="ov-op"><div class="opcode">' + (s.code ? 'OPERATION ' + esc(s.code) : 'UNASSIGNED WINDOW') + '</div><div class="optitle">' + esc(s.title) + '</div></div>' +
-      '<div class="secbox"><div class="ph"><span class="ph-t">Op windows today</span><span class="ph-m">' + D.today.length + ' BLOCKS</span></div><div class="cells">' + cellsHTML(D.today, 0, s.id) + '</div><div class="xpmeta"><span><b>' + r.name + '</b></span><span>' + (r.next ? fmtN(r.next.xp - D.xp) + ' XP TO ' + r.next.name : 'MAXIMUM CLEARANCE') + '</span></div></div>' +
-      '<div class="secact"><button class="deploy-btn" type="button" data-act="again"><span class="dl">DEPLOY AGAIN</span><span class="dt">' + pad(ui.mins) + ':00</span></button><button class="btn hud" type="button" data-act="break">STAND DOWN · 15 MIN BREAK</button>' +
-      (opOpen ? '<button class="btn" type="button" data-act="close-sec">OBJECTIVE COMPLETE · CLOSE OP</button>' : '') + silenceLink() + '<button class="link" type="button" data-act="dismiss">BACK TO HQ</button></div></div></div>';
+    return '<div class="ov ' + T.key + (Sfx.ringing ? ' ringing' : '') + '" role="dialog" aria-modal="true" aria-label="Time is up"><div class="ov-in sec"><div class="stamp good">TIME IS UP</div><div class="xppop">+' + s.xp + ' XP</div>' +
+      '<div class="ov-op"><div class="opcode">' + (s.code ? 'OPERATION ' + esc(s.code) : 'NO OP PICKED') + '</div><div class="optitle">' + esc(s.title) + '</div></div>' +
+      '<div class="secbox"><div class="ph"><span class="ph-t">Focus timers today</span><span class="ph-m">' + D.today.length + (D.today.length === 1 ? ' BLOCK' : ' BLOCKS') + '</span></div><div class="cells">' + cellsHTML(D.today, 0, s.id) + '</div><div class="xpmeta"><span><b>' + r.name + '</b></span><span>' + (r.next ? fmtN(r.next.xp - D.xp) + ' XP TO ' + r.next.name : 'MAXIMUM CLEARANCE') + '</span></div></div>' +
+      '<div class="secact"><button class="deploy-btn" type="button" data-act="again"><span class="dl">START AGAIN</span><span class="dt">' + pad(ui.mins) + ':00</span></button><button class="btn hud" type="button" data-act="break">TAKE A 15 MIN BREAK</button>' +
+      (opOpen ? '<button class="btn" type="button" data-act="close-sec">MARK DONE</button>' : '') + silenceLink() + '<button class="link" type="button" data-act="dismiss">BACK TO HQ</button></div></div></div>';
   }
   if (t === 'breakdone') {
-    const op = ui.breakOp && S.ops[ui.breakOp], name = op && op.status !== 'closed' ? op.title : (D.rec ? D.rec.op.title : 'Unassigned window');
+    const op = ui.breakOp && S.ops[ui.breakOp], name = op && op.status !== 'closed' ? op.title : (D.rec ? D.rec.op.title : 'No op picked');
     return '<div class="ov brk' + (Sfx.ringing ? ' ringing' : '') + '" role="dialog" aria-modal="true" aria-label="Break over"><div class="ov-in sec"><div class="stamp good">BREAK OVER</div><div class="ov-op"><div class="opcode">Next up</div><div class="optitle">' + esc(name) + '</div></div>' +
-      '<div class="secact"><button class="deploy-btn" type="button" data-act="redeploy"><span class="dl">REDEPLOY</span><span class="dt">' + pad(ui.mins) + ':00</span></button>' + silenceLink() + '<button class="link" type="button" data-act="dismiss">BACK TO HQ</button></div></div></div>';
+      '<div class="secact"><button class="deploy-btn" type="button" data-act="redeploy"><span class="dl">START AGAIN</span><span class="dt">' + pad(ui.mins) + ':00</span></button>' + silenceLink() + '<button class="link" type="button" data-act="dismiss">BACK TO HQ</button></div></div></div>';
   }
   return '';
 }
 /* Compact layout for a small window (for example one pinned on top with PowerToys). */
 function widgetHTML(D) {
   if (!S.ready) return '<div class="wdg brk"><div class="wdg-l blink">CONNECTING</div></div>';
-  if (!S.hq) return '<div class="wdg brk"><div class="wdg-l">ENLIST FIRST</div></div>';
+  if (!S.hq) return '<div class="wdg brk"><div class="wdg-l">SET UP THE APP FIRST</div></div>';
   const a = S.hq.active, cells = '<div class="cells sm">' + cellsHTML(D.doneToday.map(doneCell), D.quota) + '</div>';
   if (a) {
     const brk = a.kind === 'break', T = TIERS[brk ? 0 : (a.tier || 0)];
-    return '<div class="wdg ' + (brk ? 'brk' : T.key) + '"><div class="wdg-top"><span class="rec"><i></i>' + (brk ? 'STAND DOWN' : 'OP WINDOW · ' + a.mins + ' MIN') + '</span>' + lockChip() + '</div>' +
+    return '<div class="wdg ' + (brk ? 'brk' : T.key) + '"><div class="wdg-top"><span class="rec"><i></i>' + (brk ? 'BREAK' : 'FOCUS TIMER · ' + a.mins + ' MIN') + '</span>' + lockChip() + '</div>' +
       '<div class="scope">' + scopeSVG(a.mins) + '</div><div class="wdg-op">' + esc(brk ? 'Break. Back soon.' : a.title) + '</div>' +
-      (brk ? '<button class="btn sm" type="button" data-act="end-break">END BREAK EARLY</button>' : '<button class="hold" id="hold" type="button" aria-label="Hold for 1.5 seconds to abort the window"><span>HOLD TO ABORT</span></button>') + '</div>';
+      (brk ? '<button class="btn sm" type="button" data-act="end-break">END BREAK EARLY</button>' : '<button class="hold" id="hold" type="button" aria-label="Hold for 1.5 seconds to stop the timer"><span>HOLD TO STOP</span></button>') + '</div>';
   }
   if (ui.overlay === 'secured' && ui.secured) {
     const s = ui.secured, op = s.op && S.ops[s.op], opOpen = op && op.status !== 'closed';
-    return '<div class="wdg ' + TIERS[s.tier || 0].key + (Sfx.ringing ? ' ringing' : '') + '"><div class="wdg-l good">SECURED</div><div class="wdg-x">+' + s.xp + ' XP</div><div class="wdg-op">' + esc(s.title) + '</div>' + cells +
-      '<div class="wdg-act"><button class="btn solid" type="button" data-act="again">AGAIN · ' + ui.mins + '</button><button class="btn hud" type="button" data-act="break">BREAK</button>' + (opOpen ? '<button class="btn" type="button" data-act="close-sec">CLOSE OP</button>' : '') + '</div>' + silenceLink() + '<button class="link" type="button" data-act="dismiss">DONE</button></div>';
+    return '<div class="wdg ' + TIERS[s.tier || 0].key + (Sfx.ringing ? ' ringing' : '') + '"><div class="wdg-l good">TIME IS UP</div><div class="wdg-x">+' + s.xp + ' XP</div><div class="wdg-op">' + esc(s.title) + '</div>' + cells +
+      '<div class="wdg-act"><button class="btn solid" type="button" data-act="again">AGAIN · ' + ui.mins + '</button><button class="btn hud" type="button" data-act="break">BREAK</button>' + (opOpen ? '<button class="btn" type="button" data-act="close-sec">MARK DONE</button>' : '') + '</div>' + silenceLink() + '<button class="link" type="button" data-act="dismiss">DONE</button></div>';
   }
   if (ui.overlay === 'breakdone') {
-    return '<div class="wdg brk' + (Sfx.ringing ? ' ringing' : '') + '"><div class="wdg-l good">BREAK OVER</div><div class="wdg-act"><button class="btn solid" type="button" data-act="redeploy">REDEPLOY · ' + ui.mins + '</button></div>' + silenceLink() + '<button class="link" type="button" data-act="dismiss">DONE</button></div>';
+    return '<div class="wdg brk' + (Sfx.ringing ? ' ringing' : '') + '"><div class="wdg-l good">BREAK OVER</div><div class="wdg-act"><button class="btn solid" type="button" data-act="redeploy">START AGAIN · ' + ui.mins + '</button></div>' + silenceLink() + '<button class="link" type="button" data-act="dismiss">DONE</button></div>';
   }
   const rec = D.rec;
   return '<div class="wdg brk"><div class="wdg-top"><span class="rec idle"><i></i>STANDBY</span>' + lockChip() + '</div>' +
     (rec ? '<div class="opcode ' + TIERS[tierOf(rec.op)].key + '">OPERATION ' + esc(rec.op.code) + '</div><div class="wdg-op">' + esc(opLabel(rec.op)) + '</div>' : '<div class="wdg-op">No ops on the board.</div>') +
-    (rec ? '<button class="deploy-btn" type="button" data-act="close-op" data-id="' + rec.op.id + '"><span class="dl">COMPLETE</span><span class="dt">✓</span></button>' : '') + cells + '</div>';
+    (rec ? '<button class="deploy-btn" type="button" data-act="close-op" data-id="' + rec.op.id + '"><span class="dl">MARK DONE</span><span class="dt">✓</span></button>' : '') + cells + '</div>';
 }
 function miniHTML() {
   const a = S.hq && S.hq.active;
   if (!a || !ui.minimized) return '';
-  return '<div class="mini ' + (a.kind === 'break' ? 'brk' : TIERS[a.tier || 0].key) + '"><button type="button" class="mini-pop" data-act="popout" aria-label="' + (Pip.active ? 'Close the pop-out timer' : 'Pop out the timer') + '" title="Pop out the timer">' + ICON.pip + '</button><button type="button" class="mini-main" data-act="restore" aria-label="Open the timer"><span class="rec"><i></i></span><span class="mini-l">' + (a.kind === 'break' ? 'STAND DOWN' : 'OP WINDOW') + '</span><span class="mini-t" id="mini-t">' + fmtMS(a.end - Date.now()) + '</span><span class="mini-o">' + esc(a.kind === 'break' ? 'Back soon' : a.title) + '</span><span class="mini-go">OPEN</span></button></div>';
+  return '<div class="mini ' + (a.kind === 'break' ? 'brk' : TIERS[a.tier || 0].key) + '"><button type="button" class="mini-pop" data-act="popout" aria-label="' + (Pip.active ? 'Close the pop-out timer' : 'Pop out the timer') + '" title="Pop out the timer">' + ICON.pip + '</button><button type="button" class="mini-main" data-act="restore" aria-label="Open the timer"><span class="rec"><i></i></span><span class="mini-l">' + (a.kind === 'break' ? 'BREAK' : 'FOCUS TIMER') + '</span><span class="mini-t" id="mini-t">' + fmtMS(a.end - Date.now()) + '</span><span class="mini-o">' + esc(a.kind === 'break' ? 'Back soon' : a.title) + '</span><span class="mini-go">OPEN</span></button></div>';
 }
 
 /* ================= MODALS ================= */
@@ -5236,25 +5229,25 @@ function modalHTML(D) {
       '<p>This system runs your tasks like covert ops. Two quick choices, then you dump your task list.</p>' +
       '<div class="field"><label for="enroll-cs">Callsign</label><input class="inp big" id="enroll-cs" data-bind="enroll.callsign" maxlength="18" placeholder="' + esc(e.sugg[0]) + '" value="' + esc(e.callsign) + '" autocomplete="off"></div>' +
       '<div class="chips">' + e.sugg.map(function (s) { return '<button type="button" class="chipbtn" data-act="en-sugg" data-v="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '<button type="button" class="chipbtn" data-act="en-reroll">↻ MORE</button></div>' +
-      '<div class="field"><span>Daily quota · ops closed</span><div class="seg" role="radiogroup" aria-label="Daily quota">' + [1, 2, 3, 4, 5].map(function (q) { return '<button type="button" role="radio" aria-checked="' + (e.quota === q) + '" data-act="en-quota" data-v="' + q + '">' + q + '</button>'; }).join('') + '</div><p class="hint" style="margin-top:4px">' + e.quota + (e.quota === 1 ? ' op' : ' ops') + ' closed a day. You can change it later.</p></div>' +
-      '<button class="deploy-btn" type="button" data-act="enlist"><span class="dl">ENLIST</span><span class="dt">→</span></button>' + (isApp() ? '<button class="link" type="button" data-act="backup-restore">HAVE A BACKUP? RESTORE IT →</button>' : '') + '</div></div>';
+      '<div class="field"><span>Daily goal</span><div class="seg" role="radiogroup" aria-label="Daily goal">' + [1, 2, 3, 4, 5].map(function (q) { return '<button type="button" role="radio" aria-checked="' + (e.quota === q) + '" data-act="en-quota" data-v="' + q + '">' + q + '</button>'; }).join('') + '</div><p class="hint" style="margin-top:4px">' + e.quota + (e.quota === 1 ? ' op' : ' ops') + ' closed a day. You can change it later.</p></div>' +
+      '<button class="deploy-btn" type="button" data-act="enlist"><span class="dl">GET STARTED</span><span class="dt">→</span></button>' + (isApp() ? '<button class="link" type="button" data-act="backup-restore">HAVE A BACKUP? RESTORE IT →</button>' : '') + '</div></div>';
   }
   if (m === 'dump') {
-    return '<div class="mod" role="dialog" aria-modal="true" aria-labelledby="dm-t"><div class="mcard"><div class="mhead"><div><div class="eyebrow">Intake</div><h2 class="mtitle" id="dm-t">BRAIN DUMP</h2></div>' + closeX() + '</div>' +
-      '<p>Everything in your head, one line per task. Don\'t sort it and don\'t judge it. Triage comes next.</p><label class="sr" for="dump-text">Tasks, one per line</label>' +
+    return '<div class="mod" role="dialog" aria-modal="true" aria-labelledby="dm-t"><div class="mcard"><div class="mhead"><div><div class="eyebrow">New ops</div><h2 class="mtitle" id="dm-t">BRAIN DUMP</h2></div>' + closeX() + '</div>' +
+      '<p>Everything in your head, one line per task. Don\'t sort it and don\'t judge it. Sorting comes next.</p><label class="sr" for="dump-text">Tasks, one per line</label>' +
       '<textarea class="inp" id="dump-text" data-bind="draft.dump" rows="9" placeholder="email professor about lab 3&#10;laundry&#10;edit gameplay clip&#10;renew car registration&#10;study for quiz">' + esc(ui.draft.dump) + '</textarea>' +
-      '<button class="deploy-btn" type="button" data-act="dump-save"><span class="dl">UPLOAD INTEL</span><span class="dt">→</span></button>' + suggHTML() + '</div></div>';
+      '<button class="deploy-btn" type="button" data-act="dump-save"><span class="dl">SAVE MY LIST</span><span class="dt">→</span></button>' + suggHTML() + '</div></div>';
   }
   if (m === 'triage' && ui.triage) {
     const tr = ui.triage, op = S.ops[tr.queue[tr.i]];
     if (!op) return '';
     const left = tr.queue.length - tr.i - 1;
-    return '<div class="mod" role="dialog" aria-modal="true" aria-labelledby="tr-t"><div class="mcard"><div class="mhead"><div><div class="eyebrow">Intel triage · ' + (tr.i + 1) + ' of ' + tr.queue.length + '</div><h2 class="mtitle" id="tr-t">HOW DOES IT FEEL?</h2></div>' + closeX('Pause triage') + '</div>' +
+    return '<div class="mod" role="dialog" aria-modal="true" aria-labelledby="tr-t"><div class="mcard"><div class="mhead"><div><div class="eyebrow">Sort · ' + (tr.i + 1) + ' of ' + tr.queue.length + '</div><h2 class="mtitle" id="tr-t">HOW DOES IT FEEL?</h2></div>' + closeX('Stop sorting for now') + '</div>' +
       '<div class="tri-op"><div>' + payPill(op) + '</div><div class="optitle">' + esc(op.title) + '</div></div>' +
       triAreaHTML(tr, op) + '<div class="field"><span>Resistance · 1 easy, 5 brutal</span><div class="seg" role="radiogroup" aria-label="Resistance">' + [1, 2, 3, 4, 5].map(function (r) { return '<button type="button" role="radio" aria-checked="' + (tr.res === r) + '" data-act="tri-res" data-v="' + r + '">' + r + '</button>'; }).join('') + '</div></div>' +
-      '<div class="field"><label for="tri-due">Deadline (optional)</label><input class="inp" type="date" id="tri-due" data-bind="triage.due" value="' + esc(tr.due) + '"></div>' +
-      '<div class="field"><span>Tap the tier to file it</span><div class="tri-tiers">' + [1, 2, 3, 4].map(function (t) { return '<button type="button" class="tri ' + TIERS[t].key + '" data-act="tri-tier" data-v="' + t + '"><span class="nm">' + TIERS[t].name + '</span><span class="pl">' + TIERS[t].plain.toUpperCase() + '</span><span class="ds">' + TIERS[t].desc + '</span></button>'; }).join('') + '</div></div>' +
-      '<button class="btn t5 rt-tri" type="button" data-act="tri-routine">↻ STANDING ORDER (REPEATS DAILY)</button><div class="row"><button class="btn sm" type="button" data-act="tri-skip">SKIP</button><button class="btn sm danger" type="button" data-act="tri-shred">SHRED IT</button><span class="dim small">' + left + ' left after this</span></div></div></div>';
+      '<div class="field"><label for="tri-due">Due date (optional)</label><input class="inp" type="date" id="tri-due" data-bind="triage.due" value="' + esc(tr.due) + '"></div>' +
+      '<div class="field"><span>Tap a category to save it</span><div class="tri-tiers">' + [1, 2, 3, 4].map(function (t) { return '<button type="button" class="tri ' + TIERS[t].key + '" data-act="tri-tier" data-v="' + t + '"><span class="nm">' + TIERS[t].name + '</span><span class="ds">' + TIERS[t].desc + '</span></button>'; }).join('') + '</div></div>' +
+      '<button class="btn t5 rt-tri" type="button" data-act="tri-routine">↻ REPEAT EVERY DAY</button><div class="row"><button class="btn sm" type="button" data-act="tri-skip">SKIP</button><button class="btn sm danger" type="button" data-act="tri-shred">DELETE</button><span class="dim small">' + left + ' left after this</span></div></div></div>';
   }
   if (m === 'pick') {
     const groups = [1, 2, 3, 4, 0].filter(function (t) { return D.open[t].length; }).map(function (t) {
@@ -5266,10 +5259,10 @@ function modalHTML(D) {
     const sec = [
       ['The gap', 'Every activity has a heat level. Scrolling in bed runs hot, around +300. Opening a boring document runs cold, around −10. Your brain compares what you are doing now with what is next and refuses big drops. That refusal is not laziness. It is the gap.', 'Fix the gap, not your willpower.'],
       ['Infiltration', 'Do not jump the gap. Step down instead: bed to desk (keep scrolling), then the same app on the PC browser, then your easiest op, then a second easy op, then the target. Each step is a little less stimulating than the last, and still easy to start.', 'INFIL station plots the route for you.'],
-      ['Tiers', 'Sort ops by how they feel, not by what they are. An email about taxes and an email about a fun project are different ops. Warm up in Sandbox or Grunt Work. Once you are rolling, move to Critical and stay in one tier so you do not pay switching costs.', 'OPS board. NEXT OP on HQ follows this order.'],
-      ['Mission complete', 'The goal is to start, not to finish perfectly. When an op is done, close it with MISSION COMPLETE and HQ hands you the next one. Every closed op colors one block.', 'MISSION COMPLETE on HQ.'],
-      ['Op windows (optional)', 'Need a forcing function? Run a 10- or 15-minute op window with the timer where you can see it. No negotiating mid-window. It is an extra: the system works without it.', '10 MIN / 15 MIN under the next op. Hold-to-abort is for real emergencies.'],
-      ['The score', 'Every closed op colors one block on your board: the quick payoff that scrolling usually steals. Hit your daily quota, keep the streak alive and watch the clearance ladder climb.', 'LEDGER station.'],
+      ['Categories', 'Sort ops by how they feel, not by what they are. An email about taxes and an email about a fun project are different ops. Warm up in Fun or Admin. Once you are rolling, move to Urgent and stay in one category so you do not pay switching costs.', 'OPS board. NEXT OP on HQ follows this order.'],
+      ['Mark it done', 'The goal is to start, not to finish perfectly. When an op is done, tap MARK DONE and HQ hands you the next one. Every closed op colors one block.', 'MARK DONE on HQ, or the circle on the Ops board.'],
+      ['Focus timer (optional)', 'Need a push? Run a 10- or 15-minute focus timer where you can see it. No negotiating until it ends. It is an extra: the system works without it.', '10 MIN / 15 MIN under the next op. Hold the stop button if you need out.'],
+      ['The score', 'Every closed op colors one block on your board: the quick payoff that scrolling usually steals. Hit your daily goal, keep the streak alive and watch the clearance ladder climb.', 'LEDGER station.'],
       ['Flex', 'Your body is part of the gap. Standing up and stretching for two minutes is a real downshift: physical, calm, and easy to start. It also undoes the desk hunch.', 'FLEX station. INFIL routes and breaks offer one too.'],
       ['Baseline', 'Less scrolling overall lowers your baseline heat, which shrinks every gap. It helps, but you cannot block every distraction forever. The steps above work even when the distractions are right there.', 'Optional. The stations are the main tools.']
     ];
@@ -5279,40 +5272,40 @@ function modalHTML(D) {
   }
   if (m === 'settings' && ui.settings) {
     const s = ui.settings;
-    const modeText = S.mode === 'db' ? 'Secure store. Synced across your devices.' : S.why === 'guest' ? 'Guest terminal. Saved in this browser only.' : S.why === 'app' ? 'On this device. Works with no internet.' : S.why === 'copy' ? 'Offline copy. Saved in this browser only.' : 'Offline terminal. Saved in this browser only.';
+    const modeText = S.mode === 'db' ? 'Secure store. Synced across your devices.' : S.why === 'guest' ? 'Guest copy. Saved in this browser only.' : S.why === 'app' ? 'On this device. Works with no internet.' : S.why === 'copy' ? 'Offline copy. Saved in this browser only.' : 'Offline. Saved in this browser only.';
     return '<div class="mod" role="dialog" aria-modal="true" aria-labelledby="st-t"><div class="mcard"><div class="mhead"><div><div class="eyebrow">Terminal</div><h2 class="mtitle" id="st-t">SETTINGS</h2></div>' + closeX() + '</div>' +
       '<div class="field"><label for="set-cs">Callsign</label><input class="inp" id="set-cs" data-bind="settings.callsign" maxlength="18" value="' + esc(s.callsign) + '" autocomplete="off"></div>' +
-      '<div class="field"><span>Daily quota</span><div class="stepper"><button type="button" class="btn sm" data-act="set-q" data-v="-1" aria-label="Lower quota">−</button><b>' + s.quota + '</b><span class="dim">' + (s.quota === 1 ? 'op' : 'ops') + ' closed a day</span><button type="button" class="btn sm" data-act="set-q" data-v="1" aria-label="Raise quota">+</button></div></div>' +
-      '<div class="field"><span>Optional op window length</span><div class="seg" role="radiogroup" aria-label="Default window">' + [15, 10].map(function (x) { return '<button type="button" role="radio" aria-checked="' + (s.defMins === x) + '" data-act="set-mins" data-v="' + x + '">' + x + ' MIN</button>'; }).join('') + '</div></div>' +
+      '<div class="field"><span>Daily goal</span><div class="stepper"><button type="button" class="btn sm" data-act="set-q" data-v="-1" aria-label="Lower goal">−</button><b>' + s.quota + '</b><span class="dim">' + (s.quota === 1 ? 'op' : 'ops') + ' closed a day</span><button type="button" class="btn sm" data-act="set-q" data-v="1" aria-label="Raise goal">+</button></div></div>' +
+      '<div class="field"><span>Focus timer length (optional)</span><div class="seg" role="radiogroup" aria-label="Focus timer length">' + [15, 10].map(function (x) { return '<button type="button" role="radio" aria-checked="' + (s.defMins === x) + '" data-act="set-mins" data-v="' + x + '">' + x + ' MIN</button>'; }).join('') + '</div></div>' +
       '<div class="audio-sec"><div class="lbl">Audio</div>' +
       segHTML('Sound', 'set-sound', s.sound, [['on', true, 'ON'], ['off', false, 'OFF']]) +
       '<div class="field"><label for="set-vol">Volume · ' + clampInt(s.vol, 0, 100, 80) + '%</label><input class="range" type="range" id="set-vol" min="0" max="100" step="5" data-bind="settings.vol" data-live="1" value="' + clampInt(s.vol, 0, 100, 80) + '"></div>' +
-      segHTML('Background sound during windows', 'set-amb', s.amb, [['off', 'off', 'SILENT'], ['noise', 'noise', 'BROWN NOISE'], ['sonar', 'sonar', 'SONAR'], ['tick', 'tick', 'TICK']]) +
+      segHTML('Background sound during focus timers', 'set-amb', s.amb, [['off', 'off', 'SILENT'], ['noise', 'noise', 'BROWN NOISE'], ['sonar', 'sonar', 'SONAR'], ['tick', 'tick', 'TICK']]) +
       segHTML('Button and typing sounds', 'set-uisfx', s.uisfx, [['on', true, 'ON'], ['off', false, 'OFF']]) +
       segHTML('End alarm', 'set-alarm', s.alarm, [['0', 0, 'ONCE'], ['30', 30, '30 SEC'], ['60', 60, '60 SEC']]) +
-      '<div class="row"><button class="btn sm hud" type="button" data-act="set-test">TEST AUDIO</button><span class="dim small">Plays the end alarm.' + (/iP(hone|ad|od)/.test(navigator.userAgent) ? ' Silent Mode mutes app sounds.' : '') + '</span></div></div>' +
-      offlineSettingsHTML() + setupSettingsHTML() + segHTML('Debrief after closing an op', 'set-debrief', s.debrief, [['on', true, 'ASK'], ['off', false, 'SKIP']]) + '<div class="field"><span>Storage</span><p>' + modeText + '</p></div>' +
+      '<div class="row"><button class="btn sm hud" type="button" data-act="set-test">TEST SOUND</button><span class="dim small">Plays the end alarm.' + (/iP(hone|ad|od)/.test(navigator.userAgent) ? ' Silent Mode mutes app sounds.' : '') + '</span></div></div>' +
+      offlineSettingsHTML() + setupSettingsHTML() + segHTML('Debrief after finishing an op', 'set-debrief', s.debrief, [['on', true, 'ASK'], ['off', false, 'SKIP']]) + '<div class="field"><span>Storage</span><p>' + modeText + '</p></div>' +
       '<div class="row"><button class="btn solid" type="button" data-act="set-save">SAVE</button><button class="btn" type="button" data-act="close-mod">CANCEL</button></div>' +
       '<div class="danger-zone">' + (ui.purgeOpen
-        ? '<p>Deletes every op, block, route and rank. This cannot be undone. Type PURGE to confirm.</p><label class="sr" for="purge-in">Type PURGE</label><input class="inp" id="purge-in" data-bind="purgeText" data-live="1" autocomplete="off" value="' + esc(ui.purgeText) + '"><div class="row"><button class="btn danger" type="button" data-act="purge"' + (ui.purgeText.trim().toUpperCase() === 'PURGE' ? '' : ' disabled') + '>PURGE EVERYTHING</button><button class="btn sm" type="button" data-act="purge-cancel">CANCEL</button></div>'
-        : '<button class="link danger" type="button" data-act="purge-open">PURGE ALL DATA…</button>') + '</div></div></div>';
+        ? '<p>Deletes every op, block, route and rank. This cannot be undone. Type DELETE to confirm.</p><label class="sr" for="purge-in">Type DELETE</label><input class="inp" id="purge-in" data-bind="purgeText" data-live="1" autocomplete="off" value="' + esc(ui.purgeText) + '"><div class="row"><button class="btn danger" type="button" data-act="purge"' + (ui.purgeText.trim().toUpperCase() === 'DELETE' ? '' : ' disabled') + '>DELETE EVERYTHING</button><button class="btn sm" type="button" data-act="purge-cancel">CANCEL</button></div>'
+        : '<button class="link danger" type="button" data-act="purge-open">DELETE ALL DATA…</button>') + '</div></div></div>';
   }
   if (m === 'promo') {
     const idx = ui.promo || 0;
     return '<div class="mod promo" role="dialog" aria-modal="true" aria-labelledby="pr-t"><div class="mcard"><div class="lbl">Promotion order · ' + dtg(Date.now()) + '</div><div class="promo-ins">' + insignia(idx) + '</div><div class="stamp good">PROMOTED</div>' +
-      '<h2 class="promo-rank" id="pr-t">' + RANKS[idx][1] + '</h2><div class="clr">CLEARANCE L' + (idx + 1) + ' GRANTED</div><button class="btn solid" type="button" data-act="promo-ok">ACKNOWLEDGE</button></div></div>';
+      '<h2 class="promo-rank" id="pr-t">' + RANKS[idx][1] + '</h2><div class="clr">CLEARANCE L' + (idx + 1) + ' GRANTED</div><button class="btn solid" type="button" data-act="promo-ok">GOT IT</button></div></div>';
   }
   if (m === 'debrief' && ui.debrief) {
     const d = ui.debrief, op = S.ops[d.id]; if (!op) return '';
     const wins = D.blocks.filter(function (b) { return b.op === op.id; }), winMin = wins.reduce(function (a, b) { return a + (b.m || 15); }, 0);
     const presets = [[15, '15M'], [30, '30M'], [60, '1H'], [120, '2H'], [180, '3H'], [300, '5H']];
-    return '<div class="mod" role="dialog" aria-modal="true" aria-labelledby="db-t"><div class="mcard"><div class="mhead"><div><div class="eyebrow">Mission complete · Debrief</div><h2 class="mtitle" id="db-t">FILE THE REPORT</h2></div>' + closeX('Skip the debrief') + '</div>' +
+    return '<div class="mod" role="dialog" aria-modal="true" aria-labelledby="db-t"><div class="mcard"><div class="mhead"><div><div class="eyebrow">Mission complete · Debrief</div><h2 class="mtitle" id="db-t">HOW DID IT GO?</h2></div>' + closeX('Skip the debrief') + '</div>' +
       '<div class="tri-op"><div>' + payPill(op) + '</div><div class="optitle">' + esc(op.title) + '</div></div>' +
       '<div class="field"><label for="db-note">What did you do? (optional)</label><textarea class="inp" id="db-note" data-bind="debrief.note" rows="4" maxlength="2000" placeholder="What got done, what was tricky, what is left for next time.">' + esc(d.note) + '</textarea></div>' +
       '<div class="field"><span>Time spent</span><div class="chips">' + presets.map(function (p) { return '<button type="button" class="chipbtn num" data-act="db-mins" data-v="' + p[0] + '" aria-pressed="' + (d.mins === p[0] && !d.custom) + '">' + p[1] + '</button>'; }).join('') + '</div>' +
       '<label class="db-custom" for="db-min"><span>Or minutes</span><input class="inp" id="db-min" type="number" min="1" max="6000" inputmode="numeric" data-bind="debrief.custom" value="' + esc(d.custom) + '"></label></div>' +
-      (wins.length ? '<p class="hint" style="margin:0">Op windows run on this op: ' + wins.length + ' (' + hm(winMin) + ').</p>' : '') +
-      '<div class="row"><button class="btn solid" type="button" data-act="db-save">FILE REPORT</button><button class="btn" type="button" data-act="close-mod">SKIP</button></div></div></div>';
+      (wins.length ? '<p class="hint" style="margin:0">Focus timers on this op: ' + wins.length + ' (' + hm(winMin) + ').</p>' : '') +
+      '<div class="row"><button class="btn solid" type="button" data-act="db-save">SAVE DEBRIEF</button><button class="btn" type="button" data-act="close-mod">SKIP</button></div></div></div>';
   }
   if (m === 'case' && ui.caseId) {
     const op = S.ops[ui.caseId]; if (!op) return '';
@@ -5322,11 +5315,11 @@ function modalHTML(D) {
     const stat = function (k, v) { return '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>'; };
     return '<div class="mod" role="dialog" aria-modal="true" aria-labelledby="cf-t"><div class="mcard"><div class="mhead"><div><div class="eyebrow">Case file · Operation ' + esc(op.code) + '</div><h2 class="mtitle" id="cf-t">' + esc(op.title) + '</h2></div>' + closeX() + '</div>' +
       '<div class="row"><span class="chip ' + T.key + '">' + T.name + '</span>' + (op.course ? '<span class="cchip">' + esc(courseLabel(op.course)) + '</span>' : '') + (op.status === 'closed' ? '<span class="chip t0">CLOSED</span>' : '<span class="chip t3">OPEN</span>') + '</div>' +
-      '<dl class="case-stats">' + stat('Time logged', db.mins ? hm(db.mins) : '—') + stat('Op windows', wins.length ? wins.length + ' · ' + hm(winMin) : '—') + stat('On the board', days === null ? '—' : days === 0 ? 'SAME DAY' : days + (days === 1 ? ' DAY' : ' DAYS')) + stat('XP earned', op.status === 'closed' ? '+' + x.total : '—') +
-        stat('Filed', op.created ? dtg(op.created) : '—') + stat('Closed', op.closedAt ? dtg(op.closedAt) : '—') + '</dl>' +
+      '<dl class="case-stats">' + stat('Time logged', db.mins ? hm(db.mins) : '—') + stat('Focus timers', wins.length ? wins.length + ' · ' + hm(winMin) : '—') + stat('On the board', days === null ? '—' : days === 0 ? 'SAME DAY' : days + (days === 1 ? ' DAY' : ' DAYS')) + stat('XP earned', op.status === 'closed' ? '+' + x.total : '—') +
+        stat('Added', op.created ? dtg(op.created) : '—') + stat('Closed', op.closedAt ? dtg(op.closedAt) : '—') + '</dl>' +
       '<div class="case-sec"><div class="lbl">Notes</div><p>' + (op.notes ? esc(op.notes) : '<span class="dim">No notes on this op.</span>') + '</p></div>' +
-      '<div class="case-sec"><div class="lbl">Debrief</div><p>' + (db.note ? esc(db.note) : '<span class="dim">No debrief filed.</span>') + '</p></div>' +
-      '<div class="row"><button class="btn hud" type="button" data-act="db-edit" data-id="' + op.id + '">' + (db.note || db.mins ? 'EDIT DEBRIEF' : 'ADD DEBRIEF') + '</button>' + (op.status === 'closed' ? '<button class="btn" type="button" data-act="past" data-id="' + op.id + '">CHANGE DAY</button><button class="btn" type="button" data-act="reopen" data-id="' + op.id + '">REOPEN</button>' : '') + '<button class="btn" type="button" data-act="close-mod">DONE</button></div></div></div>';
+      '<div class="case-sec"><div class="lbl">Debrief</div><p>' + (db.note ? esc(db.note) : '<span class="dim">No debrief yet.</span>') + '</p></div>' +
+      '<div class="row"><button class="btn hud" type="button" data-act="db-edit" data-id="' + op.id + '">' + (db.note || db.mins ? 'EDIT DEBRIEF' : 'ADD DEBRIEF') + '</button>' + (op.status === 'closed' ? '<button class="btn" type="button" data-act="past" data-id="' + op.id + '">CHANGE DAY</button><button class="btn" type="button" data-act="reopen" data-id="' + op.id + '">REOPEN</button>' : '') + '<button class="btn" type="button" data-act="close-mod">CLOSE</button></div></div></div>';
   }
   if (m === 'day' && ui.dayK) {
     const k = ui.dayK, on = function (t) { return t && dayKey(t) === k; };
@@ -5347,9 +5340,9 @@ function modalHTML(D) {
     }).join('');
     return '<div class="mod" role="dialog" aria-modal="true" aria-labelledby="dr-t"><div class="mcard"><div class="mhead"><div><div class="eyebrow">Day report · ' + dayLabel(k) + '</div><h2 class="mtitle" id="dr-t">' + (total ? total + (total === 1 ? ' WIN ON FILE' : ' WINS ON FILE') : 'NO WINS LOGGED') + '</h2></div>' + closeX() + '</div>' +
       (total ? '<p class="dr-proof">Evidence on file: you did every one of these.</p>' : '<p>Nothing closed this day. Rest days are part of the mission too.</p>') +
-      '<dl class="case-stats">' + stat('Ops closed', ops.length) + stat('Standing orders', rts.length) + stat('Time logged', mins ? hm(mins) : '—') + stat('XP earned', xp ? '+' + fmtN(xp) : '—') + '</dl>' +
+      '<dl class="case-stats">' + stat('Ops closed', ops.length) + stat('Recurring ops', rts.length) + stat('Time logged', mins ? hm(mins) : '—') + stat('XP earned', xp ? '+' + fmtN(xp) : '—') + '</dl>' +
       (list ? '<ul class="dr-list">' + list + '</ul>' : '') +
-      (rts.length ? '<div class="case-sec"><div class="lbl">Standing orders kept</div><div class="chips">' + rts.map(function (o) { return '<span class="chip t5">✓ ' + esc(o.title) + '</span>'; }).join('') + '</div></div>' : '') +
+      (rts.length ? '<div class="case-sec"><div class="lbl">Recurring ops done</div><div class="chips">' + rts.map(function (o) { return '<span class="chip t5">✓ ' + esc(o.title) + '</span>'; }).join('') + '</div></div>' : '') +
       (routes.length ? '<p class="hint" style="margin:0">' + routes.length + ' infiltration route' + (routes.length === 1 ? '' : 's') + ' completed.</p>' : '') +
       '<div class="dr-nav"><button class="btn sm" type="button" data-act="day" data-v="' + prev + '">← PREV DAY</button>' + (next <= D.todayK ? '<button class="btn sm" type="button" data-act="day" data-v="' + next + '">NEXT DAY →</button>' : '') + '</div></div></div>';
   }
@@ -5366,9 +5359,9 @@ function modalHTML(D) {
   if (m === 'restore' && ui.restore) return restoreModalHTML();
   if (m === 'away' && ui.away) {
     const a = ui.away;
-    return '<div class="mod" role="dialog" aria-modal="true" aria-labelledby="aw-t"><div class="mcard"><div><div class="eyebrow">Debrief required</div><h2 class="mtitle" id="aw-t">WINDOW CLOSED OFF-SCREEN</h2></div>' +
-      '<p>Your ' + a.mins + '-minute window on <b>' + esc(a.title) + '</b> ended at ' + dtg(a.end) + ' while this terminal was closed. Did you work it?</p>' +
-      '<div class="row"><button class="btn solid" type="button" data-act="away-log">YES, LOG THE BLOCK</button><button class="btn" type="button" data-act="away-discard">NO, DISCARD</button></div></div></div>';
+    return '<div class="mod" role="dialog" aria-modal="true" aria-labelledby="aw-t"><div class="mcard"><div><div class="eyebrow">While you were away</div><h2 class="mtitle" id="aw-t">YOUR TIMER ENDED</h2></div>' +
+      '<p>Your ' + a.mins + '-minute focus timer on <b>' + esc(a.title) + '</b> ended at ' + dtg(a.end) + ' while the app was closed. Did you work on it?</p>' +
+      '<div class="row"><button class="btn solid" type="button" data-act="away-log">YES, LOG IT</button><button class="btn" type="button" data-act="away-discard">NO, DON\'T LOG IT</button></div></div></div>';
   }
   return '';
 }
@@ -5381,7 +5374,7 @@ function bannerHTML() {
     return '<div class="banner"><div class="wrap">' + (off ? 'NO CONNECTION · Keep working. ' : 'RECONNECTING · ') + (n ? n + (n === 1 ? ' change is' : ' changes are') + ' saved on this device and will sync automatically.' : 'New changes save on this device until you are back.') + '</div></div>';
   }
   if (S.mode !== 'local' || S.why === 'app') return '';
-  return '<div class="banner"><div class="wrap">' + (S.why === 'guest' ? 'GUEST TERMINAL · This HQ belongs to another agent. Your progress saves in this browser only.' : 'OFFLINE TERMINAL · Progress saves in this browser only.') + '</div></div>';
+  return '<div class="banner"><div class="wrap">' + (S.why === 'guest' ? 'GUEST COPY · This HQ belongs to another agent. Your progress saves in this browser only.' : 'OFFLINE · Progress saves in this browser only.') + '</div></div>';
 }
 
 /* ================= RENDER ================= */
@@ -5437,7 +5430,7 @@ function updateTimer() {
   const dg = document.getElementById('digits'); if (dg) dg.textContent = fmtMS(rem);
   const mt = document.getElementById('mini-t'); if (mt) mt.textContent = fmtMS(rem);
   const sc = document.querySelector('.scope'); if (sc) sc.classList.toggle('final', rem > 0 && rem < 60000);
-  document.title = fmtMS(rem) + (a.kind === 'break' ? ' · STAND DOWN' : ' · OP WINDOW');
+  document.title = fmtMS(rem) + (a.kind === 'break' ? ' · BREAK' : ' · FOCUS TIMER');
 }
 /* Voice cues fire only when the countdown crosses the mark during this page's life, never in a burst after a reload. */
 let cueLast = null;
@@ -5481,7 +5474,7 @@ function tick() {
 
 /* ================= EVENTS ================= */
 function closeModal() {
-  if (ui.modal === 'triage') { ui.triage = null; ui.modal = null; const n = derive().open[0].length; if (n) toast('Triage paused', n + ' still unsorted. Resume from the OPS board.', 'info'); render(); return; }
+  if (ui.modal === 'triage') { ui.triage = null; ui.modal = null; const n = derive().open[0].length; if (n) toast('Sorting paused', n + ' still unsorted. Resume from the OPS board.', 'info'); render(); return; }
   if (ui.modal === 'settings') { ui.purgeOpen = false; ui.purgeText = ''; }
   if (ui.modal === 'restore') ui.restore = null;
   if (ui.modal === 'courses') ui.crsDraft = null;
@@ -5523,7 +5516,7 @@ document.addEventListener('click', function (ev) {
     case 'case': ui.caseBack = ui.modal === 'day' ? ui.dayK : null; ui.caseId = id; ui.modal = 'case'; render(); break;
     case 'db-mins': if (ui.debrief) { ui.debrief.mins = Number(v); ui.debrief.custom = ''; render(); } break;
     case 'db-edit': { const op = S.ops[id]; if (op) { const db = op.debrief || {}, pre = [15, 30, 60, 120, 180, 300].indexOf(db.mins) >= 0; ui.debrief = { id: id, note: db.note || '', mins: pre ? db.mins : null, custom: db.mins && !pre ? String(db.mins) : '' }; ui.modal = 'debrief'; render(); } break; }
-    case 'db-save': if (ui.debrief) { const d = ui.debrief, op = S.ops[d.id]; if (op) { const mins = d.custom ? clampInt(d.custom, 1, 6000, 0) : d.mins; const note = String(d.note || '').trim().slice(0, 2000); saveOp(Object.assign({}, op, { debrief: { note: note, mins: mins || null, at: Date.now() } })); toast('Debrief filed', (mins ? hm(mins) + ' logged' : 'No time logged') + ' · Operation ' + op.code, 'good'); } ui.debrief = null; ui.modal = ui.promoQueued ? 'promo' : null; ui.promoQueued = false; render(); } break;
+    case 'db-save': if (ui.debrief) { const d = ui.debrief, op = S.ops[d.id]; if (op) { const mins = d.custom ? clampInt(d.custom, 1, 6000, 0) : d.mins; const note = String(d.note || '').trim().slice(0, 2000); saveOp(Object.assign({}, op, { debrief: { note: note, mins: mins || null, at: Date.now() } })); toast('Debrief saved', (mins ? hm(mins) + ' logged' : 'No time logged') + ' · Operation ' + op.code, 'good'); } ui.debrief = null; ui.modal = ui.promoQueued ? 'promo' : null; ui.promoQueued = false; render(); } break;
     case 'set-debrief': if (ui.settings) { ui.settings.debrief = v === 'on'; render(); } break;
     case 'fullscreen': {
       const fail = function () { toast('Full screen is blocked here', 'Press F11 in your browser instead.', 'warn'); };
@@ -5546,9 +5539,9 @@ document.addEventListener('click', function (ev) {
     case 'rt-done': rtToggle(id); break;
     case 'rt-mode': if (ui.edit) { const e = ui.edit; e.rtPick = v === 'pick'; e.repeat = v === 'no' ? null : v === 'all' ? { days: [0, 1, 2, 3, 4, 5, 6] } : v === 'wk' ? { days: [1, 2, 3, 4, 5] } : { days: (e.repeat && e.repeat.days) || [] }; render(); } break;
     case 'rt-day': if (ui.edit) { const e = ui.edit, x = Number(v), d = ((e.repeat && e.repeat.days) || []).slice(), i = d.indexOf(x); if (i >= 0) d.splice(i, 1); else d.push(x); e.repeat = { days: d }; e.rtPick = true; render(); } break;
-    case 'tri-routine': { const tr = ui.triage, op = tr && S.ops[tr.queue[tr.i]]; if (op) saveOp(Object.assign({}, op, { repeat: { days: [0, 1, 2, 3, 4, 5, 6] }, res: tr.res, autoTier: false })); toast('Standing order filed', op ? op.title : '', 'good'); triageNext(); break; }
+    case 'tri-routine': { const tr = ui.triage, op = tr && S.ops[tr.queue[tr.i]]; if (op) saveOp(Object.assign({}, op, { repeat: { days: [0, 1, 2, 3, 4, 5, 6] }, res: tr.res, autoTier: false })); toast('Recurring op added', op ? op.title : '', 'good'); triageNext(); break; }
     case 'finish-early': { const a = S.hq && S.hq.active; if (!a) break; completing = a.start; Sfx.silence(); Sfx.ambientStop(); releaseWake(); patchHQ({ active: null }); ui.minimized = false; if (a.opId && S.ops[a.opId]) closeOp(a.opId); else render(); break; }
-    case 'sg-add': { const x = (S.sugg || []).find(function (y) { return y.id === id; }); if (x) { const op = newOp(String(x.title).slice(0, 140), clampInt(x.tier, 0, 4, 0)); if (isDate(x.due)) op.due = x.due; saveOp(op); store.dropSugg(id); toast('Op filed · ' + TIERS[tierOf(op)].name, 'Operation ' + op.code, 'good'); render(); } break; }
+    case 'sg-add': { const x = (S.sugg || []).find(function (y) { return y.id === id; }); if (x) { const op = newOp(String(x.title).slice(0, 140), clampInt(x.tier, 0, 4, 0)); if (isDate(x.due)) op.due = x.due; saveOp(op); store.dropSugg(id); toast('Op added · ' + TIERS[tierOf(op)].name, 'Operation ' + op.code, 'good'); render(); } break; }
     case 'sg-drop': store.dropSugg(id); render(); break;
     case 'rem-link': { const op = S.ops[id], a = op && remAt(op); if (a) setTimeout(function () { const cur = S.ops[id]; if (cur) { saveOp(Object.assign({}, cur, { remLink: isoLocal(a) })); render(); } }, 400); break; }
     case 'rem-when': if (S.hq) { patchHQ({ remWhen: v }); remFail.clear(); scheduleRem(); render(); } break;
@@ -5584,7 +5577,7 @@ document.addEventListener('click', function (ev) {
     case 'edit-reroll': if (ui.edit) { ui.edit.code = codename(); render(); } break;
     case 'edit-save': editSave(); break;
     case 'shred':
-      if (ui.confirmShred === id) { const op = S.ops[id]; removeOp(id); ui.expanded = null; ui.edit = null; ui.confirmShred = null; Sfx.play('shred'); toast('Op shredded', op ? op.title : '', 'warn'); }
+      if (ui.confirmShred === id) { const op = S.ops[id]; removeOp(id); ui.expanded = null; ui.edit = null; ui.confirmShred = null; Sfx.play('shred'); toast('Op deleted', op ? op.title : '', 'warn'); }
       else { ui.confirmShred = id; Sfx.play('warn'); }
       render(); break;
     case 'close-op': closeOp(id); break;
@@ -5595,7 +5588,7 @@ document.addEventListener('click', function (ev) {
     case 'wp-next': routeAdvance(false); break;
     case 'wp-deploy': routeAdvance(true); startWindow(id, 10); break;
     case 'wp-breach': routeBreach(); break;
-    case 'route-abort': patchHQ({ route: null }); toast('Route aborted', 'Plot a new one any time.', 'warn'); render(); break;
+    case 'route-abort': patchHQ({ route: null }); toast('Route stopped', 'Plot a new one any time.', 'warn'); render(); break;
     case 'minimize': ui.minimized = true; Sfx.ui('min'); render(); break;
     case 'restore': ui.minimized = false; Sfx.ui('max'); render(); break;
     case 'again': { const sid = ui.secured && ui.secured.op, op = sid && S.ops[sid]; startWindow(op && op.status !== 'closed' ? sid : (D.rec ? D.rec.op.id : null), ui.mins); break; }
@@ -5614,7 +5607,7 @@ document.addEventListener('click', function (ev) {
     case 'set-save': settingsSave(); break;
     case 'purge-open': ui.purgeOpen = true; ui.purgeText = ''; render(); focusSoon('purge-in'); break;
     case 'purge-cancel': ui.purgeOpen = false; ui.purgeText = ''; render(); break;
-    case 'purge': if (ui.purgeText.trim().toUpperCase() === 'PURGE') purgeAll(); break;
+    case 'purge': if (ui.purgeText.trim().toUpperCase() === 'DELETE') purgeAll(); break;
     case 'promo-ok': ui.modal = null; ui.promo = 0; render(); break;
     case 'away-log': { const a = ui.away; ui.modal = null; ui.away = null; if (a) { completing = a.start; secureBlock(a, true); } else render(); break; }
     case 'away-discard': { const a = ui.away; ui.modal = null; ui.away = null; if (a && S.hq && S.hq.active && S.hq.active.start === a.start) patchHQ({ active: null }); render(); break; }
@@ -5706,7 +5699,7 @@ document.addEventListener('submit', function (ev) {
   saveOp(op);
   ui.draft.quick = '';
   Sfx.play('t' + op.tier);
-  toast('Op filed · ' + TIERS[op.tier].name, 'Operation ' + op.code, 'good');
+  toast('Op added · ' + TIERS[op.tier].name, 'Operation ' + op.code, 'good');
   render(); focusSoon('quick-in');
 });
 function onBind(ev) {
