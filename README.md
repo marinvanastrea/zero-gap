@@ -15,6 +15,8 @@ Open it once while online. After that it runs offline. Everyone who opens the li
 
 ## Tasks and setup
 
+Tasks are sorted by how they feel: **Urgent**, **Deadline**, **Admin** and **Fun**. New ones wait in **Unsorted**, and **Recurring** ones come back on the days you pick.
+
 On OPS, each task is one short row. Tap the circle to finish it, or the title to see details, edit it or do it now. HQ shows what to do next. Things you set up once (deadline alerts, the Proton Calendar import and Canvas course names) are in **Settings**.
 
 ## Why it matters
@@ -76,7 +78,7 @@ The app checks after every sync: when it opens, every 5 minutes while it is on s
 ```
 
 - Every op needs its own new `id`; a repeated id is ignored. An added task gets the id `cl` + the op id (for ids made of letters, digits, `-` and `_`).
-- `tier`: 0 Unsorted, 1 Urgent, 2 Deadline, 3 Admin, 4 Fun. The names work too.
+- `tier`: 0 Unsorted, 1 Urgent, 2 Deadline, 3 Admin, 4 Fun. The names work too, and so do the names used before v1.10.0 (Critical, Countdown, Grunt Work, Sandbox, Intake).
 - `fields` can hold `title`, `tier`, `due`, `notes` and `done`. An empty `due` clears it.
 - Ops that make no sense (no title, unknown task) are skipped, removed, and mentioned in a toast.
 - When adding an op, send the file's current `sha`, so an update from the app is never overwritten.
