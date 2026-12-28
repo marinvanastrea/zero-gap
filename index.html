@@ -988,6 +988,19 @@ a.gr-row:hover,a.gr-row:focus-visible{box-shadow:inset 0 0 0 1px var(--hud-dim)}
 .audio-sec .remset{padding:0;border:0}
 .remset .seg button{flex:1 1 auto;padding:0 6px;letter-spacing:0}
 .colempty.slim{padding:2px 0;border:0;color:var(--dim)}
+.find{display:grid;gap:12px;padding:12px}
+.hq>.find,.hq>.found{grid-column:1/-1;order:0}
+.find .chipbtn{min-height:44px}
+.chipbtn.ord{color:var(--bone)}
+.chipbtn.ord[aria-pressed="true"]{background:var(--hud);color:var(--hud-ink)}
+.op-cat{color:var(--tc)}
+.found-done{margin-top:16px}
+.found-old{list-style:none;margin:0;padding:0}
+.found-old li{display:flex;align-items:center;gap:12px;color:var(--dim);font-size:13px}
+.found-old button{flex:1;min-width:0;min-height:44px;text-align:left;color:var(--dim);overflow-wrap:anywhere}
+.found-old span{flex:none}
+.intel li{display:block;padding:0}
+.in-go{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:44px;padding:10px 12px;text-align:left}
 .ops-head{flex-wrap:nowrap;align-items:center}
 .ops-head .vhead-t{flex:1 1 auto}
 .ops-head .vhead-a{flex:none;flex-direction:column}
@@ -1203,6 +1216,7 @@ const ui = {
   tab: tabFromHash(), mins: 15, minimized: false, overlay: null, secured: null, breakOp: null,
   modal: null, away: null, awaySeen: null, promo: 0,
   draft: { quick: '', quickTier: 0, dump: '' },
+  find: { q: '', cat: null, sort: '', open: false },
   edit: null, expanded: null, openRow: null, quickOpen: false, confirmShred: null, showArchive: false,
   triage: null, infil: { pos: null, target: null },
   enroll: { callsign: '', quota: 4, sugg: pickSuggestions() },
@@ -3156,7 +3170,7 @@ function offlineSettingsHTML() {
 /* ================= STANDALONE APP (installable, offline, data on this device) ================= */
 /* The same page runs as a home-screen app from GitHub Pages. There it saves on the device, works with no
    internet (service worker), and picks up new versions when online. Bump APP_VERSION here and VERSION in sw.js together. */
-const APP_VERSION = '1.12.0';
+const APP_VERSION = '1.13.0';
 const APP_URL = 'https://marinvanastrea.github.io/zero-gap/';
 const BACKUP_KEY = 'zerogap.lastbackup';
 function inClaude() { return !!(window.claude && typeof window.claude.use === 'function'); }
@@ -5306,6 +5320,7 @@ function viewLoading() {
 }
 function viewHQ(D) {
   if (!S.ready) return viewLoading();
+  if (findOn()) return '<div class="hq">' + findHTML(D) + '</div>';
   const hq = S.hq || {}, now = new Date(), left = Math.max(0, D.quota - D.doneToday.length);
   const you = '<section class="panel a-you" aria-label="Today"><div class="you-h"><div><div class="lbl">' + DOW[now.getDay()] + ' ' + now.getDate() + ' ' + MON[now.getMonth()] + '</div><h1 class="you-t">' + greeting() + (hq.callsign ? ', ' + esc(niceName(hq.callsign)) : '') + '</h1></div>' +
     '<div class="you-n"><b>' + D.doneToday.length + '</b><span>/ ' + D.quota + ' today</span></div></div>' +
@@ -5333,12 +5348,58 @@ function viewHQ(D) {
     const list = D.open[t], T = TIERS[t];
     let note = list.length ? esc(list[0].title) : 'Clear';
     if (t === 2 && list.length && list[0].due) note = tminus(list[0].due) + ' · ' + esc(list[0].title);
-    return '<li class="' + T.key + '"><span class="chip">' + T.name + '</span><span class="note">' + note + '</span><span class="n">' + list.length + '</span></li>';
+    return '<li class="' + T.key + '"><button type="button" class="in-go" data-act="find-tier" data-v="' + t + '" aria-label="Show ' + T.name + ', ' + list.length + (list.length === 1 ? ' op' : ' ops') + '"><span class="chip">' + T.name + '</span><span class="note">' + note + '</span><span class="n">' + list.length + '</span></button></li>';
   }).join('');
   const ns = (S.sugg || []).length;
   const intel = '<section class="panel a-intel" aria-label="Board"><div class="ph"><span class="ph-t">Board</span><a class="link ph-m" href="#ops">OPEN BOARD →</a></div><ul class="intel">' + rows + '</ul>' + (D.open[0].length ? '<button class="btn amber" type="button" data-act="triage">SORT ' + D.open[0].length + ' NEW</button>' : '') +
     (ns ? '<a class="btn hud" href="#ops">REVIEW ' + ns + ' CLAUDE TIP' + (ns === 1 ? '' : 'S') + '</a>' : '') + '</section>';
-  return '<div class="hq"><div class="hq-col">' + you + deploy + planPanelHTML() + notesPanelHTML() + '</div><div class="hq-col">' + intel + feedPanelHTML(D) + schedPanelHTML() + gradesPanelHTML() + newsPanelHTML() + '</div></div>';
+  return '<div class="hq">' + findHTML(D) + '<div class="hq-col">' + you + deploy + planPanelHTML() + notesPanelHTML() + '</div><div class="hq-col">' + intel + feedPanelHTML(D) + schedPanelHTML() + gradesPanelHTML() + newsPanelHTML() + '</div></div>';
+}
+/* ================= FIND ================= */
+/* One search bar on HQ and OPS. While a search, category or order is on, the results replace the rest of the screen.
+   Results are the normal task rows, so the circle finishes a task right there. Nothing here is saved or synced. */
+const FIND_ORDER = [1, 2, 3, 4, 0, 5];
+const FIND_SORTS = [['', 'CATEGORY'], ['due', 'DUE DATE'], ['easy', 'EASIEST'], ['new', 'NEWEST']];
+const FIND_MAX = 60;
+function findOn() { const F = ui.find; return !!(F.q.trim() || F.cat !== null || F.sort); }
+function findReset() { ui.find = { q: '', cat: null, sort: '', open: false }; }
+function findNorm(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019']/g, '').toLowerCase(); }
+/* 2 = every word is in the title or course name, 1 = some words are only in the notes, 0 = no match. */
+function findScore(op, words) {
+  if (!words.length) return 2;
+  const main = findNorm(opLabel(op)), all = main + ' ' + findNorm(op.notes);
+  if (words.every(function (w) { return main.indexOf(w) >= 0; })) return 2;
+  return words.every(function (w) { return all.indexOf(w) >= 0; }) ? 1 : 0;
+}
+function findResults(D) {
+  const F = ui.find, words = findNorm(F.q).split(/\s+/).filter(Boolean), counts = {}, hits = [];
+  FIND_ORDER.forEach(function (t) {
+    counts[t] = 0;
+    (t === 5 ? D.routines : D.open[t]).forEach(function (op) {
+      const n = findScore(op, words); if (!n) return;
+      counts[t]++;
+      if (F.cat === null || F.cat === t) hits.push({ op: op, n: n, i: hits.length });
+    });
+  });
+  const by = F.sort === 'due' ? dueSort : F.sort === 'easy' ? byEase : F.sort === 'new' ? function (a, b) { return byCreated(b, a); } : function () { return 0; };
+  hits.sort(function (a, b) { return b.n - a.n || by(a.op, b.op) || a.i - b.i; });
+  const done = words.length ? D.closed.filter(function (o) { return (F.cat === null || F.cat === (o.tier || 0)) && findScore(o, words); }) : [];
+  return { list: hits.map(function (h) { return h.op; }), counts: counts, done: done };
+}
+function findHTML(D) {
+  const F = ui.find, on = findOn(), R = findResults(D), set = F.cat !== null || F.sort;
+  let h = '<section class="panel find" id="find" role="search" aria-label="Find an op"><div class="quick-row"><label class="sr" for="find-q">Find an op</label><input class="inp" id="find-q" type="search" enterkeyhint="search" data-bind="find.q" data-live="1" maxlength="80" placeholder="Find an op" value="' + esc(F.q) + '" autocomplete="off">' +
+    '<button class="btn' + (set ? ' hud' : '') + '" type="button" data-act="find-open" aria-expanded="' + F.open + '">FILTER</button></div>';
+  if (F.open) h += '<div class="field"><span>Category</span><div class="chips" role="group" aria-label="Category">' + FIND_ORDER.map(function (t) { return '<button type="button" class="chipbtn ' + TIERS[t].key + '" data-act="find-cat" data-v="' + t + '" aria-pressed="' + (F.cat === t) + '">' + TIERS[t].name + ' ' + R.counts[t] + '</button>'; }).join('') + '</div></div>' +
+    '<div class="field"><span>Order by</span><div class="chips" role="group" aria-label="Order by">' + FIND_SORTS.map(function (x) { return '<button type="button" class="chipbtn ord" data-act="find-sort" data-v="' + x[0] + '" aria-pressed="' + (F.sort === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>';
+  h += '</section>';
+  if (!on) return h;
+  const n = R.list.length, what = n + (F.cat === null ? '' : ' ' + TIERS[F.cat].name) + (n === 1 ? ' op' : ' ops'), sorted = FIND_SORTS.find(function (x) { return x[0] === F.sort; });
+  h += '<section class="panel found"><div class="ph"><span class="ph-t" role="status">' + what + (F.sort ? ' · by ' + sorted[1] : '') + '</span><button class="link ph-m" type="button" data-act="find-clear">CLEAR</button></div>';
+  if (n) h += '<div class="cards">' + R.list.slice(0, FIND_MAX).map(function (o) { return opCardHTML(o, D); }).join('') + '</div>' + (n > FIND_MAX ? '<p class="hint">Showing the first ' + FIND_MAX + '. Type a word to narrow it down.</p>' : '');
+  else h += '<p class="ag-empty">' + (F.q.trim() ? 'No open ops match. Try a shorter word' + (F.cat === null ? '.' : ', or tap CLEAR to search every category.') : 'Nothing here.') + '</p>';
+  if (R.done.length) h += '<div class="lbl found-done">Already done · ' + R.done.length + '</div><ul class="found-old">' + R.done.slice(0, 3).map(function (o) { return '<li><button type="button" class="case-link" data-act="case" data-id="' + o.id + '">' + esc(opLabel(o)) + '</button><span>' + (o.closedAt ? shortDay(dayKey(o.closedAt)) : '') + '</span></li>'; }).join('') + '</ul>';
+  return h + '</section>';
 }
 function dueHTML(op) {
   if (!op.due) return '';
@@ -5349,7 +5410,7 @@ function opCardHTML(op, D) {
   if (op.repeat) return rtCardHTML(op, D);
   const T = TIERS[tierOf(op)], open = ui.expanded === op.id, mini = planMini(op);
   const check = '<button type="button" class="op-chk" data-act="close-op" data-id="' + op.id + '" aria-label="Done: ' + esc(op.title) + '"><i></i></button>';
-  const sub = dueHTML(op) + (op.course ? '<span>' + esc(courseLabel(op.course)) + '</span>' : '') + (mini ? '<span class="mini-dl">MINI · ' + esc(shortDay(mini).toUpperCase()) + '</span>' : '');
+  const sub = (findOn() ? '<span class="op-cat">' + T.name + '</span>' : '') + dueHTML(op) + (op.course ? '<span>' + esc(courseLabel(op.course)) + '</span>' : '') + (mini ? '<span class="mini-dl">MINI · ' + esc(shortDay(mini).toUpperCase()) + '</span>' : '');
   return '<article class="op ' + T.key + (open ? ' editing' : '') + '">' + rowHTML(op, check, sub,
     '<div class="op-top">' + payPill(op) + '</div><button type="button" class="pay-line" data-act="why-edit" data-id="' + op.id + '">' + esc(whyOf(op).text) + '</button>' + (op.notes ? '<p class="opnote">' + esc(op.notes) + '</p>' : '') + '<div class="opmeta">' + resHTML(op.res || 3) + winHTML(op, D) + '</div>' +
     '<div class="opact"><button class="btn sm hud" type="button" data-act="pick-op" data-id="' + op.id + '">DO NOW</button><button class="btn sm" type="button" data-act="past" data-id="' + op.id + '">DONE EARLIER</button>' + remBtnHTML(op) + '<button class="btn sm" type="button" data-act="edit" data-id="' + op.id + '" aria-expanded="' + open + '">' + (open ? 'CANCEL' : 'EDIT') + '</button></div>') + '</article>';
@@ -5367,6 +5428,12 @@ function editHTML() {
     (e.src === 'canvas' ? '<div class="field"><span>Source</span><p class="srcnote">Pulled from Canvas' + (e.course ? ' · ' + esc(courseLabel(e.course)) : '') + '. ' + (e.autoTier !== false ? 'The category follows the due date until you pick one.' : 'You picked the category.') + '</p>' + (/^https:\/\//.test(e.link || '') ? '<a class="link" href="' + esc(e.link) + '" target="_blank" rel="noopener">' + (/calendar\.google\.com/.test(e.link) ? 'OPEN IN GOOGLE CALENDAR ↗' : 'OPEN IN CANVAS ↗') + '</a>' : '') + '</div>' : '') +
     '<div class="row"><button class="btn sm solid" type="button" data-act="edit-save">SAVE</button><button class="btn sm danger" type="button" data-act="shred" data-id="' + e.id + '">' + (ui.confirmShred === e.id ? 'TAP AGAIN TO DELETE' : 'DELETE') + '</button></div></div>';
 }
+/* Enter puts the phone keyboard away so the results are visible. */
+document.addEventListener('keydown', function (ev) {
+  if (!ev.target || ev.target.id !== 'find-q' || ev.isComposing) return;
+  if (ev.key === 'Enter') { ev.preventDefault(); ev.target.blur(); }
+  else if (ev.key === 'Escape' && findOn()) { ev.preventDefault(); ev.stopImmediatePropagation(); findReset(); render(); }
+});
 /* The category buttons show once you start typing a task, so the list starts higher. */
 document.addEventListener('focusin', function (ev) { if (ev.target && ev.target.id === 'quick-in' && !ui.quickOpen) { ui.quickOpen = true; render(); } });
 function viewOps(D) {
@@ -5374,6 +5441,7 @@ function viewOps(D) {
   const n0 = D.open[0].length, any = [1, 2, 3, 4].some(function (t) { return D.open[t].length; });
   const head = '<div class="vhead ops-head"><div class="vhead-t"><div class="eyebrow">Station 02 // Sprint board</div><h1 class="vt">OPS BOARD</h1>' + (any ? '' : '<p class="vsub">Sorted by how each op feels, not what it is. Warm up in Fun or Admin, then move to Urgent.</p>') + '</div>' +
     '<div class="vhead-a"><button class="btn amber" type="button" data-act="dump">BRAIN DUMP</button>' + (n0 ? '<button class="btn hud" type="button" data-act="triage">SORT ' + n0 + '</button>' : '') + '</div></div>';
+  if (findOn()) return '<div class="view">' + head + findHTML(D) + '</div>';
   const qt = ui.draft.quickTier || 0;
   const quick = '<form class="panel quick" id="quickf" autocomplete="off"><div class="field"><label for="quick-in">New op</label><div class="quick-row"><input class="inp" id="quick-in" data-bind="draft.quick" maxlength="140" placeholder="What needs doing?" value="' + esc(ui.draft.quick) + '"><button class="btn solid" type="submit">ADD</button></div></div>' +
     (!(ui.quickOpen || qt || ui.draft.quick) ? '' : '<div class="chips" role="group" aria-label="Category">' + [0, 1, 2, 3, 4, 5].map(function (t) { return '<button type="button" class="chipbtn ' + TIERS[t].key + '" data-act="quick-tier" data-v="' + t + '" aria-pressed="' + (qt === t) + '">' + TIERS[t].name + '</button>'; }).join('') + '</div>') + '</form>';
@@ -5384,7 +5452,7 @@ function viewOps(D) {
       (list.length ? list.map(function (o) { return opCardHTML(o, D); }).join('') : '<div class="colempty' + (any ? ' slim' : '') + '">' + (t === 1 ? 'No fires. Good.' : 'Nothing here.') + '</div>') + '</div></section>';
   }).join('');
   const arch = D.closed.length ? '<section class="panel"><div class="ph"><span class="ph-t">Archive · ' + D.closed.length + ' closed</span><button class="link ph-m" type="button" data-act="archive">' + (ui.showArchive ? 'HIDE' : 'SHOW') + '</button></div>' + (ui.showArchive ? '<div class="archive">' + D.closed.slice(0, 40).map(archRowHTML).join('') + '</div>' : '') + '</section>' : '';
-  return '<div class="view">' + head + suggHTML() + quick + intake + rtPanelHTML(D) + '<div class="board">' + cols + '</div>' + arch + '</div>';
+  return '<div class="view">' + head + findHTML(D) + suggHTML() + quick + intake + rtPanelHTML(D) + '<div class="board">' + cols + '</div>' + arch + '</div>';
 }
 function archRowHTML(op) {
   const x = closeXP(op), db = op.debrief || {};
@@ -5939,7 +6007,7 @@ document.addEventListener('click', function (ev) {
     case 'rem-auto': if (S.hq) { patchHQ({ remAuto: !remCfg().auto }); remFail.clear(); scheduleRem(); render(); } break;
     case 'mins': ui.mins = Number(v) === 10 ? 10 : 15; render(); break;
     case 'pick': ui.modal = 'pick'; render(); break;
-    case 'pick-op': ui.pinned = id || null; ui.pinWhy = 'Your call. Start with the smallest piece.'; ui.modal = null; if (ui.tab !== 'hq') location.hash = 'hq'; else render(); break;
+    case 'pick-op': findReset(); ui.pinned = id || null; ui.pinWhy = 'Your call. Start with the smallest piece.'; ui.modal = null; if (ui.tab !== 'hq') location.hash = 'hq'; else render(); break;
     case 'dump': ui.modal = 'dump'; render(); focusSoon('dump-text'); break;
     case 'dump-save': dumpSave(); break;
     case 'triage': openTriage(D); break;
@@ -5958,6 +6026,11 @@ document.addEventListener('click', function (ev) {
     case 'ann-open': ui.annOpen = ui.annOpen === id ? null : id; if (ui.annOpen) annMarkSeen(id); render(); break;
     case 'ann-all': ui.annAll = !ui.annAll; render(); break;
     case 'crs-save-all': coursesSave(); break;
+    case 'find-open': ui.find.open = !ui.find.open; render(); break;
+    case 'find-cat': ui.find.cat = ui.find.cat === Number(v) ? null : Number(v); render(); break;
+    case 'find-sort': ui.find.sort = v; render(); break;
+    case 'find-tier': findReset(); ui.find.cat = Number(v); ui.find.open = true; render(); window.scrollTo(0, 0); break;
+    case 'find-clear': findReset(); render(); window.scrollTo(0, 0); break;
     case 'quick-tier': ui.draft.quickTier = Number(v); Sfx.ui('t' + v); render(); break;
     case 'row': if (ui.expanded !== id) { ui.openRow = ui.openRow === id ? null : id; render(); } break;
     case 'edit':
@@ -6134,7 +6207,7 @@ document.addEventListener('keyup', function (ev) { if ((ev.key === ' ' || ev.key
 window.addEventListener('hashchange', function () { ui.quickOpen = false;
   const t = tabFromHash();
   if (t === ui.tab) return;
-  ui.tab = t;
+  ui.tab = t; findReset();
   if (t !== 'anchor') Sfx.ui('tab');
   if (t === 'infil' && !ui.infil.target && lastD) ui.infil.target = infilTargetId(lastD);
   render(); window.scrollTo(0, 0);
