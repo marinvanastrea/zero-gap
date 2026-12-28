@@ -25,7 +25,15 @@ On OPS, each task is one short row. Tap the circle to finish it, or the title to
 
 Every op shows which part of your life it moves forward (School, Career, Money, Health, Home, People, Peace of mind), how big a win it is, and what finishing it does for you. Suggestions come from the title, offline; tap one to make it yours. LEDGER adds up your results per area each week and compares them to last week.
 
-## FLEX: stretch routines
+## DAILY: everyday routines
+
+The DAILY tab holds small routines that look after you. Each is one card with a START button and its own page: stretching and brushing your teeth for now, with room for more such as chores.
+
+### Brushing your teeth
+
+A two-minute guide with a 3D picture of the teeth and brush for each step, spoken cues, and MORNING and NIGHT ticks if you would rather brush without it. The page also shows the technique step by step (from the American Dental Association and the NHS) and four toothpaste picks with their ingredients, the fluoride trade-off and sources. The picks were checked in December 2026; check them again before changing `PASTES` in `index.html`.
+
+### Stretch routines
 
 Eight guided routines, 3 to 5 minutes each: morning wake-up, desk reset, hands & wrists, neck & shoulders, lower back, hips & legs, bedtime wind-down and a quick reset. Each stretch has a 3D body figure that eases into the pose during GET READY, holds it with you, mirrors for the other side, and glows orange where you should feel it. A ring timer counts each hold, and spoken cues name every stretch and tell you when to switch sides, so you can keep your eyes off the screen. Works offline.
 
