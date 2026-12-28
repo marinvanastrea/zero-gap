@@ -19,6 +19,8 @@ Tasks are sorted by how they feel: **Urgent**, **Deadline**, **Admin** and **Fun
 
 On OPS, each task is one short row. Tap the circle to finish it, or the title to see details, edit it or do it now. HQ shows what to do next. Things you set up once (deadline alerts, the Proton Calendar import and Canvas course names) are in **Settings**.
 
+**Find an op** sits at the top of HQ and OPS. Type any part of a task, course or note, and finish the task right from the results. **FILTER** narrows by category or changes the order (due date, easiest, newest). Tapping a category on the HQ board shows just that category. Searches and filters are never saved or synced.
+
 **Settings → Theme on this device** switches between dark (the default), light, and matching the device. The choice stays on that device and is not synced.
 
 ## Why it matters
