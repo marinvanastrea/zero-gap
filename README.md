@@ -21,7 +21,7 @@ On OPS, each task is one short row. Tap the circle to finish it, or the title to
 
 **Find an op** sits at the top of HQ and OPS. Type any part of a task, course or note, and finish the task right from the results. **FILTER** narrows by category or changes the order (due date, easiest, newest). Tapping a category on the HQ board shows just that category. Searches and filters are never saved or synced.
 
-**Settings → Theme on this device** switches between dark (the default), light, and matching the device. The choice stays on that device and is not synced.
+**Settings → Theme on this device** switches between navy (the default), black (true black for OLED screens), forest, plum, light, and matching the device. Matching uses light, or the last dark theme picked. The choice stays on that device and is not synced.
 
 ## Why it matters
 
