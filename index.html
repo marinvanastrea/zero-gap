@@ -110,7 +110,7 @@ body.has-mini #app{padding-bottom:calc(156px + env(safe-area-inset-bottom,0px))}
 .tab[aria-current="page"]{color:var(--hud)}
 .tab[aria-current="page"]::after{content:"";position:absolute;left:50%;top:0;width:30px;height:2px;margin-left:-15px;background:var(--hud);box-shadow:0 0 12px var(--hud)}
 .tab-n{position:absolute;top:6px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;background:var(--t2);color:#1b1100;font:700 9.5px/17px var(--f-mono);letter-spacing:0;text-align:center}
-.tabs-bottom{position:fixed;left:0;right:0;bottom:0;z-index:35;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(7,9,12,.96);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.tabs-bottom{position:fixed;left:0;right:0;bottom:0;z-index:35;display:grid;grid-template-columns:repeat(6,1fr);background:rgba(7,9,12,.96);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 @media (min-width:900px){
   .tabs-top{display:flex;gap:4px;margin-left:24px;align-self:stretch}
   .tabs-top .tab{flex-direction:row;gap:8px;min-height:0;padding:0 14px;font-size:12px}
@@ -1187,6 +1187,7 @@ const ICON = {
   daily: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   teeth: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.2c-1.6-1.3-3.2-1.9-4.8-1.7C4.700 3.800 3.500 6 3.700 8.700c.2 2.500 1.200 3.700 1.700 6 .4 2.100.6 6 2.500 6 2 0 1.700-5.700 4.100-5.700s2.100 5.700 4.100 5.700c1.900 0 2.100-3.900 2.500-6 .5-2.300 1.500-3.500 1.700-6 .2-2.700-1-4.900-3.500-5.200-1.600-.2-3.200.4-4.800 1.700z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
   flex: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.3" r="2.2" fill="currentColor"/><path d="M4.5 3.5L12 9.2l7.5-5.7M12 9.2v6.3M12 15.5l-4.5 6M12 15.5l4.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  watch: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3.500 9h17M3.500 15h17"/></g></svg>',
   hq: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 1.5v5M12 17.5v5M1.5 12h5M17.5 12h5" stroke="currentColor" stroke-width="1.8"/></svg>',
   ops: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 5.5h7l2 2.2h10v12.8h-19z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 12h11M6.5 15.8h7" stroke="currentColor" stroke-width="1.8"/></svg>',
   infil: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 4.5h5v5h5v5h5v4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="19.5" cy="19.5" r="2.4" fill="currentColor"/></svg>',
@@ -1238,7 +1239,7 @@ function heatColor(h) {
 }
 function setPath(o, path, v) { const k = path.split('.'); let t = o; for (let i = 0; i < k.length - 1; i++) { if (t[k[i]] == null) t[k[i]] = {}; t = t[k[i]]; } t[k[k.length - 1]] = v; }
 function focusSoon(id) { setTimeout(function () { const el = document.getElementById(id); if (el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } } }, 60); }
-function tabFromHash() { const h = (location.hash || '').replace('#', ''); return ['hq', 'ops', 'infil', 'daily', 'flex', 'teeth', 'ledger', 'anchor'].indexOf(h) >= 0 ? h : 'hq'; }
+function tabFromHash() { const h = (location.hash || '').replace('#', ''); return ['hq', 'ops', 'infil', 'daily', 'flex', 'teeth', 'watch', 'ledger', 'anchor'].indexOf(h) >= 0 ? h : 'hq'; }
 function pickSuggestions() { return CALLSIGNS.slice().sort(function () { return Math.random() - .5; }).slice(0, 4); }
 
 /* ================= STATE ================= */
@@ -3201,7 +3202,7 @@ function offlineSettingsHTML() {
 /* ================= STANDALONE APP (installable, offline, data on this device) ================= */
 /* The same page runs as a home-screen app from GitHub Pages. There it saves on the device, works with no
    internet (service worker), and picks up new versions when online. Bump APP_VERSION here and VERSION in sw.js together. */
-const APP_VERSION = '1.14.0';
+const APP_VERSION = '1.15.0';
 const APP_URL = 'https://marinvanastrea.github.io/zero-gap/';
 const BACKUP_KEY = 'zerogap.lastbackup';
 function inClaude() { return !!(window.claude && typeof window.claude.use === 'function'); }
@@ -4315,6 +4316,38 @@ function viewDaily() {
   return '<div class="view"><div class="vhead"><div class="vhead-t"><div class="eyebrow">Station 05 // Daily life</div><h1 class="vt">DAILY</h1><p class="vsub">Small routines that look after you. Pick one and press start.</p></div></div><div class="dly">' + teeth + flex + '</div></div>';
 }
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && ui.brush && !ui.brush.done) { ui.brush.held = null; ui.brush.held = brushMs(); flexHush(); render(); } });
+
+/* ================= WORLD WATCH ================= */
+/* Lives in its own folder, world-watch/. Nothing in it loads until the WATCH tab opens. This is all the app gives it:
+   an empty box, the theme, pins kept in hq.watch with the other settings, and the owner's private text if there is any. */
+const WW = { api: null, loading: false, err: false };
+function viewWatch() { return !S.ready ? viewLoading() : '<div id="ww-host" class="view">' + (WW.api ? '' : '<div class="ww-host-wait">' + (WW.err ? '<p>World Watch needs a connection to load.</p><p style="margin-top:12px"><a class="btn hud" href="#watch" data-act="watch-retry">TRY AGAIN</a></p>' : 'Loading World Watch') + '</div>') + '</div>'; }
+function watchSync() {
+  const el = ui.tab === 'watch' && S.ready ? document.getElementById('ww-host') : null;
+  if (!el) { if (WW.api) WW.api.hide(); return; }
+  if (WW.api) { WW.api.show(el); const k = stable((S.hq && S.hq.watch) || {}); if (WW.pins !== k) { WW.pins = k; WW.api.refresh(); } return; }
+  if (WW.loading || WW.err) return;
+  WW.loading = true;
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'world-watch/world-watch.css?v=' + APP_VERSION;
+  const styled = new Promise(function (ok, no) { css.onload = ok; css.onerror = function () { css.remove(); no(new Error('styles')); }; });
+  document.head.appendChild(css);
+  Promise.all([import('./world-watch/world-watch.js?v=' + APP_VERSION + (WW.tries ? '-' + WW.tries : '')), styled]).then(function (m) {
+    WW.api = m[0].mount({
+      theme: figTheme,
+      getPins: function () { const p = S.hq && S.hq.watch && S.hq.watch.pins; return Array.isArray(p) ? p.filter(function (x) { return typeof x === 'string' && /^[ck]:./.test(x); }) : []; },
+      setPins: function (list) { if (!S.hq) return; const w = Object.assign({}, S.hq.watch, { pins: list, at: Date.now() }); WW.pins = stable(w); patchHQ({ watch: w }); },
+      loadPersonal: watchPersonal
+    });
+  }).catch(function (e) { WW.err = true; WW.tries = (WW.tries || 0) + 1; css.remove(); console.warn('[zerogap] world watch', e && e.message); }).then(function () { WW.loading = false; render(); });
+}
+/* The owner's own wording for "How it could affect you" is one more file in the private inbox repo. It is only read, only on
+   devices already connected to that repo, and never saved here. Everyone else gets the public text. */
+async function watchPersonal() {
+  const ic = inboxCfg(); if (!ic || !isApp()) return null;
+  const r = await ghFetch(ic, 'GET', ''); if (!r.ok || (await r.json()).private !== true) return null;
+  const f = await ghGet(ic, 'world-watch-personal.json');
+  return f ? JSON.parse(f.text) : null;
+}
 
 /* ================= DONE ON AN EARLIER DAY ================= */
 /* Forgot to mark something? Log it for the day it happened so today's count, streaks and weekly results stay true. */
@@ -5624,7 +5657,7 @@ function suggHTML() {
 }
 function tabsHTML(D) {
   const n0 = D ? D.open[0].length : 0;
-  return [['hq', 'HQ'], ['ops', 'OPS'], ['infil', 'INFIL'], ['daily', 'DAILY'], ['ledger', 'LEDGER']].map(function (t) {
+  return [['hq', 'HQ'], ['ops', 'OPS'], ['infil', 'INFIL'], ['daily', 'DAILY'], ['watch', 'WATCH'], ['ledger', 'LEDGER']].map(function (t) {
     return '<a class="tab" href="#' + t[0] + '"' + ((PAGES[ui.tab] || ui.tab) === t[0] ? ' aria-current="page"' : '') + '>' + ICON[t[0]] + '<span>' + t[1] + '</span>' + (t[0] === 'ops' && n0 ? '<span class="tab-n" aria-label="' + n0 + ' unsorted">' + n0 + '</span>' : '') + '</a>';
   }).join('');
 }
@@ -6169,7 +6202,7 @@ function render() {
   setHTML($('#tabs-top'), tabsHTML(D));
   setHTML($('#tabs-bottom'), tabsHTML(D));
   setHTML($('#banner'), bannerHTML());
-  setHTML(viewEl, ui.tab === 'ops' ? viewOps(D) : ui.tab === 'infil' ? viewInfil(D) : ui.tab === 'anchor' ? viewAnchor() : ui.tab === 'daily' ? viewDaily() : ui.tab === 'teeth' ? viewTeeth() : ui.tab === 'flex' ? viewFlex() : ui.tab === 'ledger' ? viewLedger(D) : viewHQ(D), scene);
+  setHTML(viewEl, ui.tab === 'ops' ? viewOps(D) : ui.tab === 'infil' ? viewInfil(D) : ui.tab === 'anchor' ? viewAnchor() : ui.tab === 'daily' ? viewDaily() : ui.tab === 'watch' ? viewWatch() : ui.tab === 'teeth' ? viewTeeth() : ui.tab === 'flex' ? viewFlex() : ui.tab === 'ledger' ? viewLedger(D) : viewHQ(D), scene);
   setHTML($('#ov'), overlayHTML(D), String(overlayType()) + (S.hq && S.hq.active ? S.hq.active.start : ''));
   setHTML($('#flexov'), ui.brush ? brushOverlayHTML() : flexOverlayHTML(), ui.brush ? 'brush' + ui.brush.done : ui.flex ? ui.flex.phase === 'done' : null);
   setHTML($('#anchorov'), urgeHTML(), ui.urge ? !!ui.urge.done : null);
@@ -6178,6 +6211,7 @@ function render() {
   setHTML($('#widget'), ui.widget ? widgetHTML(D) : '');
   document.body.classList.toggle('widget', !!ui.widget);
   document.body.classList.toggle('has-mini', !!(S.hq && S.hq.active && ui.minimized));
+  watchSync();
   Figs.queue(); figPlay(); toothPlay(); brushPaint();
   placeKeep(marks);
   if (wasWidget && !ui.widget && widgetY) window.scrollTo(0, widgetY);
@@ -6421,6 +6455,7 @@ document.addEventListener('click', function (ev) {
       else { ui.cal.del = id; calDelT = setTimeout(function () { ui.cal.del = null; scheduleRender(); }, 4000); }
       render(); break;
     }
+    case 'watch-retry': WW.err = false; render(); break;
     case 'anchor': if (ui.tab !== 'anchor') location.hash = 'anchor'; else render(); break;
     case 'urge': urgeOpen(); break;
     case 'urge-next': if (ui.urge && !ui.urge.done) { ui.urge.i = (ui.urge.i + 1) % ui.urge.deck.length; render(); } break;

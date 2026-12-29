@@ -1,0 +1,18 @@
+{
+  "help": "Add, change or remove feeds here. topic is Auto (sorted by keywords), Conflict, Cyber, Politics or Tech. country is optional: a two-letter code used when a story names no country.",
+  "feeds": [
+    { "name": "BBC World", "url": "https://feeds.bbci.co.uk/news/world/rss.xml", "topic": "Auto" },
+    { "name": "Al Jazeera", "url": "https://www.aljazeera.com/xml/rss/all.xml", "topic": "Auto" },
+    { "name": "The Guardian World", "url": "https://www.theguardian.com/world/rss", "topic": "Auto" },
+    { "name": "NPR World", "url": "https://feeds.npr.org/1004/rss.xml", "topic": "Auto" },
+    { "name": "Deutsche Welle", "url": "https://rss.dw.com/rdf/rss-en-world", "topic": "Auto" },
+    { "name": "BBC Latin America", "url": "https://feeds.bbci.co.uk/news/world/latin_america/rss.xml", "topic": "Auto" },
+    { "name": "InSight Crime", "url": "https://insightcrime.org/feed/", "topic": "Auto" },
+    { "name": "BleepingComputer", "url": "https://www.bleepingcomputer.com/feed/", "topic": "Cyber" },
+    { "name": "The Record", "url": "https://therecord.media/feed", "topic": "Cyber" },
+    { "name": "CyberScoop", "url": "https://cyberscoop.com/feed/", "topic": "Cyber", "country": "US" },
+    { "name": "Krebs on Security", "url": "https://krebsonsecurity.com/feed/", "topic": "Cyber" },
+    { "name": "BBC Technology", "url": "https://feeds.bbci.co.uk/news/technology/rss.xml", "topic": "Tech" },
+    { "name": "Rest of World", "url": "https://restofworld.org/feed/latest/", "topic": "Tech" }
+  ]
+}

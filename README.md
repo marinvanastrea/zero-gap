@@ -41,6 +41,12 @@ Eight guided routines, 3 to 5 minutes each: morning wake-up, desk reset, hands &
 
 INFIL routes add a quick stretch as a waypoint, and the 15-minute stand-down break offers the desk routine.
 
+## WATCH: World Watch
+
+A 3D globe of conflicts, geopolitics and cybersecurity news. Countries get a stronger color with more events, major conflicts have a pulsing red outline, and pins group together until you zoom in. Tap a country, pin or conflict to see its events and why it matters. The **Cyber** view lists the flaws CISA says attackers are using now.
+
+It lives in its own folder and nothing in it loads until the tab opens. See [`world-watch/README.md`](world-watch/README.md) for the sources, the files to edit by hand, and how the data stays up to date. It needs a connection; the rest of the app still works offline.
+
 ## This week: mini deadlines
 
 Each assignment due this week (from Canvas, or ops in the School area) gets one mini deadline: a single day from Monday to Friday, before the real deadline, to finish it in one go. Different assignments land on different days, bigger ones spread out first, so the work is scattered across the week instead of piling up on the weekend. Tick it on HQ when it's done (that closes the op). Unfinished ones move to today, and REPLAN rebuilds the rest of the week. Tap **DAY OFF** on any day (or **PLAN DAYS OFF** for holidays further ahead) and nothing gets planned there; anything already on it moves to other days before its deadline.
@@ -116,6 +122,7 @@ For every change, bump both version numbers together:
 | `manifest.webmanifest` | Name, colors and icons for installing |
 | `icons/` | Home-screen icons |
 | `fonts/` | The Exo 2 font (SIL Open Font License) |
+| `world-watch/` | The WATCH tab: globe, news data and the script that fetches it |
 | `sync-template/` | Files for your private sync repo, including the Canvas workflow |
 
 ## License

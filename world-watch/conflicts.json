@@ -1,0 +1,492 @@
+{
+  "help": "The conflicts to highlight. Edit by hand. outline = countries with the pulsing red line; countries = panels that show it; keywords = words that link events to it. forMe and future are analysis, not news. After you check a text, update \"reviewed\". This file is public: keep personal details out.",
+  "conflicts": [
+    {
+      "id": "ukraine",
+      "name": "Russia and Ukraine",
+      "countries": [
+        "UA",
+        "RU"
+      ],
+      "outline": [
+        "UA"
+      ],
+      "lat": 48.4,
+      "lng": 36,
+      "keywords": [
+        "Ukraine",
+        "Ukrainian",
+        "Kyiv",
+        "Zelensky"
+      ],
+      "now": "Full-scale war since 2022. Short holiday truces are agreed for Dec 31 to Jan 2 and Jan 6 to 8, and the Kremlin says no new peace talks are planned before 2027.",
+      "kind": "analysis",
+      "forMe": "Fighting here can move wheat, fertilizer and energy prices, which reach grocery and gas bills with a delay. Western agencies have warned of Russian state hackers going after routers and other critical infrastructure, and that keeps demand for network defenders high. Flights between the US and Asia or Eastern Europe can take longer because Russian and Ukrainian airspace is closed to many airlines.",
+      "future": "A lasting truce would shape borders and defense spending in Europe for years, and a failed one keeps millions of people from going home. Drone and cyber tactics tested here are already being copied elsewhere. The biggest spillover risk is an attack that hits a NATO country.",
+      "reviewed": "2026-12-29",
+      "sources": [
+        {
+          "title": "Al Jazeera, Dec 12",
+          "url": "https://www.aljazeera.com/news/2026/12/12/russia-ukraine-agree-holiday-ceasefire-will-it-hold"
+        },
+        {
+          "title": "CFR, Conflicts to Watch in 2027",
+          "url": "https://www.cfr.org/reports/conflicts-to-watch-in-2027"
+        }
+      ]
+    },
+    {
+      "id": "iran-gulf",
+      "name": "Iran, the US and the Gulf",
+      "countries": [
+        "IR",
+        "AE",
+        "OM",
+        "QA",
+        "BH",
+        "KW",
+        "IQ"
+      ],
+      "outline": [
+        "IR"
+      ],
+      "lat": 29.5,
+      "lng": 53,
+      "keywords": [
+        "Iran",
+        "Iranian",
+        "Hormuz",
+        "Tehran"
+      ],
+      "now": "A US and Israeli war with Iran began on Feb 28, 2026. Truces have not held, ships are still being hit near the Strait of Hormuz, and about 35 ships a day cross it with US help, down from about 138.",
+      "kind": "analysis",
+      "forMe": "This is the conflict most likely to show up at the gas pump: oil was near $90 a barrel on Dec 28, and US gas averaged $3.35 on Dec 24, 50 cents more than a year earlier. Costlier fuel also feeds into airfares, shipping and groceries. US agencies say Iran-linked hackers are targeting water, energy and government control systems, which raises demand for people who can protect them.",
+      "future": "Countries are likely to look for oil and gas routes that avoid Hormuz, and to hold bigger reserves. Attacks on industrial control systems may become a normal part of war. The conflict already reaches Lebanon, Yemen, Iraq and the Gulf states, so it could still widen.",
+      "reviewed": "2026-12-29",
+      "sources": [
+        {
+          "title": "Reuters via Investing.com, Dec 28",
+          "url": "https://www.investing.com/news/commodities-news/oil-falls-as-us-push-for-direct-talks-with-iran-reduces-middle-east-tensions-5104234"
+        },
+        {
+          "title": "Gulf News, Dec 28",
+          "url": "https://gulfnews.com/world/mena/usisrael-iran-war-10-things-uae-residents-need-to-know-today-dec-28-2026-1.500798058"
+        },
+        {
+          "title": "CSIS on the Iranian cyber threat",
+          "url": "https://www.csis.org/analysis/iranian-cyber-threat-us-critical-infrastructure"
+        }
+      ]
+    },
+    {
+      "id": "cuba",
+      "name": "United States and Cuba",
+      "countries": [
+        "CU"
+      ],
+      "outline": [
+        "CU"
+      ],
+      "lat": 21.6,
+      "lng": -79,
+      "keywords": [
+        "Cuba",
+        "Cuban",
+        "Havana"
+      ],
+      "now": "US warplanes hit military sites in Havana early on Dec 28, 2026. Cuba has cut diplomatic ties, and Cuban airspace was closed to US airlines that day. This is very new, so details may change.",
+      "kind": "analysis",
+      "forMe": "The first effect is on travel: flights across the Caribbean were canceled, delayed or sent around Cuba, so check any trip in the region before you leave. Markets barely moved, because Cuba buys little oil. Hackers often join in when a crisis breaks out, so expect fake news links and scam messages about it.",
+      "future": "A collapse of services in Cuba could push many people to leave, mainly toward the US, Mexico and nearby islands. Latin American governments are split over the strikes, which could strain trade and security ties. Much depends on whether Cuba responds and whether the US strikes again.",
+      "reviewed": "2026-12-29",
+      "sources": [
+        {
+          "title": "ABC11 / AP, Dec 28",
+          "url": "https://abc11.com/story/travel-disruptions-deepen-caribbean-beyond-us-attacks-cuba/20202115/"
+        },
+        {
+          "title": "Skift, Dec 28",
+          "url": "https://skift.com/2026/12/28/u-s-strikes-on-cuba-disrupt-flights-to-jamaica-mexico-and-venezuela/"
+        },
+        {
+          "title": "Axios, Dec 28",
+          "url": "https://www.axios.com/2026/12/28/cuba-us-airstrikes-havana-president-response"
+        }
+      ]
+    },
+    {
+      "id": "gaza-westbank",
+      "name": "Israel and the Palestinians",
+      "countries": [
+        "PS",
+        "IL"
+      ],
+      "outline": [
+        "PS"
+      ],
+      "lat": 31.6,
+      "lng": 34.7,
+      "keywords": [
+        "Gaza",
+        "West Bank",
+        "Hamas"
+      ],
+      "now": "A ceasefire has been in place in Gaza since October 2025, but deadly strikes continue. Israel has set a deadline of late March 2027 for Hamas to disarm.",
+      "kind": "analysis",
+      "forMe": "The direct effect on prices is small unless the fighting pulls in the wider region again. Airlines can suspend flights to Israel and its neighbors at short notice. Hacktivist groups on both sides hit websites and leak data, often at companies with no part in the conflict.",
+      "future": "What happens in Gaza after the deadline will shape aid, rebuilding and whether people can stay. Violence in the West Bank could grow even if Gaza stays calm. The war has also deepened arguments over AI-assisted targeting and the laws of war.",
+      "reviewed": "2026-12-29",
+      "sources": [
+        {
+          "title": "FDD's Long War Journal, Dec 2026",
+          "url": "https://www.longwarjournal.org/archives/2026/12/new-israeli-pm-moves-to-empower-gaza-board-of-peace-idf-reports-33-ceasefire-violations-nov-25-to-dec-22.php"
+        },
+        {
+          "title": "CFR, Conflicts to Watch in 2027",
+          "url": "https://www.cfr.org/reports/conflicts-to-watch-in-2027"
+        }
+      ]
+    },
+    {
+      "id": "lebanon",
+      "name": "Israel and Hezbollah",
+      "countries": [
+        "LB",
+        "IL"
+      ],
+      "outline": [
+        "LB"
+      ],
+      "lat": 33.9,
+      "lng": 35.8,
+      "keywords": [
+        "Lebanon",
+        "Hezbollah",
+        "Beirut"
+      ],
+      "now": "Fighting restarted in March 2026. A US-brokered deal from June ties an Israeli withdrawal to Hezbollah disarming, and an Israeli strike near Beirut killed Hezbollah's military chief in late December.",
+      "kind": "analysis",
+      "forMe": "Flights to Beirut stop and start with little warning. Any wider fight would add to the oil price pressure coming from the Gulf. Hezbollah and Iran-linked groups also run hacking and online influence campaigns, so security teams watch this front closely.",
+      "future": "UN peacekeepers are due to leave in phases, which removes a buffer along the border. If disarmament fails, Lebanon could face fighting between its own groups as well as with Israel. More people may leave a country already deep in an economic crisis.",
+      "reviewed": "2026-12-29",
+      "sources": [
+        {
+          "title": "Al Jazeera, Dec 27",
+          "url": "https://www.aljazeera.com/news/2026/12/27/israel-says-hezbollahs-chief-of-staff-targeted-in-strike-near-beirut"
+        }
+      ]
+    },
+    {
+      "id": "yemen-redsea",
+      "name": "Yemen and the Red Sea",
+      "countries": [
+        "YE",
+        "SA"
+      ],
+      "outline": [
+        "YE"
+      ],
+      "lat": 14.6,
+      "lng": 44.2,
+      "keywords": [
+        "Yemen",
+        "Houthi",
+        "Houthis",
+        "Red Sea",
+        "Bab al-Mandeb"
+      ],
+      "now": "The truce of 2022 collapsed in September 2026. The Houthis hold much of the Red Sea coast and are besieging Taiz, while they trade strikes with Saudi Arabia.",
+      "kind": "analysis",
+      "forMe": "The Red Sea is a main route between Asia and Europe, so detours raise shipping costs and can slow deliveries of electronics and clothes. Strikes on Saudi oil sites would push gas prices up further. Flights through Saudi Arabia and the Gulf can be delayed when drones or missiles are in the air.",
+      "future": "Shipping may keep using the longer way around Africa, which makes goods a little more expensive for everyone. Undersea internet cables also run through the Red Sea, so damage there could slow connections between continents. A larger Saudi role, with US support, is the main way this could grow.",
+      "reviewed": "2026-12-29",
+      "sources": [
+        {
+          "title": "Security Council Report, December 2026",
+          "url": "https://www.securitycouncilreport.org/monthly-forecast/2026-12/yemen-93.php"
+        },
+        {
+          "title": "CFR, Conflicts to Watch in 2027",
+          "url": "https://www.cfr.org/reports/conflicts-to-watch-in-2027"
+        }
+      ]
+    },
+    {
+      "id": "sudan",
+      "name": "Sudan",
+      "countries": [
+        "SD",
+        "TD",
+        "SS"
+      ],
+      "outline": [
+        "SD"
+      ],
+      "lat": 14.5,
+      "lng": 30,
+      "keywords": [
+        "Sudan",
+        "Sudanese",
+        "RSF",
+        "Darfur",
+        "Khartoum"
+      ],
+      "now": "The army and the Rapid Support Forces have been at war since April 2023. In late December 2026 Sudan accused Ethiopia of helping an RSF attack across the border, which Ethiopia denies.",
+      "kind": "analysis",
+      "forMe": "Daily costs elsewhere change little, though Sudan is a top source of gum arabic, used in sodas and candy. Sudan sits on the Red Sea, so a wider war would add to shipping trouble there. Security work linked to it is mostly about tracking disinformation and protecting aid groups from hacking.",
+      "future": "Millions of people have been displaced, and hunger may keep pushing families into Chad, Egypt, South Sudan and beyond. Egypt, Ethiopia, Eritrea and Gulf states all back someone, so the risk of a regional war is real. Cheap long-range drones have changed how far from the front civilians are at risk.",
+      "reviewed": "2026-12-29",
+      "sources": [
+        {
+          "title": "Al Jazeera, Dec 26",
+          "url": "https://www.aljazeera.com/news/2026/12/26/declaration-of-war-whats-happening-along-the-sudan-ethiopia-border"
+        },
+        {
+          "title": "Crisis Group CrisisWatch, November 2026",
+          "url": "https://www.crisisgroup.org/ku/crisiswatch"
+        }
+      ]
+    },
+    {
+      "id": "ethiopia",
+      "name": "Ethiopia, Tigray and Eritrea",
+      "countries": [
+        "ET",
+        "ER"
+      ],
+      "outline": [
+        "ET"
+      ],
+      "lat": 13.5,
+      "lng": 39,
+      "keywords": [
+        "Ethiopia",
+        "Ethiopian",
+        "Tigray",
+        "Eritrea",
+        "Eritrean"
+      ],
+      "now": "War returned to northern Ethiopia in autumn 2026. Fighting between federal and Tigrayan forces has moved close to the border with Eritrea, which Ethiopia accuses of helping them.",
+      "kind": "analysis",
+      "forMe": "Coffee is the everyday link, since Ethiopia is one of the largest growers, so a long war could nudge prices up. Addis Ababa is also a major flight hub for Africa. Cyberattacks tied to this conflict have mostly stayed local, along with internet shutdowns.",
+      "future": "A direct war between Ethiopia and Eritrea could draw in Sudan and Egypt and reach the Red Sea coast. Another round of displacement would hit a region still recovering from the war of 2020 to 2022. Long internet blackouts here may encourage other governments to do the same.",
+      "reviewed": "2026-12-29",
+      "sources": [
+        {
+          "title": "Critical Threats, Dec 22",
+          "url": "https://www.criticalthreats.org/briefs/ethiopia-war-security-review"
+        },
+        {
+          "title": "Crisis Group CrisisWatch, November 2026",
+          "url": "https://www.crisisgroup.org/ku/crisiswatch"
+        }
+      ]
+    },
+    {
+      "id": "drc",
+      "name": "Eastern DR Congo",
+      "countries": [
+        "CD",
+        "RW",
+        "BI"
+      ],
+      "outline": [
+        "CD"
+      ],
+      "lat": -1.7,
+      "lng": 28.8,
+      "keywords": [
+        "Congo",
+        "Congolese",
+        "M23",
+        "Goma",
+        "Kivu"
+      ],
+      "now": "The Rwanda-backed M23 and its allies hold large parts of North and South Kivu and took more towns in November 2026, despite peace deals signed in Washington and Doha.",
+      "kind": "analysis",
+      "forMe": "Eastern Congo supplies much of the world's coltan, a source of the tantalum in phones and laptops, so fighting around the mines can affect electronics prices. Companies also need people who can trace minerals and secure supply chains. Travel effects are mostly limited to the region.",
+      "future": "Competition for cobalt, copper and coltan will likely keep the US, China and neighboring countries involved. The conflict could spread, because Rwanda, Uganda and Burundi all have forces or allies there. Without a real settlement, millions of displaced people have no safe way home.",
+      "reviewed": "2026-12-29",
+      "sources": [
+        {
+          "title": "Crisis Group CrisisWatch, November 2026",
+          "url": "https://www.crisisgroup.org/ku/crisiswatch"
+        },
+        {
+          "title": "WarMonit on DR Congo",
+          "url": "https://warmonit.com/conflict/dr-congo"
+        }
+      ]
+    },
+    {
+      "id": "sahel",
+      "name": "Mali and the Sahel",
+      "countries": [
+        "ML",
+        "BF",
+        "NE"
+      ],
+      "outline": [
+        "ML",
+        "BF"
+      ],
+      "lat": 15.2,
+      "lng": -2.5,
+      "keywords": [
+        "Mali",
+        "Burkina Faso",
+        "Niger",
+        "JNIM",
+        "Sahel",
+        "Bamako"
+      ],
+      "now": "The al-Qaeda affiliate JNIM is attacking the armies of Mali, Burkina Faso and Niger. It has tried to cut off Mali's capital, Bamako, and fuel convoys there need military escorts.",
+      "kind": "analysis",
+      "forMe": "Niger is a uranium supplier and Mali a large gold producer, so trouble there can touch energy and metal prices, though the effect on a household budget is small. Travel advisories cover most of the region. Security demand here is more about intelligence and tracking propaganda than about hacking.",
+      "future": "If a capital falls to a jihadist group, the danger to coastal West Africa grows quickly. More people may try to reach North Africa and Europe. Russia, Algeria and others are competing for influence as Western forces have left.",
+      "reviewed": "2026-12-29",
+      "sources": [
+        {
+          "title": "Crisis Group briefing, Nov 20",
+          "url": "https://www.crisisgroup.org/brf/africa/burkina-faso-mali-niger/b213-handling-jnims-threat-sahels-urban-heartlands"
+        }
+      ]
+    },
+    {
+      "id": "myanmar",
+      "name": "Myanmar",
+      "countries": [
+        "MM"
+      ],
+      "outline": [
+        "MM"
+      ],
+      "lat": 21,
+      "lng": 96,
+      "keywords": [
+        "Myanmar",
+        "Burma",
+        "Rakhine",
+        "Rohingya"
+      ],
+      "now": "Civil war since the 2021 coup. The military announced a 36-hour Christmas truce in 2026, after months of air strikes on areas held by armed resistance groups.",
+      "kind": "analysis",
+      "forMe": "Scam centers along the borders run investment and romance fraud that targets people worldwide, so an unexpected friendly text may lead back here. That fraud is a growing field for cyber investigators. Myanmar also mines rare earths used in electronics, and disruption can raise those costs.",
+      "future": "Scam operations tend to move across borders when they are raided, so online fraud is likely to keep growing. Neighbors such as Thailand, India and Bangladesh will keep taking in people who flee. China's influence over any settlement, and over the minerals, is likely to grow.",
+      "reviewed": "2026-12-29",
+      "sources": [
+        {
+          "title": "Daily Tribune / AFP, Dec 24",
+          "url": "https://tribune.net.ph/2026/12/24/leader-declares-christmas-ceasefire"
+        },
+        {
+          "title": "CFR, Conflicts to Watch in 2027",
+          "url": "https://www.cfr.org/reports/conflicts-to-watch-in-2027"
+        }
+      ]
+    },
+    {
+      "id": "pakistan-afghanistan",
+      "name": "Pakistan and Afghanistan",
+      "countries": [
+        "PK",
+        "AF"
+      ],
+      "outline": [
+        "AF"
+      ],
+      "lat": 33,
+      "lng": 69.5,
+      "keywords": [
+        "Afghanistan",
+        "Afghan",
+        "Taliban",
+        "Pakistan",
+        "Pakistani"
+      ],
+      "now": "Pakistan and the Taliban government have traded strikes through 2026. Pakistan bombed sites in eastern Afghanistan on Dec 23, and the Taliban claimed attacks in return.",
+      "kind": "analysis",
+      "forMe": "The effect on everyday prices is small, with some exposure in cotton and textiles from Pakistan. Airspace closures can lengthen flights between Europe and South Asia. Hacking groups in the region are active, mostly in spying on governments and the military.",
+      "future": "Pakistan has nuclear weapons, so long instability there worries every neighbor. Afghanistan faces deep hunger and has taken back more than a million returnees in 2026, which could push more people to leave. Militant groups may use the chaos to rebuild.",
+      "reviewed": "2026-12-29",
+      "sources": [
+        {
+          "title": "Al Jazeera, Dec 23",
+          "url": "https://www.aljazeera.com/news/2026/12/23/afghan-taliban-says-12-killed-in-pakistani-air-strike"
+        },
+        {
+          "title": "Crisis Group, On the Horizon",
+          "url": "https://www.crisisgroup.org/oth/afghanistan-egypt-western-sahara/horizon-december-2026-may-2027"
+        }
+      ]
+    },
+    {
+      "id": "colombia",
+      "name": "Colombia's armed groups",
+      "countries": [
+        "CO"
+      ],
+      "outline": [
+        "CO"
+      ],
+      "lat": 4.6,
+      "lng": -74,
+      "keywords": [
+        "Colombia",
+        "Colombian",
+        "ELN",
+        "FARC",
+        "Catatumbo",
+        "Cauca"
+      ],
+      "now": "The ELN and groups that left the FARC peace deal have stepped up drone and bomb attacks in answer to a military offensive by President Abelardo de la Espriella. The violence is worst in Catatumbo, Cauca and Nariño.",
+      "kind": "analysis",
+      "forMe": "If you travel there, the risk depends heavily on the area, so check the advisory for the exact department, not only the country. Coffee, flowers and oil are the exports that could cost more if roads or pipelines are hit. Drone attacks by armed groups are also driving demand for people who can detect and stop drones.",
+      "future": "Armed groups with cheap drones are hard to beat by force alone, so the violence could last years. It can push people toward cities and across the borders with Venezuela and Ecuador. Closer security ties with the US may bring more help, along with more political division.",
+      "reviewed": "2026-12-29",
+      "sources": [
+        {
+          "title": "BSS / AFP, Dec 14",
+          "url": "https://www.bssnews.net/international/456543"
+        },
+        {
+          "title": "CFR, Conflicts to Watch in 2027",
+          "url": "https://www.cfr.org/reports/conflicts-to-watch-in-2027"
+        }
+      ]
+    },
+    {
+      "id": "haiti",
+      "name": "Haiti",
+      "countries": [
+        "HT",
+        "DO"
+      ],
+      "outline": [
+        "HT"
+      ],
+      "lat": 18.9,
+      "lng": -72.5,
+      "keywords": [
+        "Haiti",
+        "Haitian",
+        "Port-au-Prince"
+      ],
+      "now": "Gangs control large areas, and about 1.5 million people have been displaced. A UN-backed Gang Suppression Force is now working with police and soldiers to push them out.",
+      "kind": "analysis",
+      "forMe": "US airlines have been barred from flying to Port-au-Prince for long stretches, so check the current FAA rule before planning a trip. Prices elsewhere are barely affected. Weapons smuggled from the US are part of the problem, and tracing them is work for customs and investigators.",
+      "future": "If the new force makes roads safe, elections and jobs could follow, but gangs have come back before. More people may leave for the Dominican Republic, the US and other countries. Private drones used against gangs raise new questions about who may use force in a city.",
+      "reviewed": "2026-12-29",
+      "sources": [
+        {
+          "title": "Washington Times report, republished Dec 6",
+          "url": "https://johnacarroll.substack.com/p/haitians-dare-to-dream-of-new-life"
+        },
+        {
+          "title": "CFR, Conflicts to Watch in 2027",
+          "url": "https://www.cfr.org/reports/conflicts-to-watch-in-2027"
+        }
+      ]
+    }
+  ]
+}

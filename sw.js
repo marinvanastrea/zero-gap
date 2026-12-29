@@ -1,6 +1,6 @@
 /* ZERØ GAP service worker: keeps the app working with no internet.
    Bump VERSION (and APP_VERSION in index.html) with every change so phones pick up the update. */
-const VERSION = 'zg-1.14.0';
+const VERSION = 'zg-1.15.0';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './fonts/exo2-latin.woff2'];
 
 self.addEventListener('install', (e) => {
@@ -14,6 +14,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.pathname.includes('/world-watch/')) return; // World Watch loads only when opened and its data must stay fresh: straight to the network
   if (url.origin === self.location.origin) {
     if (req.mode === 'navigate') {
       e.respondWith(caches.open(VERSION).then((c) => c.match('./index.html')).then((r) => r || fetch(req)));
