@@ -137,13 +137,16 @@ async function reliefweb() {
     return make(x.title, x.url, x.time, (place && countryFromPlace(place[1].split(',')[0])) || findCountry(x.title), brief(clean(x.raw, 1500).replace(/^Countr(?:y|ies):.*?Sources?:\s*[^.]*?(?=[A-Z][a-z]+ [a-z])/, ''), x.title));
   }).filter(Boolean);
 }
+/* CISA lists the maker's own notices in "notes", followed by its own links and NVD's. Keep the maker's, two at most. */
+const notices = (s) => [...new Set((String(s || '').match(/https:\/\/[^\s;]+/g) || []).map(safeUrl))].filter((u) => u && !/(^|\.)(nist|cisa)\.gov$/.test(new URL(u).hostname)).slice(0, 2);
 async function kev() {
   let j;
   try { j = await get('https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json', { json: true, tries: 1 }); }
   catch { j = await get('https://raw.githubusercontent.com/cisagov/kev-data/main/known_exploited_vulnerabilities.json', { json: true }); } /* CISA's own mirror */
   const day = (d) => (/^\d{4}-\d\d-\d\d$/.test(d || '') ? d : '');
   const list = (j.vulnerabilities || []).filter((v) => /^CVE-\d{4}-\d{4,}$/.test(v.cveID)).sort((a, b) => (a.dateAdded < b.dateAdded ? 1 : -1)).slice(0, 40)
-    .map((v) => ({ cve: v.cveID, vendor: clean(v.vendorProject, 60), product: clean(v.product, 80), name: clean(v.vulnerabilityName, 160), added: day(v.dateAdded), due: day(v.dueDate), ransomware: v.knownRansomwareCampaignUse === 'Known', summary: brief(v.shortDescription) }));
+    .map((v) => ({ cve: v.cveID, vendor: clean(v.vendorProject, 60), product: clean(v.product, 80), name: clean(v.vulnerabilityName, 160), added: day(v.dateAdded), due: day(v.dueDate), ransomware: v.knownRansomwareCampaignUse === 'Known', summary: brief(v.shortDescription), detail: clean(v.shortDescription, 1000),
+      action: clean(v.requiredAction, 700).replace(/\s*\(see URL in Notes\)/gi, ''), notices: notices(v.notes) }));
   if (!list.length) throw new Error('empty list');
   return list;
 }
