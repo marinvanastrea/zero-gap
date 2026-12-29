@@ -25,6 +25,8 @@
     document.querySelector('meta[name="theme-color"]').content = light ? '#ffffff' : SKINS[skin] || '#0a0f1e';
     document.querySelector('meta[name="color-scheme"]').content = light ? 'light' : 'dark';
   };
+  /* iPhone and iPad: only #page scrolls, never the document (see "phone shell" in the styles). */
+  if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.documentElement.classList.add('shell');
   window.zgTheme = {
     get: function () { return mode === 'dark' ? skin || 'dark' : mode; }, /* the tile that is picked */
     dark: function () { return skin || 'dark'; }, /* the dark theme that match device uses */
@@ -96,6 +98,16 @@ a{color:var(--hud)}
 .wrap{width:100%;max-width:1180px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 #app{position:relative;z-index:1;min-height:100%;overflow-x:clip;padding-top:var(--cmd-h);padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 body.has-mini #app{padding-bottom:calc(156px + env(safe-area-inset-bottom,0px))}
+
+/* Phone shell, for iPhone and iPad. iOS can lose track of position:fixed bars while the document itself scrolls and leave them
+   mid-screen (WebKit bugs 297779, 300523). Here the document never scrolls: #page scrolls between bars that have nothing to drift against. */
+html.shell,html.shell body{height:100%;overflow:hidden;overscroll-behavior:none}
+html.shell{padding:0}
+html.shell #app{position:fixed;inset:0;min-height:0;padding:0;overflow:hidden}
+html.shell #page{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding-top:calc(var(--cmd-h) + env(safe-area-inset-top,0px));padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));scroll-padding:calc(var(--cmd-h) + env(safe-area-inset-top,0px) + 8px) 0 calc(80px + env(safe-area-inset-bottom,0px))}
+html.shell body.has-mini #page{padding-bottom:calc(156px + env(safe-area-inset-bottom,0px))}
+html.shell body.locked #page{overflow:hidden}
+html.shell body.widget #widget{position:fixed;inset:0;overflow-y:auto}
 
 /* command header: fixed, not sticky. iPhone Safari shakes a sticky bar while the page scrolls. --cmd-h is its height. */
 :root{--cmd-h:59px}
@@ -1152,8 +1164,10 @@ html[data-skin="black"] :is(.ov,.urge){background:#000}
       </div>
     </div>
   </header>
-  <div id="banner"></div>
-  <main class="wrap" id="view"></main>
+  <div id="page">
+    <div id="banner"></div>
+    <main class="wrap" id="view"></main>
+  </div>
 </div>
 <nav class="tabs-bottom" id="tabs-bottom" aria-label="Stations"></nav>
 <div id="mini"></div>
@@ -2172,10 +2186,34 @@ function onData() {
   if (Sfx.amb && Sfx.opt('amb') === 'off') Sfx.ambientStop();
   scheduleRender();
 }
+/* On iPhone and iPad #page scrolls instead of the document. Always scroll through these three. */
+const PAGE = document.documentElement.classList.contains('shell') ? document.getElementById('page') : null;
+function pageY() { return PAGE ? PAGE.scrollTop : window.scrollY; }
+function pageTo(y, smooth) { (PAGE || window).scrollTo({ top: y, behavior: smooth && !REDUCED ? 'smooth' : 'auto' }); }
+function pageBy(dy) { (PAGE || window).scrollBy({ top: dy, behavior: 'instant' }); }
+/* iOS can also keep the whole screen shifted after the keyboard closes. Once nobody is typing, put it back. */
+if (PAGE) (function () {
+  let t = 0;
+  const vv = window.visualViewport, root = document.documentElement;
+  const off = function () { return window.scrollY > 0 || !!(vv && vv.offsetTop > 1); };
+  const typing = function () { const a = document.activeElement; return !!a && (a.isContentEditable || /^(TEXTAREA|SELECT)$/.test(a.nodeName) || (a.nodeName === 'INPUT' && !/^(checkbox|radio|range|button|file)$/.test(a.type))); };
+  const settle = function () {
+    if (typing() || (vv && vv.scale > 1.01) || !off()) return;
+    window.scrollTo(0, 0);
+    if (!off()) return;
+    root.style.overflow = 'auto'; root.style.height = 'calc(100% + 2px)';
+    window.scrollTo(0, 1); window.scrollTo(0, 0);
+    root.style.overflow = ''; root.style.height = '';
+  };
+  const soon = function () { clearTimeout(t); t = setTimeout(settle, 250); };
+  document.addEventListener('focusout', soon); document.addEventListener('visibilitychange', soon);
+  window.addEventListener('pageshow', soon); window.addEventListener('focus', soon); window.addEventListener('scroll', soon, { passive: true });
+  if (vv) { vv.addEventListener('resize', soon); vv.addEventListener('scroll', soon); }
+})();
 let rq = 0;
 /* Background redraws wait until the finger is up and the page has stopped moving (4 seconds at most). */
 let movedAt = 0, touching = false, rqSince = 0;
-window.addEventListener('scroll', function () { movedAt = performance.now(); }, { passive: true });
+window.addEventListener('scroll', function () { movedAt = performance.now(); }, { passive: true, capture: true });
 document.addEventListener('touchmove', function () { touching = true; movedAt = performance.now(); }, { passive: true });
 ['touchend', 'touchcancel'].forEach(function (n) { document.addEventListener(n, function (ev) { if (!ev.touches.length) touching = false; }, { passive: true }); });
 function scheduleRender() {
@@ -2344,7 +2382,7 @@ function routeStart() {
   Sfx.play('route'); Sfx.sayLater('Route plotted. ' + (plan.steps.length - 1) + ' steps to target.', 450);
   toast('Route started', 'Waypoint ' + plan.steps[1].wp + ' is live.', 'good');
   render();
-  try { window.scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+  pageTo(0, true);
 }
 function routeAdvance(silent) {
   const r = S.hq && S.hq.route; if (!r) return;
@@ -5569,7 +5607,7 @@ document.addEventListener('pointerdown', function (ev) { ptr = { x: ev.clientX, 
 document.addEventListener('pointermove', function (ev) { if (ev.pointerType === 'mouse') ptr = { x: ev.clientX, y: ev.clientY }; }, { capture: true, passive: true });
 const ANCHORS = !!(window.CSS && CSS.supports && CSS.supports('overflow-anchor', 'auto'));
 function placeMark() {
-  if (ANCHORS || window.scrollY < 1 || document.body.classList.contains('widget')) return null;
+  if (ANCHORS || pageY() < 1 || document.body.classList.contains('widget')) return null;
   const view = $('#view'), w = window.innerWidth, h = window.innerHeight, out = [];
   const at = function (x, y, hot) {
     const el = document.elementsFromPoint(x, y).find(function (n) { return n !== view && view.contains(n) && n.getBoundingClientRect().top >= 0; });
@@ -5588,15 +5626,15 @@ function placeKeep(marks) {
     if (best === null || Math.abs(d) < Math.abs(best)) best = d;
     return false;
   });
-  if (best && Math.abs(best) >= 1) window.scrollBy({ top: best, behavior: 'instant' });
+  if (best && Math.abs(best) >= 1) pageBy(best);
 }
 /* If the phone drops the app and reloads it, come back to the same spot. Stays on this device; Anchor is never recorded. */
 const PLACE_KEY = 'zerogap.place', PLACE_KEEP = 10 * 60000;
 let placed = false;
-function placeSave() { try { if (!placed || ui.widget) return; if (ui.tab === 'anchor') localStorage.removeItem(PLACE_KEY); else localStorage.setItem(PLACE_KEY, JSON.stringify({ tab: ui.tab, y: Math.round(window.scrollY), at: Date.now() })); } catch (e) {} }
+function placeSave() { try { if (!placed || ui.widget) return; if (ui.tab === 'anchor') localStorage.removeItem(PLACE_KEY); else localStorage.setItem(PLACE_KEY, JSON.stringify({ tab: ui.tab, y: Math.round(pageY()), at: Date.now() })); } catch (e) {} }
 function placeRestore() {
   placed = true;
-  try { const p = JSON.parse(localStorage.getItem(PLACE_KEY) || 'null'); if (p && p.tab === ui.tab && p.y > 0 && Date.now() - p.at < PLACE_KEEP && window.scrollY < 1) window.scrollTo(0, p.y); } catch (e) {}
+  try { const p = JSON.parse(localStorage.getItem(PLACE_KEY) || 'null'); if (p && p.tab === ui.tab && p.y > 0 && Date.now() - p.at < PLACE_KEEP && pageY() < 1) pageTo(p.y); } catch (e) {}
 }
 window.addEventListener('pagehide', placeSave);
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') placeSave(); });
@@ -6257,7 +6295,7 @@ function render() {
   if (!(S.hq && S.hq.active)) ui.minimized = false;
   const viewEl = $('#view'), scene = ui.tab + (S.ready ? '' : ' loading'), wasWidget = document.body.classList.contains('widget');
   const marks = viewEl.__scene === scene ? placeMark() : null;
-  if (ui.widget && !wasWidget) widgetY = window.scrollY;
+  if (ui.widget && !wasWidget) widgetY = pageY();
   setHTML($('#tabs-top'), tabsHTML(D));
   setHTML($('#tabs-bottom'), tabsHTML(D));
   setHTML($('#banner'), bannerHTML());
@@ -6273,7 +6311,7 @@ function render() {
   watchSync();
   Figs.queue(); figPlay(); toothPlay(); brushPaint();
   placeKeep(marks);
-  if (wasWidget && !ui.widget && widgetY) window.scrollTo(0, widgetY);
+  if (wasWidget && !ui.widget && widgetY) pageTo(widgetY);
   if (S.ready && !placed) placeRestore();
   document.body.classList.toggle('locked', !!((!ui.widget && overlayType()) || ui.modal || ui.flex || ui.brush || ui.urge));
   const sb = document.getElementById('snd-btn');
@@ -6440,8 +6478,8 @@ document.addEventListener('click', function (ev) {
     case 'find-open': ui.find.open = !ui.find.open; render(); break;
     case 'find-cat': ui.find.cat = ui.find.cat === Number(v) ? null : Number(v); render(); break;
     case 'find-sort': ui.find.sort = v; render(); break;
-    case 'find-tier': findReset(); ui.find.cat = Number(v); ui.find.open = true; render(); window.scrollTo(0, 0); break;
-    case 'find-clear': findReset(); render(); window.scrollTo(0, 0); break;
+    case 'find-tier': findReset(); ui.find.cat = Number(v); ui.find.open = true; render(); pageTo(0); break;
+    case 'find-clear': findReset(); render(); pageTo(0); break;
     case 'quick-tier': ui.draft.quickTier = Number(v); Sfx.ui('t' + v); render(); break;
     case 'row': if (ui.expanded !== id) { ui.openRow = ui.openRow === id ? null : id; render(); } break;
     case 'edit':
@@ -6631,8 +6669,10 @@ window.addEventListener('hashchange', function () { ui.quickOpen = false;
   ui.tab = t; findReset();
   if (t !== 'anchor') Sfx.ui('tab');
   if (t === 'infil' && !ui.infil.target && lastD) ui.infil.target = infilTargetId(lastD);
-  render(); window.scrollTo(0, 0);
+  render(); pageTo(0);
 });
+/* Tapping the tab you are already on goes back to the top. */
+document.addEventListener('click', function (ev) { const a = ev.target.closest && ev.target.closest('a.tab'); if (a && a.getAttribute('href') === (location.hash || '#hq')) { ev.preventDefault(); pageTo(0, true); } });
 let rsT = 0;
 window.addEventListener('resize', function () { clearTimeout(rsT); rsT = setTimeout(function () { if (ui.tab === 'infil') render(); }, 200); });
 document.addEventListener('visibilitychange', function () {

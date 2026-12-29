@@ -113,10 +113,11 @@ export function mount(host) {
     if (st.tab === 'cyber') drawCyber();
     drawGlobe(list); drawSheet();
   }
+  const product = (v) => (low(v.product).startsWith(low(v.vendor)) ? v.product : v.vendor + ' ' + v.product);
   function drawCyber() {
     const k = (st.data && st.data.kev) || [], today = new Date().toLocaleDateString('en-CA');
     put('.ww-c', '<section class="ww-card"><h2>Exploited right now</h2><p class="ww-dim">Flaws CISA has confirmed attackers are using, newest first. The due date is when US federal agencies must have the fix in place.</p>' +
-      (k.length ? '<ul class="ww-kev">' + k.slice(0, st.kev).map((v) => '<li><div class="ww-kh"><a href="https://nvd.nist.gov/vuln/detail/' + encodeURIComponent(v.cve) + '" target="_blank" rel="noopener noreferrer">' + esc(v.cve) + '</a><span class="' + (v.due && v.due < today ? 'ww-dim' : 'ww-due') + '">' + (v.due ? 'Due ' + day(v.due) : 'No due date') + '</span></div><b>' + esc(low(v.product).startsWith(low(v.vendor)) ? v.product : v.vendor + ' ' + v.product) + '</b>' + (v.summary ? '<p>' + esc(v.summary) + '</p>' : '') + '<p class="ww-dim">Added ' + day(v.added) + (v.ransomware ? ' · used in ransomware attacks' : '') + '</p></li>').join('') + '</ul>' + (k.length > st.kev ? '<button type="button" class="ww-btn" data-ww="morekev">Show more</button>' : '') : '<p class="ww-dim">No entries yet. They arrive with the next update.</p>') + '</section>');
+      (k.length ? '<ul class="ww-kev">' + k.slice(0, st.kev).map((v) => '<li><button type="button" class="ww-krow" data-ww="kev" data-v="' + esc(v.cve) + '"><span class="ww-kh"><em>' + esc(v.cve) + '</em><span class="' + (v.due && v.due < today ? 'ww-dim' : 'ww-due') + '">' + (v.due ? 'Due ' + day(v.due) : 'No due date') + '</span></span><b>' + esc(product(v)) + '</b>' + (v.summary ? '<span class="ww-ks">' + esc(v.summary) + '</span>' : '') + '<span class="ww-dim">Added ' + day(v.added) + (v.ransomware ? ' · used in ransomware attacks' : '') + '</span></button></li>').join('') + '</ul>' + (k.length > st.kev ? '<button type="button" class="ww-btn" data-ww="morekev">Show more</button>' : '') : '<p class="ww-dim">No entries yet. They arrive with the next update.</p>') + '</section>');
   }
 
   /* ---- side panel, a bottom sheet on phones ---- */
@@ -133,6 +134,12 @@ export function mount(host) {
     if (p.type === 'conflict') {
       const c = conflict(p.id); if (!c) return null;
       return { t: c.name, b: '<p>' + esc(c.now) + '</p>' + whyHTML(c) + '<h3>Latest events</h3>' + listHTML(about(c), 8) + '<h3>Background</h3><ul class="ww-src">' + (c.sources || []).filter((s) => safe(s.url)).map((s) => '<li><a href="' + esc(safe(s.url)) + '" target="_blank" rel="noopener noreferrer">' + esc(s.title) + ' ↗</a></li>').join('') + '</ul>' };
+    }
+    if (p.type === 'kev') {
+      const v = ((st.data && st.data.kev) || []).find((x) => x.cve === p.id); if (!v) return null;
+      const link = (u, t, main) => '<a class="ww-btn' + (main ? ' ww-main' : '') + '" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(t) + ' ↗</a>', own = (v.notices || []).map(safe).filter(Boolean);
+      return { t: product(v), cls: 'ww-long', b: '<p class="ww-meta">' + dot('Cyber') + esc(v.cve) + '</p><p class="ww-dim">Added ' + day(v.added) + (v.due ? ' · due ' + day(v.due) : '') + (v.ransomware ? ' · used in ransomware attacks' : '') + '</p><h3>The flaw</h3><p>' + esc(v.detail || v.summary || v.name) + '</p>' + (v.action ? '<h3>What CISA tells agencies to do</h3><p>' + esc(v.action) + '</p>' : '') +
+        '<h3>Read more</h3><div class="ww-btns">' + own.map((u) => link(u, 'Maker’s notice at ' + new URL(u).hostname.replace(/^www\./, ''))).join('') + link('https://www.cve.org/CVERecord?id=' + encodeURIComponent(v.cve), 'Official CVE record') + '</div>' };
     }
     if (p.type === 'events') {
       const list = p.ids.map((i) => events().find((e) => e.id === i)).filter(Boolean).sort((a, b) => b.time - a.time); if (!list.length) return null;
@@ -157,13 +164,15 @@ export function mount(host) {
     if (!same(st.stack[st.stack.length - 1], p)) st.stack.push(p);
     drawSheet(true);
   }
+  /* The app decides what scrolls: the window, or a box around this section. */
+  const scroller = () => { for (let n = root.parentElement; n && n !== document.body; n = n.parentElement) if (/auto|scroll/.test(getComputedStyle(n).overflowY)) return n; return window; };
   /* Keep the target in the part of the globe the panel leaves free. On phones, bring the globe up to the top first. */
   function flyTo(lat, lng, alt) {
     if (globeState !== 'on' || lat == null || st.tab !== 'globe') return;
     const s = stage.getBoundingClientRect(), p = sheet.getBoundingClientRect();
     if (!matchMedia('(max-width:899.98px)').matches) { globe.fly(lat, lng, alt, 1100, sheet.hidden ? 0 : Math.max(0, s.right - p.left)); return; }
-    const head = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cmd-h')) || 0;
-    scrollBy({ top: s.top - head, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    const head = parseFloat(getComputedStyle(stage).scrollMarginTop) || 0;
+    scroller().scrollBy({ top: s.top - head, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     globe.fly(lat, lng, alt, 1100, 0, Math.max(0, head + s.height - (innerHeight - sheet.offsetHeight)));
   }
   const altFor = (size) => Math.max(0.35, Math.min(1.7, 0.25 + (size || 4) / 22));
@@ -179,11 +188,12 @@ export function mount(host) {
 
   /* ---- input ---- */
   const acts = {
-    tab: (v) => { st.tab = v; st.stack = []; draw(); live(); scrollTo(0, 0); }, hours: (v) => { st.hours = +v; st.more = 12; draw(); }, topic: (v) => { st.topic = st.topic === v ? '' : v; st.more = 12; draw(); },
+    tab: (v) => { st.tab = v; st.stack = []; draw(); live(); scroller().scrollTo(0, 0); }, hours: (v) => { st.hours = +v; st.more = 12; draw(); }, topic: (v) => { st.topic = st.topic === v ? '' : v; st.more = 12; draw(); },
     zoom: (v) => globe && globe.zoom(+v), retry: () => (names.size ? load().then(draw) : boot()), more: () => { st.more += 24; draw(); }, morekev: () => { st.kev += 25; draw(); },
     pin: togglePin, search: (v) => { st.q = input.value = v; draw(); }, country: (v, el) => goCountry(v, !sheet.contains(el)),
     conflict: (v, el) => { const c = conflict(v); if (c) { open({ type: 'conflict', id: v }, !sheet.contains(el)); flyTo(c.lat, c.lng, 0.8); } },
     event: (v, el) => { const e = events().find((x) => x.id === v); if (e) { open({ type: 'events', ids: [v] }, !sheet.contains(el)); if (e.lat != null) flyTo(e.lat, e.lng, 0.7); } },
+    kev: (v) => open({ type: 'kev', id: v }, true),
     back: () => { st.stack.pop(); drawSheet(true); }, close: () => { st.stack = []; drawSheet(); }
   };
   const click = (ev) => { const b = ev.target.closest('[data-ww]'); if (b && acts[b.dataset.ww]) acts[b.dataset.ww](b.dataset.v, b); };
