@@ -14,7 +14,7 @@ These files are public, so personal details never go in them. The site owner can
 
 ## Data
 
-`.github/workflows/world-watch.yml` runs `scripts/fetch.mjs` every 3 hours (or from Actions → World Watch data → Run workflow). It writes `data/events.json`, pulls, commits, and asks GitHub Pages to publish.
+`.github/workflows/world-watch.yml` runs `scripts/fetch.mjs` every 3 hours (or from Actions → World Watch data → Run workflow). It writes `data/events.json`, pulls and commits. GitHub Pages then publishes the change.
 
 - **Sources:** GDELT (the GEO 2.0 and DOC 2.0 APIs, or GDELT's own 15-minute files when the APIs don't answer), ReliefWeb, CISA Known Exploited Vulnerabilities, and the feeds in `feeds.json`. If one fails, the rest still run and saved events stay.
 - **ReliefWeb** only answers approved app names. Ask for one at https://apidoc.reliefweb.int/ and save it as the repo variable `RELIEFWEB_APPNAME`. Without it, the public RSS feed is used.
