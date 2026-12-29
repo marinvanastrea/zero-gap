@@ -18,7 +18,7 @@ export function clean(s, max = 300) {
 }
 /* Two sentences at most. */
 export function brief(s, title = '') {
-  const t = clean(s, 1200).replace(/\s*(Continue reading|Read more|The post .* appeared first on .*)\.*…?$/i, '').trim();
+  const t = clean(s, 1200).replace(/\s*(Continue reading|Read more|The post .* appeared first on .*)\.*…?$/i, '').replace(/^.{0,160}?Please refer to the attached \w+\.?\s*/i, '').trim();
   if (!t || t.toLowerCase() === title.toLowerCase()) return '';
   const parts = t.match(/[\s\S]+?(?:(?<!\b(?:U\.S|U\.N|U\.K|Mr|Ms|Dr|Gen|Lt|Sgt|St|No|Inc|vs|[A-Z]))[.!?]["”’)]*(?=\s|$)|$)/g) || [t];
   return clean(parts.slice(0, 2).join('').trim(), 320);

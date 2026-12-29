@@ -16,9 +16,9 @@ These files are public, so personal details never go in them. The site owner can
 
 `.github/workflows/world-watch.yml` runs `scripts/fetch.mjs` every 3 hours (or from Actions → World Watch data → Run workflow). It writes `data/events.json`, pulls, commits, and asks GitHub Pages to publish.
 
-- **Sources:** GDELT GEO 2.0 and DOC 2.0, ReliefWeb, CISA Known Exploited Vulnerabilities, and the feeds in `feeds.json`. If one fails, the rest still run and saved events stay.
+- **Sources:** GDELT (the GEO 2.0 and DOC 2.0 APIs, or GDELT's own 15-minute files when the APIs don't answer), ReliefWeb, CISA Known Exploited Vulnerabilities, and the feeds in `feeds.json`. If one fails, the rest still run and saved events stay.
 - **ReliefWeb** only answers approved app names. Ask for one at https://apidoc.reliefweb.int/ and save it as the repo variable `RELIEFWEB_APPNAME`. Without it, the public RSS feed is used.
-- **Events** are kept for 14 days, up to 800. Repeats are removed by address and by similar title. A story that names only a country sits at that country's center, and one that names none is listed but not pinned. Topic and country are guessed from keywords, so some will be wrong.
+- **Events** are kept for 14 days, up to 1,600. Repeats are removed by address and by similar title. A story that names only a country sits at that country's center, and one that names none is listed but not pinned. Topic and country are guessed from keywords, so some will be wrong.
 - Feed text is treated as untrusted: tags are removed, only `http` and `https` links are kept, and the page escapes everything it shows.
 
 ## Files

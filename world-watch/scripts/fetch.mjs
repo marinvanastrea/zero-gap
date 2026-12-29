@@ -2,21 +2,23 @@
    data/events.json. Needs Node 20+ and nothing else. If one source is down the others still run, and events
    already saved stay until they are 14 days old. */
 import { readFile, writeFile } from 'node:fs/promises';
+import { inflateRawSync } from 'node:zlib';
 import { COUNTRIES, findCountry, countryFromPlace } from './places.mjs';
 import { TOPICS, brief, clean, dedupe, eventId, parseFeed, parseGeoHtml, safeUrl, topicOf } from './lib.mjs';
 
 const ROOT = new URL('../', import.meta.url), OUT = new URL('data/events.json', ROOT);
-const NOW = Date.now(), DAY = 864e5, KEEP = 14 * DAY, MAX_EVENTS = 800, PER_TOPIC = 260;
+const NOW = Date.now(), DAY = 864e5, KEEP = 14 * DAY, MAX_EVENTS = 1600, PER_TOPIC = 500;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const sources = {};
 
-async function get(url, { json = false, tries = 2, wait = 6000 } = {}) {
+async function get(url, { json = false, tries = 2, wait = 6000, timeout = 30000, bytes = false } = {}) {
   let err;
   for (let i = 0; i < tries; i++) {
     if (i) await sleep(wait);
     try {
-      const r = await fetch(url, { signal: AbortSignal.timeout(30000), headers: { 'User-Agent': 'Mozilla/5.0 (compatible; world-watch-feed-reader/1.0)', Accept: json ? 'application/json' : 'application/rss+xml, application/atom+xml, application/xml, text/xml, */*' } });
+      const r = await fetch(url, { signal: AbortSignal.timeout(timeout), headers: { 'User-Agent': 'Mozilla/5.0 (compatible; world-watch-feed-reader/1.0)', Accept: json ? 'application/json' : 'application/rss+xml, application/atom+xml, application/xml, text/xml, */*' } });
       if (!r.ok) { const e = new Error('HTTP ' + r.status); e.final = r.status >= 400 && r.status < 500 && r.status !== 429; throw e; }
+      if (bytes) { const b = Buffer.from(await r.arrayBuffer()); if (b.length > 40e6) throw new Error('reply too large'); return b; }
       const text = await r.text();
       if (text.length > 12e6) throw new Error('reply too large');
       if (!json) return text;
@@ -31,7 +33,8 @@ async function source(name, fn) {
   catch (e) { const msg = clean((e && (e.cause?.code || e.message)) || 'failed', 120); sources[name] = { ok: false, n: 0, err: msg }; console.log('FAIL ' + name + ': ' + msg); return []; }
 }
 function event({ title, url, source, time, topic, country, lat, lng, summary }) {
-  url = safeUrl(url); title = clean(title, 220);
+  url = safeUrl(url); if (skip.some((d) => ('.' + host(url)).endsWith('.' + d))) return null;
+  title = clean(title, 220);
   if (!url || title.length < 12 || !TOPICS.includes(topic)) return null;
   if (!(time > 0) || time > NOW + 36e5) time = NOW;
   if (NOW - time > KEEP) return null;
@@ -39,6 +42,7 @@ function event({ title, url, source, time, topic, country, lat, lng, summary }) 
   if (!(Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) { lat = c ? c.lat : null; lng = c ? c.lng : null; }
   return { id: eventId(url), title, source: clean(source, 60), url, country: c ? c.code : '', lat: lat == null ? null : +(+lat).toFixed(2), lng: lng == null ? null : +(+lng).toFixed(2), topic, time, summary: summary || '' };
 }
+const skip = []; /* sites left out, from feeds.json */
 const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 
 /* GDELT asks for at most one request every 5 seconds. */
@@ -49,7 +53,7 @@ const GDELT = [
   ['Tech', '("export controls" OR semiconductor OR "undersea cable" OR "AI regulation")']
 ];
 let lastGdelt = 0;
-async function gdelt(url) { const w = lastGdelt + 6000 - Date.now(); if (w > 0) await sleep(w); try { return await get(url, { json: true, tries: 2, wait: 15000 }); } finally { lastGdelt = Date.now(); } }
+async function gdelt(url) { const w = lastGdelt + 6000 - Date.now(); if (w > 0) await sleep(w); try { return await get(url, { json: true, tries: 1, timeout: 20000 }); } finally { lastGdelt = Date.now(); } }
 async function gdeltGeo() {
   const out = []; let err, ok = 0;
   for (const [topic, q] of GDELT) {
@@ -80,11 +84,50 @@ async function gdeltDoc() {
   if (!ok) throw err || new Error('no reply');
   return out.filter(Boolean);
 }
+/* The GDELT APIs often don't answer GitHub's servers. The same data is published as files every 15 minutes, so read
+   those instead: each row has a headline, its places with coordinates, and themes. */
+const GDELT_FILES = 'https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/';
+function unzip(b) { /* one file per archive */
+  if (b.length < 30 || b.readUInt32LE(0) !== 0x04034b50 || b.readUInt16LE(8) !== 8) throw new Error('not a zip file');
+  return inflateRawSync(b.subarray(30 + b.readUInt16LE(26) + b.readUInt16LE(28)), { maxOutputLength: 200e6 }).toString('utf8');
+}
+const THEME = { Conflict: /ARMEDCONFLICT|MILITARY|CEASEFIRE|TERROR|REBEL|INSURGEN/, Cyber: /CYBER_ATTACK|CYBER/, Politics: /SANCTIONS|DIPLOMA|NEGOTIATIONS|ELECTION|COUP|TREATY|TRADE_DISPUTE|WB_2433_CONFLICT_AND_VIOLENCE/, Tech: /EXPORT_CONTROL|WB_667_ICT|ARTIFICIAL_INTELLIGENCE|WB_133_INFORMATION|SCIENCE/ };
+async function gdeltFiles() {
+  const stamp = /(\d{14})\.gkg/.exec(await get(GDELT_FILES + 'lastupdate.txt')); if (!stamp) throw new Error('no file list');
+  const t = stamp[1], end = Date.UTC(+t.slice(0, 4), t.slice(4, 6) - 1, +t.slice(6, 8), +t.slice(8, 10), +t.slice(10, 12)), byTopic = {}; let ok = 0, err;
+  for (const back of [0, 45, 90, 135]) {
+    const at = end - back * 60000, name = new Date(at).toISOString().replace(/\D/g, '').slice(0, 14);
+    try {
+      for (const line of unzip(await get(GDELT_FILES + name + '.gkg.csv.zip', { bytes: true, tries: 1, timeout: 60000 })).split('\n')) {
+        const f = line.split('\t'), title = clean((/<PAGE_TITLE>([\s\S]*?)<\/PAGE_TITLE>/.exec(f[26] || '') || [])[1], 220).replace(/\s+[|–-]\s+[^|–-]{2,40}$/, '');
+        if (title.length < 30) continue;
+        const topic = topicOf(title), country = topic && findCountry(title);
+        if (!country || !THEME[topic].test(f[7] || '')) continue;
+        /* A city or region inside the country the headline names, when the article gives one. */
+        const spot = (f[9] || '').split(';').map((l) => l.split('#')).find((l) => l[0] !== '1' && countryFromPlace(l[1]) === country && l[4] && l[5]);
+        const e = event({ title, url: f[4], source: f[3], time: at, topic, country, lat: spot ? +spot[4] : NaN, lng: spot ? +spot[5] : NaN });
+        if (e) (byTopic[topic] = byTopic[topic] || []).push({ e });
+      }
+      ok++;
+    } catch (x) { err = x; }
+  }
+  if (!ok) throw err;
+  /* A story many outlets carry matters more: rank by how many headlines share its words, then keep a few per topic and country. */
+  const out = [];
+  for (const list of Object.values(byTopic)) {
+    const seen = new Map(), words = (x) => new Set(x.e.title.toLowerCase().match(/[\p{L}\d]{4,}/gu) || []);
+    for (const x of list) { x.words = words(x); for (const w of x.words) seen.set(w, (seen.get(w) || 0) + 1); }
+    for (const x of list) x.score = [...x.words].reduce((n, w) => n + Math.log(seen.get(w)), 0) / Math.max(5, x.words.size);
+    const per = {}; let n = 0;
+    for (const x of dedupe(list.sort((a, b) => b.score - a.score).map((x) => x.e))) if (n < 6 && (per[x.country] = (per[x.country] || 0) + 1) <= 2) { out.push(x); n++; }
+  }
+  return out;
+}
 /* The ReliefWeb API only answers approved app names (since November 2025). Set the repo variable RELIEFWEB_APPNAME
    to use it; without one, its public RSS feed is read instead. */
 async function reliefweb() {
   const app = process.env.RELIEFWEB_APPNAME;
-  const make = (title, url, time, country, summary) => { const topic = topicOf(title, summary); return topic === 'Conflict' || topic === 'Politics' ? event({ title, url, source: 'ReliefWeb', time, topic, country, summary }) : null; };
+  const make = (title, url, time, country, summary) => { const topic = / (de|du|des|del|para|pour|la|les|el) /i.test(title) ? '' : topicOf(title); return topic === 'Conflict' || topic === 'Politics' ? event({ title, url, source: 'ReliefWeb', time, topic, country, summary }) : null; };
   if (app) {
     const j = await get('https://api.reliefweb.int/v2/reports?appname=' + encodeURIComponent(app) + '&preset=latest&limit=60&fields[include][]=title&fields[include][]=url&fields[include][]=date.created&fields[include][]=primary_country.iso3&fields[include][]=primary_country.name&fields[include][]=body', { json: true });
     return (j.data || []).map((d) => { const f = d.fields || {}; return make(f.title, f.url, Date.parse((f.date || {}).created), countryFromPlace((f.primary_country || {}).name) || findCountry(f.title), brief(f.body, f.title)); }).filter(Boolean);
@@ -113,13 +156,17 @@ async function rss(feed) {
 
 let old = { events: [], kev: [] };
 try { old = JSON.parse(await readFile(OUT, 'utf8')); } catch (e) { if (e.code !== 'ENOENT') console.log('Starting fresh: ' + e.message); }
-const feeds = JSON.parse(await readFile(new URL('feeds.json', ROOT), 'utf8')).feeds.filter((f) => f && f.name && safeUrl(f.url));
+const config = JSON.parse(await readFile(new URL('feeds.json', ROOT), 'utf8')), feeds = config.feeds.filter((f) => f && f.name && safeUrl(f.url));
 
+skip.push(...(config.skipSites || []).map((d) => String(d).toLowerCase()));
 const [fromRss, relief, cisa, geoDoc] = await Promise.all([
   Promise.all(feeds.map((f) => source(clean(f.name, 60), () => rss(f)))),
   source('ReliefWeb', reliefweb),
   source('CISA KEV', kev),
-  (async () => [...await source('GDELT GEO', gdeltGeo), ...await source('GDELT DOC', gdeltDoc)])()
+  (async () => {
+    const api = [...await source('GDELT GEO', gdeltGeo), ...await source('GDELT DOC', gdeltDoc)];
+    return api.length ? api : source('GDELT files', gdeltFiles);
+  })()
 ]);
 if (!Object.values(sources).some((s) => s.ok)) { console.error('Every source failed. Leaving data/events.json as it is.'); process.exit(1); }
 

@@ -1,9 +1,10 @@
 {
-  "help": "Add, change or remove feeds here. topic is Auto (sorted by keywords), Conflict, Cyber, Politics or Tech. country is optional: a two-letter code used when a story names no country.",
+  "help": "Add, change or remove feeds here. topic is Auto (sorted by keywords), Conflict, Cyber, Politics or Tech. country is optional: a two-letter code used when a story names no country. skipSites lists sites to leave out of GDELT results.",
+  "skipSites": ["naturalnews.com", "infowars.com", "beforeitsnews.com"],
   "feeds": [
     { "name": "BBC World", "url": "https://feeds.bbci.co.uk/news/world/rss.xml", "topic": "Auto" },
     { "name": "Al Jazeera", "url": "https://www.aljazeera.com/xml/rss/all.xml", "topic": "Auto" },
-    { "name": "The Guardian World", "url": "https://www.theguardian.com/world/rss", "topic": "Auto" },
+    { "name": "France 24", "url": "https://www.france24.com/en/rss", "topic": "Auto" },
     { "name": "NPR World", "url": "https://feeds.npr.org/1004/rss.xml", "topic": "Auto" },
     { "name": "Deutsche Welle", "url": "https://rss.dw.com/rdf/rss-en-world", "topic": "Auto" },
     { "name": "BBC Latin America", "url": "https://feeds.bbci.co.uk/news/world/latin_america/rss.xml", "topic": "Auto" },
