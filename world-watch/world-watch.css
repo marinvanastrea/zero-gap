@@ -51,7 +51,7 @@
 .ww-tip{position:absolute;left:0;top:0;z-index:4;max-width:220px;padding:6px 10px;border-radius:8px;background:var(--w-bg);border:1px solid var(--w-line2);font-size:13px;line-height:1.35;pointer-events:none}
 .ww-pin,.ww-clu{pointer-events:none!important;box-sizing:border-box;transition:opacity .15s}
 .ww-pin::before{content:"";display:block;width:13px;height:13px;background:var(--c);border:2px solid var(--w-pin-edge)}
-.ww{--w-pin-edge:#0a0f1e}
+.ww{--w-pin-edge:var(--ink,#0a0f1e)}
 html[data-theme="light"] .ww{--w-pin-edge:#fff}
 .ww-pin.ww-conflict::before{transform:rotate(45deg)}
 .ww-pin.ww-cyber::before{border-radius:3px}

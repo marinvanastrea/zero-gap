@@ -66,9 +66,14 @@ export function mount(host) {
     } catch (e) { console.warn('[world watch]', e); globeState = 'off'; stageNote('This browser could not draw the 3D globe. The lists below still work.'); }
   }
   const stageNote = (t) => { const n = $('.ww-load'); n.hidden = false; n.classList.add('ww-still'); n.textContent = t; };
+  const SKINS = { /* the globe in each of the app's other dark themes */
+    black: { sea: '#060607', land: '#26262b', border: '#55555e', air: '#8b8b96' },
+    forest: { sea: '#0a1f17', land: '#24402f', border: '#4b7460', heat: '#b5d46a', air: '#7fb79a' },
+    plum: { sea: '#20122a', land: '#432e4e', border: '#75587f', heat: '#f2a0c4', air: '#b98fd0' }
+  };
   const colors = () => (host.theme() === 'light'
     ? { sea: '#cfdaec', land: '#f7f9fd', border: '#a9b5cb', heat: '#e2781c', alarm: 'rgba(200,30,44,.95)', air: '#8fa9d8', glow: 0.25 }
-    : { sea: '#0c1530', land: '#263353', border: '#465680', heat: '#f29b4b', alarm: 'rgba(255,84,92,.95)', air: '#6f92dd', glow: 0.35 });
+    : { sea: '#0c1530', land: '#263353', border: '#465680', heat: '#f29b4b', alarm: 'rgba(255,84,92,.95)', air: '#6f92dd', glow: 0.35, ...SKINS[host.skin ? host.skin() : ''] });
 
   /* ---- drawing ---- */
   function put(sel, html) { const n = typeof sel === 'string' ? $(sel) : sel; if (n.__h !== html) { n.innerHTML = html; n.__h = html; } }
@@ -202,7 +207,7 @@ export function mount(host) {
   new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; live(); }).observe(stage);
   const visible = () => { live(); if (shown && document.visibilityState === 'visible' && names.size) { drawHead(); if (Date.now() - st.checked > RECHECK) load(); } };
   document.addEventListener('visibilitychange', visible);
-  new MutationObserver(() => { if (globeState === 'on') globe.setTheme(colors()); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  new MutationObserver(() => { if (globeState === 'on') globe.setTheme(colors()); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-skin'] });
   function boot() { st.err = ''; drawHead(); start().catch((e) => { console.warn('[world watch]', e); st.err = 'World Watch needs a connection to load.'; stageNote('No globe yet.'); drawHead(); }); }
   boot();
 
