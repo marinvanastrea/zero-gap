@@ -113,7 +113,7 @@ For every change, bump both version numbers together:
 - `APP_VERSION` in `index.html`
 - `VERSION` in `sw.js`
 
-On iPhone and iPad the page scrolls inside `#page` and the document itself never scrolls, because iOS can leave fixed bars stuck mid-screen. In `index.html`, read and set the scroll position with `pageY()`, `pageTo()` and `pageBy()`, not `window.scrollTo()`.
+On iPhone and iPad the page scrolls inside `#page` and the document itself never scrolls, because iOS can leave fixed bars stuck mid-screen. In `index.html`, read and set the scroll position with `pageY()`, `pageTo()` and `pageBy()`, not `window.scrollTo()`. The root is `100vh` tall in the installed app: with `100%`, iOS leaves the app one status bar short and a gap under the bottom bar.
 
 ## Files
 

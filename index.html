@@ -26,7 +26,11 @@
     document.querySelector('meta[name="color-scheme"]').content = light ? 'light' : 'dark';
   };
   /* iPhone and iPad: only #page scrolls, never the document (see "phone shell" in the styles). */
-  if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.documentElement.classList.add('shell');
+  var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), plain = null;
+  try { plain = localStorage.getItem('zerogap.scroll'); } catch (e) {}
+  if (ios) document.documentElement.classList.add('ios');
+  if (ios && navigator.standalone) document.documentElement.classList.add('installed');
+  if (ios && plain !== navigator.userAgent) document.documentElement.classList.add('shell');
   window.zgTheme = {
     get: function () { return mode === 'dark' ? skin || 'dark' : mode; }, /* the tile that is picked */
     dark: function () { return skin || 'dark'; }, /* the dark theme that match device uses */
@@ -103,6 +107,9 @@ body.has-mini #app{padding-bottom:calc(156px + env(safe-area-inset-bottom,0px))}
    mid-screen (WebKit bugs 297779, 300523). Here the document never scrolls: #page scrolls between bars that have nothing to drift against. */
 html.shell,html.shell body{height:100%;overflow:hidden;overscroll-behavior:none}
 html.shell{padding:0}
+/* A Home Screen app opened upright starts one status bar short, and iOS only grows it to the full screen when the page is taller
+   than that. 100% matches the short size and leaves a gap under the bottom bar for good; 100vh is already the full screen. */
+html.shell.installed,html.shell.installed body{height:100vh}
 html.shell #app{position:fixed;inset:0;min-height:0;padding:0;overflow:hidden}
 html.shell #page{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding-top:calc(var(--cmd-h) + env(safe-area-inset-top,0px));padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));scroll-padding:calc(var(--cmd-h) + env(safe-area-inset-top,0px) + 8px) 0 calc(80px + env(safe-area-inset-bottom,0px))}
 html.shell body.has-mini #page{padding-bottom:calc(156px + env(safe-area-inset-bottom,0px))}
@@ -2187,18 +2194,19 @@ function onData() {
   scheduleRender();
 }
 /* On iPhone and iPad #page scrolls instead of the document. Always scroll through these three. */
-const PAGE = document.documentElement.classList.contains('shell') ? document.getElementById('page') : null;
+let PAGE = document.documentElement.classList.contains('shell') ? document.getElementById('page') : null;
 function pageY() { return PAGE ? PAGE.scrollTop : window.scrollY; }
 function pageTo(y, smooth) { (PAGE || window).scrollTo({ top: y, behavior: smooth && !REDUCED ? 'smooth' : 'auto' }); }
 function pageBy(dy) { (PAGE || window).scrollBy({ top: dy, behavior: 'instant' }); }
 /* iOS can also keep the whole screen shifted after the keyboard closes. Once nobody is typing, put it back. */
-if (PAGE) (function () {
-  let t = 0;
+if (document.documentElement.classList.contains('ios')) (function () {
+  let t = 0, t2 = 0;
   const vv = window.visualViewport, root = document.documentElement;
-  const off = function () { return window.scrollY > 0 || !!(vv && vv.offsetTop > 1); };
+  const off = function () { return !!(PAGE && window.scrollY > 0) || !!(vv && vv.offsetTop > 1); };
   const typing = function () { const a = document.activeElement; return !!a && (a.isContentEditable || /^(TEXTAREA|SELECT)$/.test(a.nodeName) || (a.nodeName === 'INPUT' && !/^(checkbox|radio|range|button|file)$/.test(a.type))); };
   const settle = function () {
     if (typing() || (vv && vv.scale > 1.01) || !off()) return;
+    if (!PAGE) { const y = window.scrollY; window.scrollTo(0, y > 0 ? y - 1 : 1); window.scrollTo(0, y); return; }
     window.scrollTo(0, 0);
     if (!off()) return;
     root.style.overflow = 'auto'; root.style.height = 'calc(100% + 2px)';
@@ -2209,6 +2217,15 @@ if (PAGE) (function () {
   document.addEventListener('focusout', soon); document.addEventListener('visibilitychange', soon);
   window.addEventListener('pageshow', soon); window.addEventListener('focus', soon); window.addEventListener('scroll', soon, { passive: true });
   if (vv) { vv.addEventListener('resize', soon); vv.addEventListener('scroll', soon); }
+  /* If iOS still has not grown the app to the full screen, let the document scroll again, which does fill it. Remembered per iOS version. */
+  const short = function () { const d = screen.height - window.innerHeight; return window.innerHeight > window.innerWidth && d > 20 && d < 100; };
+  const fill = function () {
+    if (!PAGE || document.visibilityState !== 'visible' || typing() || !short()) return;
+    const y = pageY(); PAGE = null; root.classList.remove('shell'); pageTo(y);
+    try { localStorage.setItem('zerogap.scroll', navigator.userAgent); } catch (e) {}
+  };
+  const later = function () { clearTimeout(t2); t2 = setTimeout(fill, 2500); };
+  if (root.classList.contains('installed') && /iPhone/.test(navigator.userAgent)) { later(); window.addEventListener('resize', later); window.addEventListener('pageshow', later); document.addEventListener('visibilitychange', later); }
 })();
 let rq = 0;
 /* Background redraws wait until the finger is up and the page has stopped moving (4 seconds at most). */
@@ -3290,7 +3307,7 @@ function offlineSettingsHTML() {
 /* ================= STANDALONE APP (installable, offline, data on this device) ================= */
 /* The same page runs as a home-screen app from GitHub Pages. There it saves on the device, works with no
    internet (service worker), and picks up new versions when online. Bump APP_VERSION here and VERSION in sw.js together. */
-const APP_VERSION = '1.16.0';
+const APP_VERSION = '1.16.1';
 const APP_URL = 'https://marinvanastrea.github.io/zero-gap/';
 const BACKUP_KEY = 'zerogap.lastbackup';
 function inClaude() { return !!(window.claude && typeof window.claude.use === 'function'); }
