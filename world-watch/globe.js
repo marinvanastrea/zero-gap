@@ -26,7 +26,6 @@ export async function createGlobe(el, { geo, sizes, onPick, onLost }) {
     .backgroundColor('rgba(0,0,0,0)').enablePointerInteraction(false).showGraticules(false)
     .globeCurvatureResolution(small ? 6 : 4)
     .polygonsData(geo.features).polygonAltitude(0.007).polygonCapCurvatureResolution(small ? 6 : 5).polygonsTransitionDuration(0)
-    .polygonSideColor(() => 'rgba(0,0,0,0)')
     .pathPoints('ring').pathPointLat((p) => p[1]).pathPointLng((p) => p[0]).pathPointAlt(0.0095).pathStroke(small ? 1.8 : 2.4).pathTransitionDuration(0)
     .htmlLat('lat').htmlLng('lng').htmlAltitude(0.012).htmlElement((d) => d.el).htmlTransitionDuration(0)
     .htmlElementVisibilityModifier((node, on) => { node.style.opacity = on ? '1' : '0'; });
@@ -42,7 +41,7 @@ export async function createGlobe(el, { geo, sizes, onPick, onLost }) {
     if (!theme) return;
     const m = g.globeMaterial(); m.color.set(theme.sea); if (m.emissive) { m.emissive.set(theme.sea); m.emissiveIntensity = theme.glow; } if ('shininess' in m) m.shininess = 4;
     g.showAtmosphere(true).atmosphereColor(theme.air).atmosphereAltitude(0.13)
-      .polygonStrokeColor(() => theme.border)
+      .polygonStrokeColor(() => theme.border).polygonSideColor(() => theme.land) /* solid: see-through sides cost a lot per frame */
       .polygonCapColor((f) => { const n = counts.get(f.properties.c) || 0; return n ? mix(theme.land, theme.heat, 0.16 + 0.74 * Math.log1p(n) / Math.log1p(top)) : theme.land; });
   }
 
@@ -164,6 +163,7 @@ export async function createGlobe(el, { geo, sizes, onPick, onLost }) {
   new ResizeObserver(fit).observe(el); fit();
 
   return {
+    cost() { const t = performance.now(); for (let i = 0; i < 30; i++) { g.pauseAnimation(); g.resumeAnimation(); } return (performance.now() - t) / 30; }, /* ms of script per frame */
     run, spin, fly, setPins: (l) => { setPins(l); wake(); }, outlines: (c) => { outlines(c); wake(); },
     setCounts(m) { counts = m; top = Math.max(1, ...m.values()); paint(); wake(); },
     setTheme(t) { theme = t; paint(); lines = []; g.pathColor(() => t.alarm); wake(); },
