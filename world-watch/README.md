@@ -23,4 +23,8 @@ These files are public, so personal details never go in them. The site owner can
 
 ## Files
 
-`globe.js` wraps globe.gl. `vendor/globe.gl-2.46.2.min.js` includes three.js; both are MIT. `geo/` comes from [Natural Earth](https://www.naturalearthdata.com/) (public domain): 1:110m borders, plus country centers from the 1:50m set. One change was made: Crimea is drawn as part of Ukraine, in line with UN General Assembly resolution 68/262.
+- `globe.js` draws the planet with one shader: map, clouds, day and night (the sun's real position now), country colors and the rim glow. globe.gl handles the camera and the pins.
+- `briefing.js` is **Play briefing**: up to 6 top stories, one per country, on a full-screen globe. `pickStories` decides which: pinned matches first, then the countries with the most events.
+- `img/`: the map is baked from [Natural Earth](https://www.naturalearthdata.com/) 1:50m shaded relief and ocean bottom; the clouds are "fair weather" from [Natural Earth III](https://www.shadedrelief.com/natural3/). Both are public domain. The clouds are decoration, not live weather. The 4096 px map only loads after zooming in or on a big screen.
+- `geo/`: Natural Earth 1:50m countries and borders, simplified. One change was made: Crimea is drawn as part of Ukraine, in line with UN General Assembly resolution 68/262.
+- `vendor/`: globe.gl 2.46.2 and three.js 0.188.0 (both MIT) in one file. To rebuild: `npm i globe.gl@2.46.2 esbuild`, then `npx esbuild entry.js --bundle --minify --format=esm --target=safari16 --legal-comments=none`.

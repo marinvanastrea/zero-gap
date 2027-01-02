@@ -43,7 +43,7 @@ INFIL routes add a quick stretch as a waypoint, and the 15-minute stand-down bre
 
 ## WATCH: World Watch
 
-A 3D globe of conflicts, geopolitics and cybersecurity news. Countries get a stronger color with more events, major conflicts have a pulsing red outline, and pins group together until you zoom in. Tap a country, pin or conflict to see its events and why it matters. The **Cyber** view lists the flaws CISA says attackers are using now.
+A 3D globe of conflicts, geopolitics and cybersecurity news. Countries get a stronger color with more events, major conflicts have a pulsing red outline, and pins group together until you zoom in. Tap a country, pin or conflict to see its events and why it matters. **Play briefing** fills the screen with the globe and flies through up to 6 top stories. The **Cyber** view lists the flaws CISA says attackers are using now.
 
 It lives in its own folder and nothing in it loads until the tab opens. See [`world-watch/README.md`](world-watch/README.md) for the sources, the files to edit by hand, and how the data stays up to date. It needs a connection; the rest of the app still works offline.
 

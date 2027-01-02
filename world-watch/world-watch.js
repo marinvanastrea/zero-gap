@@ -15,14 +15,14 @@ async function json(path, live) { const r = await fetch(url(path + (live ? '' : 
 
 export function mount(host) {
   const st = { data: null, conflicts: [], personal: null, topic: '', hours: 24, q: '', tab: 'globe', more: 12, kev: 15, stack: [], err: '', checked: 0 };
-  let names = new Map(), centers = new Map(), globe = null, globeState = 'idle', shown = false, seen = true, timer = 0, clock = 0, back = null;
+  let names = new Map(), centers = new Map(), globe = null, brief = null, pickStories = null, globeState = 'idle', shown = false, seen = true, timer = 0, clock = 0, back = null;
 
   const root = document.createElement('div'); root.className = 'ww';
   root.innerHTML = '<div class="ww-head"><div><h1>World Watch</h1><p class="ww-up" id="ww-up" role="status"></p></div>' +
     '<div class="ww-seg" role="group" aria-label="View"><button type="button" data-ww="tab" data-v="globe">Globe</button><button type="button" data-ww="tab" data-v="cyber">Cyber</button></div></div>' +
     '<div class="ww-g"><form class="ww-find" role="search"><label class="ww-sr" for="ww-q">Search a country or keyword</label><input id="ww-q" type="search" placeholder="Country or keyword" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><div class="ww-seg" role="group" aria-label="Time"><button type="button" data-ww="hours" data-v="24">24h</button><button type="button" data-ww="hours" data-v="168">7d</button></div></form>' +
     '<div class="ww-topics" role="group" aria-label="Topic"></div><div class="ww-hintrow"></div>' +
-    '<div class="ww-stage"><div class="ww-load">Loading the globe</div><div class="ww-zoom"><button type="button" data-ww="zoom" data-v="0.55" aria-label="Zoom in">+</button><button type="button" data-ww="zoom" data-v="1.8" aria-label="Zoom out">−</button></div></div>' +
+    '<div class="ww-stage"><div class="ww-load">Loading the globe</div><button type="button" class="ww-play" data-ww="brief" hidden><i aria-hidden="true"></i>Play briefing</button><div class="ww-zoom"><button type="button" data-ww="zoom" data-v="0.55" aria-label="Zoom in">+</button><button type="button" data-ww="zoom" data-v="1.8" aria-label="Zoom out">−</button></div></div>' +
     '<p class="ww-key"><i class="ww-k1"></i>Major conflict<i class="ww-k2"></i>More events, stronger color</p>' +
     '<div class="ww-cols"><section class="ww-card ww-digest"></section><section class="ww-card ww-conf"></section></div><section class="ww-card ww-latest"></section></div>' +
     '<div class="ww-c" hidden></div>';
@@ -49,31 +49,28 @@ export function mount(host) {
     } catch (e) { st.err = navigator.onLine === false ? 'No connection.' : 'Could not load the latest events.'; if (!first) drawHead(); }
   }
   async function start() {
-    const [geo, list, conf] = await Promise.all([json('geo/countries-110m.geojson'), json('geo/countries.json'), json('conflicts.json'), load(true)]);
+    const [geo, borders, list, conf] = await Promise.all([json('geo/countries-50m.geojson'), json('geo/borders-50m.json'), json('geo/countries.json'), json('conflicts.json'), load(true)]);
     for (const [c, n, lat, lng, size] of list) { names.set(c, n); centers.set(c, { lat, lng, size }); }
     st.conflicts = conf.conflicts || [];
-    draw(); openGlobe(geo);
+    draw(); openGlobe(geo, borders);
     /* The app may hold private "How it could affect you" text for its owner. Everyone else sees the public one. */
     Promise.resolve(host.loadPersonal ? host.loadPersonal() : null).then((p) => { if (p && p.forMe && typeof p.forMe === 'object') { st.personal = p; drawSheet(); } }).catch(() => {});
   }
-  async function openGlobe(geo) {
+  async function openGlobe(geo, borders) {
     globeState = 'loading';
     try {
-      const { createGlobe } = await import('./globe.js' + V);
-      globe = await createGlobe(stage, { geo, sizes: new Map([...centers].map(([c, v]) => [c, v.size])), onPick, onLost: () => { globeState = 'lost'; stageNote('The globe stopped. Reload the page to bring it back. The lists below still work.'); } });
+      const [{ createGlobe }, B] = await Promise.all([import('./globe.js' + V), import('./briefing.js' + V)]);
+      globe = await createGlobe(stage, { geo, borders, sizes: new Map([...centers].map(([c, v]) => [c, v.size])), onPick, onLost: () => { globeState = 'lost'; stageNote('The globe stopped. Reload the page to bring it back. The lists below still work.'); } });
       globeState = 'on'; $('.ww-load').hidden = true; globe.setTheme(colors()); globe.outlines([...new Set(st.conflicts.flatMap((c) => c.outline))]); drawGlobe(); live(); globe.spin();
-      root.__globe = globe;
+      pickStories = B.pickStories;
+      brief = B.createBriefing({ stage, globe, esc, dot, ago, nameOf: cname, sizeOf: (c) => (centers.get(c) || {}).size, onEnd: (id) => { drawGlobe(); live(); if (id) acts.event(id, root); else { const v = centers.get(codeFor(st.q)); globe.fly(v ? v.lat : 22, v ? v.lng : 20, innerWidth < 700 ? 2.5 : 1.9, 1200); } } });
+      $('.ww-play').hidden = false; root.__globe = globe; root.__brief = brief;
     } catch (e) { console.warn('[world watch]', e); globeState = 'off'; stageNote('This browser could not draw the 3D globe. The lists below still work.'); }
   }
   const stageNote = (t) => { const n = $('.ww-load'); n.hidden = false; n.classList.add('ww-still'); n.textContent = t; };
-  const SKINS = { /* the globe in each of the app's other dark themes */
-    black: { sea: '#060607', land: '#26262b', border: '#55555e', air: '#8b8b96' },
-    forest: { sea: '#0a1f17', land: '#24402f', border: '#4b7460', heat: '#b5d46a', air: '#7fb79a' },
-    plum: { sea: '#20122a', land: '#432e4e', border: '#75587f', heat: '#f2a0c4', air: '#b98fd0' }
-  };
-  const colors = () => (host.theme() === 'light'
-    ? { sea: '#cfdaec', land: '#f7f9fd', border: '#a9b5cb', heat: '#e2781c', alarm: 'rgba(200,30,44,.95)', air: '#8fa9d8', glow: 0.25 }
-    : { sea: '#0c1530', land: '#263353', border: '#465680', heat: '#f29b4b', alarm: 'rgba(255,84,92,.95)', air: '#6f92dd', glow: 0.35, ...SKINS[host.skin ? host.skin() : ''] });
+  /* The planet looks the same in every theme. Busy countries glow in the theme's own accent color. */
+  const HEAT = { forest: '#b5d46a', plum: '#f2a0c4' };
+  const colors = () => ({ heat: (host.theme() !== 'light' && HEAT[host.skin ? host.skin() : '']) || '#f29b4b', alarm: '#ff545c' });
 
   /* ---- drawing ---- */
   function put(sel, html) { const n = typeof sel === 'string' ? $(sel) : sel; if (n.__h !== html) { n.innerHTML = html; n.__h = html; } }
@@ -92,7 +89,7 @@ export function mount(host) {
     const n = new Map(), mine = pins(); for (const e of list) if (e.country) n.set(e.country, (n.get(e.country) || 0) + 1);
     const placed = list.filter((e) => e.lat != null && e.lng != null).map((e) => ({ id: e.id, lat: e.lat, lng: e.lng, country: e.country, topic: e.topic, title: e.title, time: e.time, pinned: pinned(e, mine) }));
     placed.sort((a, b) => b.pinned - a.pinned || b.time - a.time);
-    globe.setCounts(n); globe.setPins(placed.slice(0, MAX_PINS));
+    globe.setCounts(n); if (!brief || !brief.isOpen()) globe.setPins(placed.slice(0, MAX_PINS));
   }
   function draw() {
     drawHead();
@@ -194,6 +191,7 @@ export function mount(host) {
     conflict: (v, el) => { const c = conflict(v); if (c) { open({ type: 'conflict', id: v }, !sheet.contains(el)); flyTo(c.lat, c.lng, 0.8); } },
     event: (v, el) => { const e = events().find((x) => x.id === v); if (e) { open({ type: 'events', ids: [v] }, !sheet.contains(el)); if (e.lat != null) flyTo(e.lat, e.lng, 0.7); } },
     kev: (v) => open({ type: 'kev', id: v }, true),
+    brief: () => { if (!brief) return; acts.close(); const hot = new Set(st.conflicts.flatMap((c) => c.outline)), mine = pins(); brief.start(pickStories(events(), { pinned: (e) => pinned(e, mine), isConflict: (c) => hot.has(c) })); live(); },
     back: () => { st.stack.pop(); drawSheet(true); }, close: () => { st.stack = []; drawSheet(); }
   };
   const click = (ev) => { const b = ev.target.closest('[data-ww]'); if (b && acts[b.dataset.ww]) acts[b.dataset.ww](b.dataset.v, b); };
@@ -203,7 +201,7 @@ export function mount(host) {
   const key = (ev) => { if (ev.key === 'Escape' && !sheet.hidden) acts.close(); };
 
   /* ---- only work while someone is looking ---- */
-  function live() { if (globeState === 'on') globe.run(shown && seen && st.tab === 'globe' && document.visibilityState === 'visible'); }
+  function live() { if (globeState === 'on') globe.run(shown && (seen || (brief && brief.isOpen())) && st.tab === 'globe' && document.visibilityState === 'visible'); }
   new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; live(); }).observe(stage);
   const visible = () => { live(); if (shown && document.visibilityState === 'visible' && names.size) { drawHead(); if (Date.now() - st.checked > RECHECK) load(); } };
   document.addEventListener('visibilitychange', visible);
@@ -218,7 +216,7 @@ export function mount(host) {
       if (names.size) { draw(); if (Date.now() - st.checked > RECHECK) load(); }
       timer = setInterval(() => { if (document.visibilityState === 'visible') load(); }, RECHECK); clock = setInterval(drawHead, 30000); live();
     },
-    hide() { if (!shown) return; shown = false; st.stack = []; drawSheet(); sheet.remove(); root.remove(); document.removeEventListener('keydown', key); clearInterval(timer); clearInterval(clock); live(); },
+    hide() { if (!shown) return; if (brief) brief.end(); shown = false; st.stack = []; drawSheet(); sheet.remove(); root.remove(); document.removeEventListener('keydown', key); clearInterval(timer); clearInterval(clock); live(); },
     refresh() { if (shown && names.size) draw(); }
   };
 }

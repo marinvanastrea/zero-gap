@@ -1,15 +1,56 @@
-/* The 3D globe: a thin layer over globe.gl (three.js inside). Loaded only when World Watch opens.
+/* The 3D globe. globe.gl (three.js inside) gives the camera and the pins; the planet itself is drawn here with one shader,
+   so the map, clouds, country colors and day and night cost a single draw. Loaded only when World Watch opens.
    Clicks and hover are worked out here from the map data, because letting the library test every shape on
    every frame is slow on phones. */
-const LIB = './vendor/globe.gl-2.46.2.min.js', R = Math.PI / 180;
+import * as T from './vendor/globe.gl-2.46.2-three-0.188.0.js';
+const R = Math.PI / 180, img = (f) => new URL('./img/' + f, import.meta.url).href;
 const ROTATE_FOR = 30000, IDLE_AFTER = 33000, MIN_ALT = 0.07, MAX_ALT = 3.4;
 
-const mix = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+/* Latitude and longitude to a place on the globe (radius 100), the way globe.gl counts. */
+const xyz = (lat, lng, r = 100) => { const p = (90 - lat) * R, t = (90 - lng) * R; return [r * Math.sin(p) * Math.cos(t), r * Math.cos(p), r * Math.sin(p) * Math.sin(t)]; };
+/* Where the sun is overhead right now, close enough for a picture (about a degree). */
+function sunNow(d = new Date()) {
+  const day = (Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5, b = (360 / 365) * (day - 81) * R;
+  const eq = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b), h = d.getUTCHours() + d.getUTCMinutes() / 60;
+  return xyz(23.44 * Math.sin(b), -15 * (h - 12 + eq / 60), 1);
+}
+
+const VERT = 'varying vec2 u; varying vec3 w; void main(){ u = uv; vec4 p = modelMatrix * vec4(position, 1.); w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }';
+/* mark: red channel = how busy a country is, green = major conflict, blue = the country in focus */
+const PLANET = `uniform sampler2D map, clouds, mark; uniform vec3 sun, heat, alarm, spot; uniform float t, sky, beat, focus; varying vec2 u; varying vec3 w;
+void main(){
+  vec3 n = normalize(w), v = normalize(cameraPosition - w), c = texture2D(map, u).rgb, m = texture2D(mark, u).rgb;
+  float land = smoothstep(-.03, .05, c.r - c.b * .72), s = dot(n, sun), day = smoothstep(-.2, .25, s), dusk = exp(-s * s * 26.);
+  c *= mix(.66, 1.15, day) * (1. - .35 * focus);
+  float glint = pow(max(dot(n, normalize(sun + v)), 0.), 90.) * (1. - land) * day;
+  c += vec3(1., .86, .62) * glint * .55;
+  float k = texture2D(clouds, vec2(u.x + t, u.y)).r * sky;
+  vec3 kc = mix(vec3(.90, .95, 1.), vec3(.98, .66, .42), dusk) * mix(.5, .97, day);
+  c = mix(c, kc, k * .82);
+  float lum = .55 + 1.1 * dot(c, vec3(.33));
+  c = mix(c, heat * lum, m.r * .46);
+  c = mix(c, alarm * lum, m.g * (.13 + .1 * beat));
+  c = mix(c, spot * (lum + .15), m.b * focus * (.42 + .12 * beat));
+  float rim = pow(1. - max(dot(n, v), 0.), 3.2), side = clamp(.5 + .75 * dot(n, normalize(cross(vec3(0., 1., 0.), v))), 0., 1.);
+  c += mix(vec3(.20, .48, 1.), vec3(1., .46, .24), side * side) * rim * mix(.35, .8, day);
+  gl_FragColor = vec4(c, 1.);
+}`;
+/* Glow around the edge: how close each line of sight passes to the planet, so it stays right at any zoom. */
+const AIR = `uniform vec3 sun; uniform float glow; varying vec2 u; varying vec3 w;
+void main(){
+  vec3 d = normalize(w - cameraPosition), q = cameraPosition - d * dot(cameraPosition, d); float h = (length(q) - 100.) / 16.; if (h < -.02) discard;
+  vec3 n = normalize(q); float side = clamp(.5 + .6 * dot(n, normalize(cross(vec3(0., 1., 0.), -d))), 0., 1.);
+  float a = (exp(-h * 16.) * .95 + exp(-h * 4.2) * .34) * smoothstep(1., .55, h) * mix(.45, 1., smoothstep(-.5, .4, dot(n, sun))) * glow;
+  gl_FragColor = vec4(mix(vec3(.24, .55, 1.), vec3(1., .47, .25), side * side) * a, 0.);
+}`;
+
 const cosAngle = (aLat, aLng, bLat, bLng) => Math.sin(aLat * R) * Math.sin(bLat * R) + Math.cos(aLat * R) * Math.cos(bLat * R) * Math.cos((aLng - bLng) * R);
 
-export async function createGlobe(el, { geo, sizes, onPick, onLost }) {
-  await import(LIB);
-  const Globe = globalThis.Globe;
+export async function createGlobe(el, { geo, borders, sizes, onPick, onLost }) {
+  const { Globe } = T;
+  const load = (f) => new T.TextureLoader().loadAsync(img(f));
+  const [earth, sky] = await Promise.all([load('earth-2048.webp'), load('clouds.webp')]);
   const small = Math.min(screen.width, screen.height) < 700, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const box = document.createElement('div'); box.className = 'ww-canvas'; el.appendChild(box);
   const tip = document.createElement('div'); tip.className = 'ww-tip'; tip.hidden = true; el.appendChild(tip);
@@ -22,39 +63,83 @@ export async function createGlobe(el, { geo, sizes, onPick, onLost }) {
   const inRing = (ring, x, y) => { let on = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [xi, yi] = ring[i], [xj, yj] = ring[j]; if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) on = !on; } return on; };
   const countryAt = (lat, lng) => shapes.find((s) => s.parts.some((b) => lng >= b.x0 && lng <= b.x1 && lat >= b.y0 && lat <= b.y1 && inRing(b.p[0], lng, lat) && !b.p.slice(1).some((h) => inRing(h, lng, lat))));
 
-  const g = new Globe(box, { animateIn: false, waitForGlobeReady: false, rendererConfig: { antialias: !small, alpha: true, powerPreference: 'low-power' } })
+  const g = new Globe(box, { animateIn: false, waitForGlobeReady: false, rendererConfig: { antialias: true, alpha: true, powerPreference: 'low-power' } })
     .backgroundColor('rgba(0,0,0,0)').enablePointerInteraction(false).showGraticules(false)
-    .globeCurvatureResolution(small ? 6 : 4)
-    .polygonsData(geo.features).polygonAltitude(0.007).polygonCapCurvatureResolution(small ? 6 : 5).polygonsTransitionDuration(0)
-    .pathPoints('ring').pathPointLat((p) => p[1]).pathPointLng((p) => p[0]).pathPointAlt(0.0095).pathStroke(small ? 1.8 : 2.4).pathTransitionDuration(0)
+    .globeCurvatureResolution(3).showAtmosphere(false)
     .htmlLat('lat').htmlLng('lng').htmlAltitude(0.012).htmlElement((d) => d.el).htmlTransitionDuration(0)
     .htmlElementVisibilityModifier((node, on) => { node.style.opacity = on ? '1' : '0'; });
-  g.renderer().setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 2));
+  g.renderer().setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   const ctl = g.controls();
   ctl.minDistance = 100 * (1 + MIN_ALT); ctl.maxDistance = 100 * (1 + MAX_ALT);
   ctl.enablePan = false; ctl.autoRotateSpeed = 0.45;
   g.pointOfView({ lat: 22, lng: 20, altitude: innerWidth < 700 ? 2.5 : 1.9 });
 
-  /* ---- colors ---- */
-  let theme = null, counts = new Map(), top = 1;
-  function paint() {
-    if (!theme) return;
-    const m = g.globeMaterial(); m.color.set(theme.sea); if (m.emissive) { m.emissive.set(theme.sea); m.emissiveIntensity = theme.glow; } if ('shininess' in m) m.shininess = 4;
-    g.showAtmosphere(true).atmosphereColor(theme.air).atmosphereAltitude(0.13)
-      .polygonStrokeColor(() => theme.border).polygonSideColor(() => theme.land) /* solid: see-through sides cost a lot per frame */
-      .polygonCapColor((f) => { const n = counts.get(f.properties.c) || 0; return n ? mix(theme.land, theme.heat, 0.16 + 0.74 * Math.log1p(n) / Math.log1p(top)) : theme.land; });
-  }
+  /* ---- the planet ---- */
+  const scene = g.scene(), soft = (x) => { x.anisotropy = small ? 4 : 8; x.wrapS = 1000; return x; }; /* 1000: repeat, so clouds can drift around the seam */
+  const paper = document.createElement('canvas'); paper.width = small ? 2048 : 4096; paper.height = paper.width / 2;
+  const ink = paper.getContext('2d'), mark = soft(new T.CanvasTexture(paper));
+  const look = { map: { value: soft(earth) }, clouds: { value: soft(sky) }, mark: { value: mark }, sun: { value: new T.Vector3(...sunNow()) }, heat: { value: new T.Vector3(1, 0.6, 0.25) }, alarm: { value: new T.Vector3(1, 0.28, 0.3) }, spot: { value: new T.Vector3(1, 0.28, 0.3) },
+    t: { value: 0 }, sky: { value: 1 }, beat: { value: 1 }, focus: { value: 0 }, glow: { value: 1 } };
+  g.globeMaterial(new T.ShaderMaterial({ uniforms: look, vertexShader: VERT, fragmentShader: PLANET }));
+  const air = new T.Mesh(new T.SphereGeometry(116, 64, 48), new T.ShaderMaterial({ uniforms: look, vertexShader: VERT, fragmentShader: AIR, side: T.BackSide, transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
+  scene.add(air);
+  let sharp = false; /* the detailed map is only fetched once someone zooms in, or on a big screen */
+  const sharpen = () => { if (sharp) return; sharp = true; load('earth-4096.webp').then((x) => { const old = look.map.value; look.map.value = soft(x); old.dispose(); wake(); }, () => { sharp = false; }); };
 
-  /* ---- pulsing outlines ---- */
-  let lines = [], hot = [];
-  function outlines(codes) {
-    hot = shapes.filter((s) => codes.includes(s.code)).flatMap((s) => s.parts.filter((b) => b.p[0].length > 7).map((b) => ({ ring: b.p[0] })));
-    lines = []; g.pathColor(() => theme.alarm).pathsData(hot);
+  const points = (list) => new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(list, 3));
+  /* Long straight edges would cut through the globe, so split them every 2 degrees. */
+  function strokes(rings, r) {
+    const out = [];
+    for (const ring of rings) for (let i = 1; i < ring.length; i++) {
+      const [x0, y0] = ring[i - 1], [x1, y1] = ring[i]; if (Math.abs(x1 - x0) > 180 || (Math.abs(x0) > 179.9 && Math.abs(x1) > 179.9)) continue;
+      const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 2));
+      for (let j = 0; j < n; j++) out.push(...xyz(y0 + ((y1 - y0) * j) / n, x0 + ((x1 - x0) * j) / n, r), ...xyz(y0 + ((y1 - y0) * (j + 1)) / n, x0 + ((x1 - x0) * (j + 1)) / n, r));
+    }
+    return out;
+  }
+  const edge = new T.LineBasicMaterial({ color: 0xaebfd8, transparent: true, opacity: 0.3, depthWrite: false });
+  scene.add(new T.LineSegments(points(strokes(borders, 100.08)), edge));
+  { /* stars, always the same ones */
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, at = [], size = [];
+    for (let i = 0; i < 420; i++) { const z = rnd() * 2 - 1, a = rnd() * 6.2832, q = Math.sqrt(1 - z * z) * 900; at.push(q * Math.cos(a), z * 900, q * Math.sin(a)); size.push(0.6 + rnd() * rnd() * 2.2); }
+    const geom = points(at); geom.setAttribute('size', new T.Float32BufferAttribute(size, 1));
+    scene.add(new T.Points(geom, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { d: { value: g.renderer().getPixelRatio() } },
+      vertexShader: 'attribute float size; uniform float d; varying float b; void main(){ b = size / 2.8; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_PointSize = size * d; }',
+      fragmentShader: 'varying float b; void main(){ float a = smoothstep(.5, .1, length(gl_PointCoord - .5)) * (.25 + .6 * b); gl_FragColor = vec4(vec3(.85, .9, 1.) * a, a); }' })));
+  }
+  const fat = (width, opacity) => { const m = new T.LineMaterial({ color: 0xff545c, linewidth: width, transparent: true, opacity, depthWrite: false }), l = new T.LineSegments2(new T.LineSegmentsGeometry(), m); l.visible = false; l.frustumCulled = false; scene.add(l); return l; };
+  const hotLine = fat(small ? 1.5 : 1.8, 0.8), focusLine = fat(small ? 2.2 : 2.6, 1);
+  const trace = (line, codes) => { const rings = shapes.filter((s) => codes.includes(s.code)).flatMap((s) => { const big = Math.max(...s.parts.map((b) => b.x1 - b.x0)); return s.parts.filter((b) => b.x1 - b.x0 > Math.min(0.6, big)).map((b) => b.p[0]); }); line.visible = rings.length > 0; if (rings.length) { line.geometry.dispose(); line.geometry = new T.LineSegmentsGeometry().setPositions(strokes(rings, 100.1)); } };
+
+  /* ---- country colors, painted on a flat map that the shader lays over the planet ---- */
+  let counts = new Map(), top = 1, alarms = [], focusOn = '';
+  function paint() {
+    const W = paper.width, H = paper.height; ink.globalCompositeOperation = 'source-over'; ink.fillStyle = '#000'; ink.fillRect(0, 0, W, H); ink.globalCompositeOperation = 'lighter';
+    for (const s of shapes) {
+      const n = counts.get(s.code) || 0, r = n ? Math.round(255 * (0.16 + 0.74 * Math.log1p(n) / Math.log1p(top))) : 0, gr = alarms.includes(s.code) ? 255 : 0, b = s.code === focusOn ? 255 : 0;
+      if (!r && !gr && !b) continue;
+      ink.fillStyle = 'rgb(' + r + ',' + gr + ',' + b + ')'; ink.beginPath();
+      for (const q of s.parts) for (const ring of q.p) { ring.forEach((c, i) => ink[i ? 'lineTo' : 'moveTo'](((c[0] + 180) / 360) * W, ((90 - c[1]) / 180) * H)); ink.closePath(); }
+      ink.fill('evenodd');
+    }
+    mark.needsUpdate = true;
+  }
+  const outlines = (codes) => { alarms = codes; trace(hotLine, codes); paint(); };
+  /* One country in focus, with its name on the map. The rest of the globe dims a little. */
+  let label = null;
+  function focus(code, name, lat, lng, color = '#ff545c') {
+    look.spot.value.set(...rgb(color)); focusLine.material.color.set(color);
+    const was = focusOn; focusOn = code || ''; trace(focusLine, focusOn ? [focusOn] : []); look.focus.value = focusOn ? 1 : 0; if (focusOn || was) paint();
+    label = null; if (focusOn && name) { const node = document.createElement('div'); node.className = 'ww-name'; node.textContent = name; node.style.setProperty('--c', color); label = { el: node, lat, lng }; }
+    g.htmlElementsData(label ? [...marks, label] : marks); wake();
   }
   function pulse(t) {
-    if (!lines.length && hot.length) g.scene().traverse((o) => { if (o.isLine2 && o.material) { o.material.transparent = true; lines.push(o.material); } });
-    const v = reduced ? 0.95 : 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t / 480));
-    for (const m of lines) m.opacity = v;
+    const v = reduced ? 1 : 0.5 + 0.5 * Math.sin(t / 480), alt = g.pointOfView().altitude;
+    look.beat.value = v; hotLine.material.opacity = (focusOn ? 0.25 : 0.35) + (focusOn ? 0.15 : 0.5) * v; focusLine.material.opacity = 0.8 + 0.2 * v;
+    if (!reduced) look.t.value = (t / 9e5) % 1;
+    look.sky.value = Math.min(1, Math.max(0, (alt - 0.35) / 1.1)) * (focusOn ? 0.55 : 1); /* clouds clear as you zoom in */
+    edge.opacity = Math.min(0.55, 0.2 + 0.18 / Math.max(0.3, alt));
+    if (!sharp && (alt < 1.1 || (!small && innerWidth > 1000))) sharpen();
   }
 
   /* ---- pins and clusters ---- */
@@ -93,7 +178,7 @@ export async function createGlobe(el, { geo, sizes, onPick, onLost }) {
       m.spread = Math.max(...c.items.map((i) => Math.acos(Math.min(1, cosAngle(c.lat, c.lng, i.lat, i.lng))) / R));
       next.set(key, m); return m;
     });
-    cache = next; g.htmlElementsData(marks);
+    cache = next; g.htmlElementsData(label ? [...marks, label] : marks);
   }
   g.onZoom((v) => { if (Math.abs(Math.log(v.altitude / (markAlt || 1))) > 0.13 && !clusterT) clusterT = setTimeout(() => { clusterT = 0; cluster(); wake(); }, 110); });
 
@@ -150,7 +235,7 @@ export async function createGlobe(el, { geo, sizes, onPick, onLost }) {
   function wake() { last = performance.now(); if (!on || raf) return; clearInterval(idle); idle = 0; g.resumeAnimation(); raf = requestAnimationFrame(frame); }
   function run(v) {
     if (v === on) return; on = v;
-    if (v) wake(); else { cancelAnimationFrame(raf); raf = 0; clearInterval(idle); idle = 0; g.pauseAnimation(); }
+    if (v) { look.sun.value.set(...sunNow()); wake(); } else { cancelAnimationFrame(raf); raf = 0; clearInterval(idle); idle = 0; g.pauseAnimation(); }
   }
   function spin() { if (reduced) return; ctl.autoRotate = true; clearTimeout(spinT); spinT = setTimeout(stopSpin, ROTATE_FOR); wake(); }
   /* dx, dy: pixels to leave free on the right and at the bottom, for the panel */
@@ -166,7 +251,8 @@ export async function createGlobe(el, { geo, sizes, onPick, onLost }) {
     cost() { const t = performance.now(); for (let i = 0; i < 30; i++) { g.pauseAnimation(); g.resumeAnimation(); } return (performance.now() - t) / 30; }, /* ms of script per frame */
     run, spin, fly, setPins: (l) => { setPins(l); wake(); }, outlines: (c) => { outlines(c); wake(); },
     setCounts(m) { counts = m; top = Math.max(1, ...m.values()); paint(); wake(); },
-    setTheme(t) { theme = t; paint(); lines = []; g.pathColor(() => t.alarm); wake(); },
+setTheme(t) { look.heat.value.set(...rgb(t.heat)); look.alarm.value.set(...rgb(t.alarm)); hotLine.material.color.set(t.alarm); wake(); },
+    focus,
     zoom(k) { const v = g.pointOfView(); fly(v.lat, v.lng, Math.max(MIN_ALT, Math.min(MAX_ALT, v.altitude * k)), 350); },
     debug: () => ({ pov: g.pointOfView(), marks: marks.length, pins: pins.length, spinning: ctl.autoRotate, mode: !on ? 'off' : raf ? 'full' : 'rest', at: marks.map((m) => ({ n: m.ids.length, ...g.getScreenCoords(m.lat, m.lng, 0.01), front: cosAngle(g.pointOfView().lat, g.pointOfView().lng, m.lat, m.lng) > 1 / (1 + g.pointOfView().altitude) })) })
   };
